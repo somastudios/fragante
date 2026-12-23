@@ -238,7 +238,7 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
     const u = comunes(P.pantalla)
     k.pega(8, de.t)
     if (vaho.vivo > 0) k.pega(9, Va.lee.t)
-    gl.uniform4f(u.uPa, vaho.vivo > 0 ? 1 : 0, grieta.ver > 0 ? 1 : 0, 0, mira.x)
+    gl.uniform4f(u.uPa, Math.min(1, Math.max(0, vaho.vivo / 1.4)), grieta.ver > 0 ? 1 : 0, 0, mira.x) // se va de a poco, no de golpe
     gl.uniform4f(u.uGr, grieta.x / H, 1 - grieta.y / H, grieta.tam, grieta.ver)
     gl.uniform4f(u.uGr2, grieta.sem, 0, 0, 0)
     gl.uniform1f(u.uSube, vaso.luz)
@@ -292,8 +292,9 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
 
   // ── El vidrio de enfrente: vapor y gotas que escurren ───────────────────────────────────────
   const puntos = new Float32Array(40)
+  const desde = new Float32Array(20)
   function empana(seg) {
-    if (vaho.pend.length) vaho.vivo = 9
+    if (vaho.pend.length) vaho.vivo = Math.max(vaho.vivo, Math.min(45, 2.2 / vaho.seca))
     if (vaho.vivo > 0) {
       vaho.vivo -= seg
       const van = vaho.pend.splice(0, 10)
@@ -306,9 +307,10 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
       gl.uniform1f(u.uDt, seg)
       gl.uniform1f(u.uAsp, asp)
       gl.uniform1f(u.uSeca, vaho.seca)
-      van.forEach((q, i) => puntos.set(q, i * 4))
+      van.forEach((q, i) => { puntos.set(q.slice(0, 4), i * 4); desde.set([q[4] ?? q[0], q[5] ?? q[1]], i * 2) })
       gl.uniform1i(u.uN, van.length)
       gl.uniform4fv(u.uP, puntos)
+      gl.uniform2fv(u.uDe, desde)
       k.pinta()
       Va.voltea()
     }
@@ -460,8 +462,10 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
     },
     /** Empaña el vidrio alrededor de un punto. seca: qué tan rápido se quita. */
     empana(x, y, r, cuanto, seca = 0.24) { despierta(); vaho.seca = seca; vaho.pend.push([x / W, 1 - y / H, r / H, cuanto]) },
-    /** El dedo limpia el vapor. */
-    limpia(x, y, r = 30) { if (vaho.vivo > 0) vaho.pend.push([x / W, 1 - y / H, r / H, -1]) },
+    /** El dedo limpia el vapor, de donde venía (x0, y0) a donde está. */
+    limpia(x, y, r = 30, x0 = x, y0 = y) { if (vaho.vivo > 0) { despierta(); vaho.pend.push([x / W, 1 - y / H, r / H, -1, x0 / W, 1 - y0 / H]) } },
+    /** El vapor que quede se va en un ratito. */
+    despeja() { vaho.seca = 2.4; vaho.vivo = Math.min(vaho.vivo, 2.2) },
     /** Un golpe en el vidrio. */
     quiebra(x, y, tam = 0.16) { despierta(); Object.assign(grieta, { x, y, tam, ver: 1, sem: Math.random() * 90 + 1 }) },
     texto(i, c) { pendientes[i] = c },

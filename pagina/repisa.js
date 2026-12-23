@@ -6,7 +6,11 @@ import { suena } from './sonido.js'
 
 const liso = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const FAMILIAS = [['dulce', 'Dulce'], ['fresco', 'Fresco'], ['citrico', 'Cítrico'], ['frutal', 'Frutal'], ['floral', 'Floral'], ['amaderado', 'Amaderado'], ['especiado', 'Especiado'], ['aromatico', 'Aromático'], ['marino', 'Marino'], ['oriental', 'Oriental'], ['cuero', 'Cuero']]
-const f = { q: '', para: '', familia: '' }
+// «perfumes árabes» es como la gente los pide, y ninguna ficha lo dice: sale de la casa
+const ARABES = /lattafa|afnan|armaf|rasasi|haramain|alhambra|zimaya|ajmal|paris corner|fragrance world|ard al zaafaran|swiss arabian|khadlaj|orientica/i
+const MOMENTO = { noche: 'noche', dia: 'dia', ambos: 'dia noche' }
+const PARA = { dama: 'dama mujer', caballero: 'caballero hombre', unisex: 'unisex dama mujer caballero hombre' }
+const f = { q: '', para: '', familia: '', tipo: '' }
 let d
 let alNoHallar = () => {}
 export const cuandoNoHalle = (x) => (alNoHallar = x)
@@ -29,8 +33,8 @@ function arma() {
   d.append(
     el('h2', { id: 't-repisa', clase: 'solo-voz' }, 'Todos los perfumes'),
     el('div', { clase: 'barra' },
-      el('div', { clase: 'busca' }, lupa.firstChild, el('input', { type: 'search', placeholder: 'Nombre, casa o a qué huele', 'aria-label': 'Buscar por nombre, casa o a qué huele', enterkeyhint: 'search', oninput: (e) => { f.q = e.target.value; pinta() } }), el('button', { clase: 'cierra', type: 'button', 'aria-label': 'Cerrar', onclick: cierra }, '×')),
-      el('div', { clase: 'filtros', role: 'group', 'aria-label': 'Filtros' }, b('para', 'caballero', 'Caballero'), b('para', 'dama', 'Dama'), b('para', 'unisex', 'Unisex'), el('hr'), ...hay.map(([k, t]) => b('familia', k, t)))),
+      el('div', { clase: 'busca' }, lupa.firstChild, el('input', { type: 'search', placeholder: 'Nombre o a qué huele', 'aria-label': 'Buscar por nombre, casa o a qué huele', enterkeyhint: 'search', oninput: (e) => { f.q = e.target.value; pinta() } }), el('button', { clase: 'cierra', type: 'button', 'aria-label': 'Cerrar', onclick: cierra }, '×')),
+      el('div', { clase: 'filtros', role: 'group', 'aria-label': 'Filtros' }, b('para', 'caballero', 'Caballero'), b('para', 'dama', 'Dama'), b('para', 'unisex', 'Unisex'), S.v.perfumes.some((p) => ARABES.test(p.casa)) && b('tipo', 'arabe', 'Árabes'), el('hr'), ...hay.map(([k, t]) => b('familia', k, t)))),
     el('div', { clase: 'estantes' }))
   d.addEventListener('close', () => S.L && (S.L.oculta = false, S.L.despierta()))
 }
@@ -40,7 +44,8 @@ function pinta() {
   const lista = S.v.perfumes.map((p, i) => [p, i]).filter(([p]) => {
     if (f.para && p.para !== f.para) return false
     if (f.familia && !p.familias?.includes(f.familia)) return false
-    const todo = liso([p.nombre, p.casa, p.para, ...(p.familias || []), ...Object.values(p.notas || {}).flat()].join(' '))
+    if (f.tipo && !ARABES.test(p.casa)) return false
+    const todo = liso([p.nombre, p.casa, PARA[p.para], MOMENTO[p.momento] || 'dia noche', ARABES.test(p.casa) && 'arabe', ...(p.familias || []), ...Object.values(p.notas || {}).flat()].join(' '))
     return palabras.every((w) => todo.includes(w))
   })
   const e = $('.estantes', d)

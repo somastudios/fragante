@@ -285,12 +285,12 @@ void main(){
     vec2 e=vec2(.010/asp,.010)*(.4+niebla); vec3 b=vec3(0.);
     for(int i=0;i<8;i++){ float a=float(i)*.785+n*2.; b+=dec(texture(uEs,vP+vec2(cos(a),sin(a))*e*(1.+mod(float(i),2.)*1.3)).rgb); } b/=8.;
     vec3 tinte=mix(uA[0],uB[0],uMz.x);
-    vec3 em=b*.50+tinte*(.085+.06*n)+vec3(.060,.056,.050)*(.8+.5*n);
+    vec3 em=b*.55+tinte*(.045+.045*n)+vec3(.128,.121,.110)*(.74+.56*n);
     for(int j=0;j<2;j++){ vec2 g=q*(j==0?58.:131.)+vec2(float(j)*7.3,0.); g.x+=azar(vec2(floor(g.y),float(j)))*1.; vec2 id=floor(g),f=fract(g)-.5; float az=azar(id+float(j)*17.);
       vec2 e2=f-(vec2(azar(id+3.),azar(id+9.))-.5)*.72; float ra=.05+.17*az*az,l=length(e2)/ra; float gt=smoothstep(1.,.7,l)*step(.52,az)*niebla;
       em=mix(em,b*.55+tinte*.05,gt*.55); em+=(tinte*.16+.05)*gt*smoothstep(.1,-.9,e2.y/ra)+vec3(.30)*gt*smoothstep(.45,.1,length(e2/ra-vec2(-.3,.35))); }
-    c=mix(c,em,niebla*.94);
-    c+=(tinte*.22+.05)*smoothstep(.05,.45,v.g)*(1.-niebla)*.5;   // la orilla mojada de donde pasó el dedo
+    c=mix(c,em,niebla*.95*uPa.x);
+    c+=(tinte*.22+.05)*smoothstep(.05,.45,v.g)*(1.-niebla)*.5*uPa.x;   // la orilla mojada de donde pasó el dedo
   }
   c+=vec3(1.,.97,.92)*(lin*.85+bl*.30);
   // ── el vidrio de enfrente: el reflejo de una ventana, que se corre cuando ladeas
@@ -305,11 +305,12 @@ void main(){
 /** Lo que tiene el vidrio de enfrente: R vapor, G agua. Se va secando solo. */
 export const VAHO = `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec2 vP; out vec4 sale; uniform sampler2D uQ,uRui; uniform float uDt,uAsp; uniform vec4 uP[10]; uniform int uN; uniform float uSeca;
+in vec2 vP; out vec4 sale; uniform sampler2D uQ,uRui; uniform float uDt,uAsp; uniform vec4 uP[10]; uniform vec2 uDe[10]; uniform int uN; uniform float uSeca;
 void main(){
-  vec4 c=texture(uQ,vP); c.r*=exp(-uDt*uSeca); c.r=max(0.,c.r-uDt*.02); c.g*=exp(-uDt*.9);
+  vec4 c=texture(uQ,vP); c.r*=exp(-uDt*uSeca); c.r=max(0.,c.r-uDt*.08*uSeca); c.g*=exp(-uDt*.9);
   float n=texture(uRui,vP*vec2(uAsp,1.)*2.2).x;
-  for(int i=0;i<uN;i++){ vec2 d=(vP-uP[i].xy)*vec2(uAsp,1.); float l=length(d)/uP[i].z;
+  // el dedo borra un tramo completo, de donde venía a donde va; así no quedan bolitas aunque vaya rápido
+  for(int i=0;i<uN;i++){ vec2 d=(vP-uP[i].xy)*vec2(uAsp,1.),e=(uDe[i]-uP[i].xy)*vec2(uAsp,1.); d-=e*clamp(dot(d,e)/max(dot(e,e),1e-9),0.,1.); float l=length(d)/uP[i].z;
     if(uP[i].w>0.) c.r=min(1.,c.r+uP[i].w*exp(-l*l)*(.55+.9*n));
     else{ float b=smoothstep(1.,.72,l); c.g=max(c.g*(1.-b),smoothstep(1.35,1.,l)*smoothstep(.72,1.,l)*c.r); c.r*=1.-b; } }
   sale=vec4(c.rg,0.,1.);

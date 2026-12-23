@@ -114,7 +114,7 @@ addEventListener('pointermove', (e) => {
     if (s < 0.2) {
       L.toca(e.clientX, e.clientY, (e.clientX - u0.x) / s, (e.clientY - u0.y) / s, e.pointerType === 'mouse' ? 0.55 : 0.9)
       // el dedo limpia el vapor, sin dejar huecos entre un punto y otro
-      if (L.vaho.vivo > 0) { const n = Math.min(8, Math.ceil(Math.hypot(e.clientX - u0.x, e.clientY - u0.y) / 12)); for (let i = 1; i <= n; i++) L.limpia(u0.x + ((e.clientX - u0.x) * i) / n, u0.y + ((e.clientY - u0.y) * i) / n, e.pointerType === 'mouse' ? 20 : 28) }
+      if (L.vaho.vivo > 0) L.limpia(e.clientX, e.clientY, e.pointerType === 'mouse' ? 20 : 28, u0.x, u0.y)
     }
   }
   u0 = { id: e.pointerId, x: e.clientX, y: e.clientY, t }
