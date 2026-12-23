@@ -81,9 +81,9 @@ function Perfume({ p, cierra }) {
       ponImg(r.c)
       const x = { vivo: F.vivo(r.c) }
       const q = F.propone(r.c, r.pared)
-      if (q) { ponG([q.u, q.v]); Object.assign(x, { muestra: q.muestra, color_origen: 'foto' }) } else ponG(null)
+      if (q) { ponG([q.u, q.v]); Object.assign(x, { muestra: q.muestra, color_origen: 'por_confirmar' }) } else ponG(null)
       pon(x)
-      ponDice(r.entera ? 'No se pudo quitar el fondo, pero la foto sirve. Si puedes, tómala contra una pared lisa.' : q ? 'Este es el color que se ve en la foto. Si no es, toca el líquido o muévele aquí abajo.' : 'En la foto no se alcanza a ver el líquido. Toca dónde se ve, o escoge el color aquí abajo.')
+      ponDice(r.entera ? 'No se pudo quitar el fondo, pero la foto sirve. Si puedes, tómala contra una pared lisa.' : q ? 'Este es el color que se ve en la foto. Confírmalo, o toca el líquido donde mejor se vea.' : 'En la foto no se alcanza a ver el líquido. Toca dónde se ve, o escoge el color aquí abajo.')
     } catch (e) { ponMalF(e.message); ponDice(null) }
   }
   const tomaDe = async (e) => {

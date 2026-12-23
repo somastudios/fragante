@@ -73,6 +73,7 @@ export async function recorta(c, di = () => {}) {
   const y = r[s.outputNames[0]].data
   let [mi, ma] = [1, 0]
   for (const v of y) { if (v < mi) mi = v; if (v > ma) ma = v }
+  solaUna(y, mi + (ma - mi) * 0.4)
   if (ma < 0.3) throw new Error('No encontramos el frasco en la foto. Tómala con el frasco solo, contra una pared lisa.')
   // se afina en un tamaño intermedio, que alcanza para una orilla limpia
   const k = Math.min(1, 900 / Math.max(c.width, c.height))
@@ -113,6 +114,31 @@ export async function recorta(c, di = () => {}) {
   ox.drawImage(mg, z[0] * k, z[1] * k, z[2] * k, z[3] * k, 0, 0, o.width, o.height)
   ox.globalCompositeOperation = 'source-over'
   return { c: o, donde: z, pared: pared(c, mg) }
+}
+/** Se queda con la pieza más grande y más al centro: un letrero o una sombra no son el frasco. */
+function solaUna(y, corte) {
+  const de = new Int16Array(N * N).fill(-1)
+  const piezas = []
+  for (let i = 0; i < N * N; i++) {
+    if (y[i] < corte || de[i] >= 0) continue
+    const k = piezas.length
+    const cola = [i]
+    let [n, sx] = [0, 0]
+    de[i] = k
+    while (cola.length) {
+      const q = cola.pop()
+      const x = q % N
+      n++
+      sx += x
+      for (const v of [x > 0 ? q - 1 : -1, x < N - 1 ? q + 1 : -1, q - N, q + N]) if (v >= 0 && v < N * N && y[v] >= corte && de[v] < 0) { de[v] = k; cola.push(v) }
+    }
+    piezas.push(n * (1 - 0.6 * Math.abs(sx / n / N - 0.5)))
+  }
+  if (piezas.length < 2) return
+  const buena = piezas.indexOf(Math.max(...piezas))
+  // lo que no es de esa pieza se apaga, con su orilla
+  const lejos = (i) => { const x = i % N; const f = (i / N) | 0; for (let dy = -6; dy <= 6; dy += 2) for (let dx = -6; dx <= 6; dx += 2) { const [a, b] = [x + dx, f + dy]; if (a >= 0 && b >= 0 && a < N && b < N && de[b * N + a] === buena) return false } return true }
+  for (let i = 0; i < N * N; i++) if (de[i] !== buena && y[i] > 0.02 && lejos(i)) y[i] = 0
 }
 /** El color de la pared: el centro de lo que quedó fuera del recorte. Con eso se descuenta la luz del cuarto. */
 function pared(c, mg) {
