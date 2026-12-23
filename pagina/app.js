@@ -55,6 +55,9 @@ S.actualiza = async () => {
   let v
   try { v = await vitrinaDeHoy() } catch { return }
   const igual = JSON.stringify([v.perfumes, v.completos, v.promos, v.pago, v.raspadito, v.vaquitas, v.negocio]) === JSON.stringify([S.v.perfumes, S.v.completos, S.v.promos, S.v.pago, S.v.raspadito, S.v.vaquitas, S.v.negocio])
+  // cómo se paga, las promociones y las entregas entran de una vez; lo demás espera si estás sirviendo
+  S.fresca = true
+  Object.assign(S.v, { pago: v.pago, promos: v.promos, negocio: v.negocio })
   if (igual) return
   const ocupado = () => S.servidos.some((f) => f.estado !== 'vacio')
   if (ocupado()) return void setTimeout(S.actualiza, 6000)
@@ -230,7 +233,7 @@ else if (q.get('pedido')) {
 }
 else if (q.get('d')) miDecant(q.get('d'), (p, ml) => { ve(p); setTimeout(() => empieza(S.servidos[S.v.perfumes.indexOf(p)], ml), 900) })
 if (!S.manual) {
-  S.actualiza()
+  S.primera = S.actualiza()
   reintenta(llego)
   if ('serviceWorker' in navigator && import.meta.env.PROD && !SIMULADO) navigator.serviceWorker.register('./sw.js').catch(() => {})
 }

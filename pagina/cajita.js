@@ -158,7 +158,7 @@ function pideDatos(atras) {
   const n = hoja('datos', f, atras)
   if (!S.conDedo) $('#f-nombre', n).focus()
 }
-function sigueDatos(f) {
+async function sigueDatos(f) {
   const v = new FormData(f)
   D.nombre = (v.get('nombre') || '').trim()
   D.telefono = (v.get('telefono') || '').trim()
@@ -173,6 +173,15 @@ function sigueDatos(f) {
   const c = D.esRegalo && mal(f, 'para', D.para.length < 2 && 'Falta el nombre de quien lo recibe.')
   if (a || b || c) return $('.mal input', f).focus()
   anota()
+  // con mala señal todavía no llega lo de hoy: se espera un momento para no esconder una forma de pago
+  if (!S.fresca && S.primera) {
+    const b = $('.boton', f)
+    if (b.classList.contains('va')) return
+    b.classList.add('va')
+    b.textContent = 'Un momento…'
+    await Promise.race([S.primera, new Promise((r) => setTimeout(r, 5000))])
+    if (!f.isConnected) return
+  }
   pidePago()
 }
 function formas() {
