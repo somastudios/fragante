@@ -75,7 +75,7 @@ select public.aviso_cobro('simulador', 'p3', (select id from public.intentos_cob
 -- prueba: el bueno sí, y el pedido queda apartado solo
 -- espera: pagado|apartado|0.00
 do $$ begin perform public.aviso_cobro('simulador', 'p4', (select id from public.intentos_cobro where pedido_id = 1), 'approved', 27000, 'MXN', false); end $$;
-select (select resultado from public.avisos_cobro where evento = 'simulador:p4:approved') || '|' || (select estado from public.pedidos where id = 1) || '|' || (select quedan_ml from public.frascos where perfume_id = 'elixir');
+select (select resultado from public.avisos_cobro where evento = 'simulador:p4:approved:27000') || '|' || (select estado from public.pedidos where id = 1) || '|' || (select quedan_ml from public.frascos where perfume_id = 'elixir');
 -- prueba: el mismo aviso otra vez no cobra dos veces
 -- espera: repetido|1
 select public.aviso_cobro('simulador', 'p4', (select id from public.intentos_cobro where pedido_id = 1), 'approved', 27000, 'MXN', false) || '|' || (select count(*) from public.pagos where pedido_id = 1);
@@ -89,11 +89,11 @@ select public.empieza_cobro('30000000-0000-0000-0000-000000000001');
 -- prueba: el segundo pagó cuando ya no alcanzaba: su dinero se apunta y queda la alerta
 -- espera: pagado|pedido|Ya está pagado, pero no alcanza Le Male Elixir
 do $$ begin perform public.aviso_cobro('simulador', 'p5', (select id from public.intentos_cobro where pedido_id = 2), 'approved', 27000, 'MXN', false); end $$;
-select (select resultado from public.avisos_cobro where evento = 'simulador:p5:approved') || '|' || (select estado || '|' || alerta from public.pedidos where id = 2);
+select (select resultado from public.avisos_cobro where evento = 'simulador:p5:approved:27000') || '|' || (select estado || '|' || alerta from public.pedidos where id = 2);
 -- prueba: devolverlo deja la cuenta en cero y quita la alerta
 -- espera: devuelto|0|true
 do $$ begin perform public.aviso_cobro('simulador', 'p5', (select id from public.intentos_cobro where pedido_id = 2), 'refunded', 27000, 'MXN', false, 27000); end $$;
-select (select resultado from public.avisos_cobro where evento = 'simulador:p5:refunded:27000') || '|' || (select sum(centavos) from public.pagos where pedido_id = 2) || '|' || (select alerta is null from public.pedidos where id = 2);
+select (select resultado from public.avisos_cobro where evento = 'simulador:p5:refunded:27000:27000') || '|' || (select sum(centavos) from public.pagos where pedido_id = 2) || '|' || (select alerta is null from public.pedidos where id = 2);
 -- prueba: dos devoluciones parciales llegan acumuladas y se apunta la diferencia
 -- espera: -4000, -6000
 do $$ declare i uuid := (select id from public.intentos_cobro where pedido_id = 1); begin perform public.aviso_cobro('simulador', 'p4', i, 'approved', 27000, 'MXN', false, 4000); perform public.aviso_cobro('simulador', 'p4', i, 'approved', 27000, 'MXN', false, 10000); end $$;
@@ -102,11 +102,11 @@ select string_agg(centavos::text, ', ' order by id) from public.pagos where pedi
 -- espera: devuelto|0|pedido
 do $$ begin perform public.pedir('30000000-0000-0000-0000-000000000004', 'Dani', '3410000004', '[{"id":"roma","ml":5}]', p_extra => '{"pago":"mercadopago"}'); perform public.empieza_cobro('30000000-0000-0000-0000-000000000004'); end $$;
 do $$ begin perform public.aviso_cobro('simulador', 'p6', (select id from public.intentos_cobro where pedido_id = 4), 'refunded', 14000, 'MXN', false, 14000); end $$;
-select (select resultado from public.avisos_cobro where evento = 'simulador:p6:refunded:14000') || '|' || (select sum(centavos) from public.pagos where pedido_id = 4) || '|' || (select estado from public.pedidos where id = 4);
+select (select resultado from public.avisos_cobro where evento = 'simulador:p6:refunded:14000:14000') || '|' || (select sum(centavos) from public.pagos where pedido_id = 4) || '|' || (select estado from public.pedidos where id = 4);
 -- prueba: con el anticipo pagado se aparta el completo, y lo que falta se puede pagar después
 -- espera: pagado|apartado|115000
 do $$ begin perform public.aviso_cobro('simulador', 'p7', (select id from public.intentos_cobro where pedido_id = 3), 'approved', 124000, 'MXN', false); end $$;
-select (select resultado from public.avisos_cobro where evento = 'simulador:p7:approved') || '|' || (select estado from public.pedidos where id = 3) || '|' || (public.empieza_cobro('30000000-0000-0000-0000-000000000003') ->> 'centavos');
+select (select resultado from public.avisos_cobro where evento = 'simulador:p7:approved:124000') || '|' || (select estado from public.pedidos where id = 3) || '|' || (public.empieza_cobro('30000000-0000-0000-0000-000000000003') ->> 'centavos');
 -- prueba: los pagos de prueba quedan marcados
 -- espera: true
 select bool_and(prueba) from public.pagos;
@@ -249,3 +249,16 @@ update public.frascos set nivel_confirmado = false where perfume_id = 'poquito';
 -- prueba: con un nivel de ejemplo no se presume nada
 -- espera: true
 select public.mi_pedido('30000000-0000-0000-0000-0000000000a1') ->> 'ultimo' is null;
+
+-- como: anonimo
+do $$ begin perform public.pedir('30000000-0000-0000-0000-0000000000b1', 'Vero', '3417770002', '[{"id":"roma","ml":5}]', p_extra => '{"pago":"mercadopago"}'); end $$;
+-- como: service
+-- prueba: un aviso con menos dinero no lo paga
+-- espera: no cuadra: menos dinero
+select public.aviso_cobro('simulador', 'PAGO-B1', (public.empieza_cobro('30000000-0000-0000-0000-0000000000b1') ->> 'intento')::uuid, 'approved', 100, 'MXN', false);
+-- prueba: el bueno, después, sí; y otra vez ya no
+-- espera: pagado|repetido
+select concat_ws('|', public.aviso_cobro('simulador', 'PAGO-B1', i.id, 'approved', i.centavos, 'MXN', false), public.aviso_cobro('simulador', 'PAGO-B1', i.id, 'approved', i.centavos, 'MXN', false)) from public.intentos_cobro i join public.pedidos o on o.id = i.pedido_id where o.llave = '30000000-0000-0000-0000-0000000000b1';
+-- prueba: y entró una sola vez
+-- espera: 1|0
+select (select count(*) from public.pagos g where g.externo = 'simulador:PAGO-B1') || '|' || (public.mi_pedido('30000000-0000-0000-0000-0000000000b1') ->> 'saldo_centavos');
