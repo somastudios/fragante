@@ -24,8 +24,9 @@
   --salida: cubic-bezier(0.23, 1, 0.32, 1);
   --pesa: cubic-bezier(0.34, 1.36, 0.5, 1);
   --oro-vivo: linear-gradient(calc(108deg + var(--luz)), #7d5420, #d9a757 20%, #fff1c4 33%, #b98238 47%, #8a5d24 60%, #f0cf8c 78%, #9a6b2c);
-  transition: --c0 0.7s linear, --c1 0.7s linear, --c2 0.7s linear;
 }
+/* sin el motor, el color de fondo cambia despacio; con él sobra, y animarlo desde aquí recalcula toda la página en cada cuadro */
+:root:not(.vivo) { transition: --c0 0.7s linear, --c1 0.7s linear, --c2 0.7s linear; }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--negro); scrollbar-color: var(--oro) var(--negro); }
 body { margin: 0; color: var(--marfil); font: 400 18px/1.45 Jost, 'Century Gothic', 'Avenir Next', sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
@@ -291,6 +292,7 @@ legend { padding: 0; font-size: 16px; font-weight: 500; }
 #que-es { --k0: var(--c0); --k1: var(--c1); --k2: var(--c2); display: flex; align-items: flex-end; gap: 34px; margin: 34px 0 38px; }
 #que-es .grande { --lleno: 0.52; width: 168px; }
 #que-es .decant { --lleno: 0.86; width: 43px; }
+#que-es:not(.anda) .ola { animation-play-state: paused; }
 #que-es .liquido { transition: translate 2.6s cubic-bezier(0.45, 0, 0.2, 1) 0.35s; }
 #que-es:not(.ve) .grande { --lleno: 0.72; }
 #que-es:not(.ve) .decant { --lleno: 0; }

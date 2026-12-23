@@ -34,13 +34,23 @@ export const boyas = [] // lo que flota en «¿a qué quieres oler?»
 
 // ── Las fotos de los frascos, solo las que hacen falta ────────────────────────────────────────
 const fotos = new Map()
+/** Trae la foto ya abierta: [para la tarjeta, chiquita para calcular su volumen, si viene de cabeza].
+    Abrirla con createImageBitmap pasa en otro hilo; con <img> trababa el cambio de perfume. */
 async function bitmap(p) {
+  for (const u of [p.foto.ga, p.foto.g]) {
+    if (!u) continue
+    try {
+      const r = await fetch(u)
+      if (!r.ok) continue
+      const b = await r.blob()
+      return [...await Promise.all([createImageBitmap(b, { premultiplyAlpha: 'premultiply' }), createImageBitmap(b, { resizeWidth: 48, resizeHeight: 64 })]), true]
+    } catch {}
+  }
   const img = new Image()
-  img.decoding = 'async'
-  img.src = p.foto.ga || p.foto.g
-  if (p.foto.g && p.foto.ga) img.onerror = () => { img.onerror = null; img.src = p.foto.g }
-  await img.decode().catch(() => img.src !== p.foto.g && ((img.src = p.foto.g), img.decode()))
-  return img
+  img.crossOrigin = 'anonymous' // las que sube el negocio viven en otro dominio y sin esto la tarjeta las rechaza
+  img.src = p.foto.g || p.foto.ga
+  await img.decode()
+  return [img, img, false]
 }
 export function fotoDe(p) {
   if (!p?.foto || !S.L) return null
@@ -49,7 +59,7 @@ export function fotoDe(p) {
     f = { x: 0, y: 0, w: 0, h: 0, opaco: 0, ve: 0, vx: 0, vy: 0, luz: -0.4, barre: 0.45, hunde: 0.8, usada: 0 }
     fotos.set(p.id, f)
     S.L.fotos.push(f)
-    bitmap(p).then((img) => { if (fotos.get(p.id) === f) S.L.foto(f, img, volumen(img)) }).catch(() => (f.falla = true))
+    bitmap(p).then(([img, chica, cabeza]) => { if (fotos.get(p.id) === f) S.L.foto(f, img, volumen(chica), cabeza); img.close?.(); chica.close?.() }).catch(() => (f.falla = true))
     if (fotos.size > 7) { // se suelta la que lleva más sin verse
       const [id, vieja] = [...fotos].filter(([, x]) => x !== f && !x.opaco).sort((a, b) => a[1].usada - b[1].usada)[0] || []
       if (id) { S.L.sueltaFoto(vieja); S.L.fotos.splice(S.L.fotos.indexOf(vieja), 1); fotos.delete(id) }
@@ -198,7 +208,6 @@ export function cuadra(dt) {
   if (!S.llenando) L.nivel(mix(p0[1], p1[1], t))
   L.pon({ piso: alFinal ? 0.085 : 0, densidad: mix(p0[2], p1[2], t), luz: 1, brillo: alFinal ? 1.6 : 1 })
   L.mezcla(pk.color, pj.color, av, 1)
-  L.oculta = y > M.completos.top + 4 && y + H < M.completos.top + M.completos.alto - 4
 
   // ── los títulos dentro del perfume: caben dos a la vez
   const cerca = titulos.map((q, z) => { const r = q.el.getBoundingClientRect(); return { q, z, r, d: r.bottom < -30 || r.top > H + 30 ? 1e9 : Math.abs(r.top + r.height / 2 - H / 2) } }).filter((q) => q.d < 1e9).sort((a, b) => a.d - b.d).slice(0, 2)
@@ -541,4 +550,6 @@ function cajita(dt, { cj, H }) {
   })
 }
 export const medidas = () => M
+/** Cuando la hoja negra cubre toda la pantalla no hay nada que pintar. */
+export const tapado = () => !!M.completos && scrollY > M.completos.top + 4 && scrollY + innerHeight < M.completos.top + M.completos.alto - 4
 export const recorrido = () => pDecant

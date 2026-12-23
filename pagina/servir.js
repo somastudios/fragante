@@ -238,9 +238,18 @@ export function dondeVa() {
   const n = S.v.perfumes.length
   $('#cual').textContent = `${S.viendo + 1} de ${n}`
   $$('[data-pasa]').forEach((b) => (b.disabled = !S.v.perfumes[S.viendo + +b.dataset.pasa]))
-  S.servidos.forEach((f, i) => (f.art.inert = i !== S.viendo))
-  const c = S.v.perfumes[S.viendo].color
-  c.forEach((h, i) => document.documentElement.style.setProperty(`--c${i}`, h))
+  // solo se tocan las dos que cambian: escribir el mismo valor en las 33 las recalcula todas
+  S.servidos.forEach((f, i) => { const no = i !== S.viendo; if (f.art.inert !== no) f.art.inert = no })
+  pinteColores()
+}
+/** Los detalles de la página (botones, casillas, el dibujo de las dudas) toman el color del perfume. Cambiarlo recalcula
+    todo el documento, así que espera a que dejes de deslizar. El líquido lo pinta el motor y no pasa por aquí. */
+let relojColor = 0
+function pinteColores() {
+  clearTimeout(relojColor)
+  const ya = () => S.v.perfumes[S.viendo].color.forEach((h, i) => document.documentElement.style.setProperty(`--c${i}`, h))
+  if (!S.L || !S.colorPuesto) { S.colorPuesto = true; return ya() }
+  relojColor = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(ya, { timeout: 1200 }) : ya()), 450)
 }
 export const pasaA = (i, ya) => { const c = $('#carril'); c.scrollTo({ left: tope(i, 0, S.v.perfumes.length - 1) * (S.paso || c.clientWidth), behavior: ya || S.calma ? 'instant' : 'smooth' }) }
 

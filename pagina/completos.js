@@ -33,7 +33,8 @@ export function creaCompletos() {
   }
   if (!S.calma) v.addEventListener('scroll', () => (vivo ||= requestAnimationFrame(mece)), { passive: true })
   creaVaquita()
-  new IntersectionObserver(([e], o) => e.isIntersecting && (e.target.classList.add('ve'), o.disconnect()), { threshold: 0.6 }).observe($('#que-es'))
+  // se llena una vez, y la olita nada más se mueve mientras se ve
+  new IntersectionObserver(([e]) => { if (e.intersectionRatio > 0.6) e.target.classList.add('ve'); e.target.classList.toggle('anda', e.isIntersecting) }, { threshold: [0, 0.6, 0.7] }).observe($('#que-es'))
 }
 function lleva(c) {
   S.cajita.push({ completo: c.id, id: c.perfume_id, ml: c.ml })

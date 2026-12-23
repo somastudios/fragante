@@ -14,7 +14,7 @@ import { lineal } from '../compartido/color.js'
 const tope = (x, a, b) => Math.min(b, Math.max(a, x))
 const U = { uOla: 0, uRui: 1, uTx0: 2, uTx1: 3, uTx2: 4, uEt: 5, uNum: 6, uPel: 7, uEs: 8, uVi: 9, uFt: 10, uHo: 11, uTin: 12, uLiq: 13, uAir: 14, uQ: 9 }
 
-export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2.6e6, alCuadro = () => {} } = {}) {
+export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2.6e6, alCuadro = () => {}, tapado = () => false } = {}) {
   const gl = lienzo.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default', preserveDrawingBuffer: manual })
   if (!gl) return null
 
@@ -192,6 +192,7 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
         k.pega(11, f.tHondo)
         gl.uniform4f(u.uCaja, x / asp, y, (x + w) / asp, y + h)
         gl.uniform4f(u.uFq, x, y, w, h)
+        gl.uniform1f(u.uCab, f.cabeza ? 1 : 0)
         gl.uniform4f(u.uFm, f.vx || 0, f.vy || 0, f.opaco, f.hunde ?? 1)
         gl.uniform4f(u.uFl, f.luz ?? -0.4, f.barre ?? 0.5, f.sombra || 0, w / w_)
         k.pinta()
@@ -354,7 +355,7 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
     vuelta = requestAnimationFrame(cuadro)
     const paso = t - antes
     const quieto = t - despierto > 5000 && !calma
-    if (oculta || document.hidden) return void (antes = t)
+    if (oculta || document.hidden || tapado()) return void (antes = t) // algo lo tapa por completo: se descansa, pero se sigue preguntando
     if (paso < (quieto ? Math.max(30, respiro) : respiro)) return // en reposo, 30 cuadros por segundo bastan
     antes = t
     if (!quieto) afina(paso)
@@ -487,12 +488,14 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     },
     /** Una foto recortada y su volumen (un arreglo de 48 x 64 alturas). */
-    foto(f, img, hondo) {
+    /** cabeza: un ImageBitmap llega con el primer renglón arriba y ya multiplicado; la sombra lo voltea. */
+    foto(f, img, hondo, cabeza = false) {
+      f.cabeza = cabeza
       f.t ||= k.textura(10, { minimo: gl.LINEAR_MIPMAP_LINEAR })
       f.tHondo ||= k.textura(11)
       k.pega(10, f.t)
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, !cabeza)
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !cabeza)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
       gl.generateMipmap(gl.TEXTURE_2D)
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)

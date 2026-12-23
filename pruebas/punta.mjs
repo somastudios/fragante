@@ -1,6 +1,6 @@
 /* De punta a punta · una persona se sirve con el dedo, pide y paga en el simulador; el pedido aparece en el
    panel y el nivel baja. Otra lo manda por WhatsApp sin que salga nada. Usa la base completa en el navegador.
-     npm run dev  y en otra terminal  node pruebas/punta.mjs [pagar|whatsapp|panel] [http://127.0.0.1:5173] */
+     npm run dev  y en otra terminal  node pruebas/punta.mjs [pagar|whatsapp|panel|regresar] [http://127.0.0.1:5173] */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { mkdirSync } from 'node:fs'
@@ -105,6 +105,27 @@ try {
     await p.getByText('Prueba Uno').first().waitFor()
     await foto(p, '2-panel')
     console.log(`✓ el pedido ${folio} se guardó antes de abrir WhatsApp, el mensaje quedó escrito y no salió nada:\n    ${texto.replace(/\n/g, '\n    ')}`)
+  }
+  if (cual === 'regresar') {
+    // llega hasta abajo, regresa, abre y cierra la repisa: el líquido nunca se queda dormido
+    const vivo = async (donde) => { const a = await t.evaluate(() => F.S.L.tiempo); await t.waitForFunction((a) => F.S.L.tiempo > a + 0.05, a, { timeout: 6000 }).catch(() => { throw new Error('el líquido se quedó quieto en ' + donde) }) }
+    const va = (y) => t.evaluate((y) => scrollTo({ top: typeof y === 'string' ? document.querySelector(y).getBoundingClientRect().top + scrollY : y, behavior: 'instant' }), y)
+    for (const d of ['#inicio', '#nariz', '#sirvete', '#cajita']) { await va(d); await vivo(d) }
+    const [de, a] = await t.evaluate(() => { const r = document.querySelector('#completos').getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY] })
+    for (let y = de - 200; y < a; y += 420) { await va(y); await t.waitForTimeout(120) }
+    await va(de + (a - de) * 0.4)
+    await t.waitForTimeout(400)
+    const [x, z] = [await t.evaluate(() => F.S.L.tiempo), (await t.waitForTimeout(700), await t.evaluate(() => F.S.L.tiempo))]
+    assert.equal(x, z, 'tapado por la hoja negra, descansa')
+    await va('#final')
+    await vivo('el final, después de la hoja negra')
+    await va('#sirvete')
+    await vivo('Sírvete, de regreso')
+    await t.getByRole('button', { name: /Buscar/ }).first().tap()
+    await t.waitForSelector('#repisa[open]')
+    await t.locator('#repisa .cierra').tap()
+    await vivo('Sírvete, al cerrar la repisa')
+    console.log('✓ el líquido descansa cuando nadie lo ve y siempre despierta al regresar')
   }
   if (cual === 'panel') {
     await t.close()

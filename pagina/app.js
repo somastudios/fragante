@@ -2,7 +2,7 @@
 import { $, $$, S, tope, guarda, guardaCajita, leeCajita, delPerfume, ancha, dice } from './estado.js'
 import { creaLiquido } from '../motor/liquido.js'
 import { vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
-import { cuadra, mideTodo, olvida, medidas } from './escena.js'
+import { cuadra, mideTodo, olvida, medidas, tapado } from './escena.js'
 import { creaServidos, refrescaTodo, pasaA, suelta, empieza, cuandoGuarde, cuandoPregunte } from './servir.js'
 import { creaCajita, pintaCajita, llego } from './cajita.js'
 import { creaCompletos } from './completos.js'
@@ -20,7 +20,7 @@ const luz = { mx: 0, my: 0 }
 // ── Lo que se sabe de antes ───────────────────────────────────────────────────────────────────
 S.v = vitrinaDeAntes()
 $('.marca').innerHTML = LOGO
-S.L = creaLiquido($('#frasco'), { manual: S.manual, calma: S.calma, alCuadro })
+S.L = creaLiquido($('#frasco'), { manual: S.manual, calma: S.calma, alCuadro, tapado })
 raiz.classList.toggle('vivo', !!S.L)
 if (!S.manual) prepara()
 // si la liga trae un perfume, la página abre con ese

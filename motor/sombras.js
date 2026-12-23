@@ -206,6 +206,7 @@ void main(){
 
 export const FOTO = CABEZA + `
 uniform sampler2D uFt,uHo,uLiq;      // la foto recortada, su volumen, el perfume
+uniform float uCab;                  // 1 si la foto llegó de cabeza
 uniform vec4 uFq;                     // dónde va, en alturas: x, y, ancho, alto
 uniform vec4 uFm;                     // giro (x, y), opacidad, qué tan adentro del perfume está
 uniform vec4 uFl;                     // por dónde va la luz, fuerza del barrido, sombra, margen a lo ancho
@@ -223,7 +224,7 @@ void main(){
   // el volumen: al girar, la silueta se queda y lo de en medio se corre, como en un frasco de verdad
   vec2 v=uFm.xy; vec2 z=p;
   for(int i=0;i<4;i++){ float h=texture(uHo,z).r; z=p-v*h*h*vec2(tam.y/tam.x,1.)*.062; }
-  vec4 f=textureGrad(uFt,z,dFdx(vP)*ef,dFdy(vP)*ef);
+  vec4 f=textureGrad(uFt,vec2(z.x,mix(z.y,1.-z.y,uCab)),dFdx(vP)*ef,dFdy(vP)*ef);
   if(z.x<0.||z.y<0.||z.x>1.||z.y>1.) f=vec4(0.);
   if(f.a<.004) discard;
   vec3 c=pow(f.rgb/f.a,vec3(2.2));
