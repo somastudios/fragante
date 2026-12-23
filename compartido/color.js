@@ -47,8 +47,9 @@ export function limpia(muestra, blanco = '#ffffff') {
   return hex(t.map((c) => c / m))
 }
 
-// Hacia dónde se va cada tono con la profundidad: [tono, cuánto cambia a la mitad, cuánto al fondo]
-const HONDO = [[0, -6, -14], [25, -10, -22], [50, -8, -14], [75, -16, -32], [95, -30, -50], [110, -44, -66], [135, 8, 22], [165, 12, 30], [195, 14, 38], [230, 14, 28], [265, 6, 8], [290, 4, 2], [325, -4, -10], [360, -6, -14]]
+// Hacia dónde se va cada tono: [tono, cuánto cambia arriba, a la mitad y al fondo]. Arriba entra luz cálida y
+// abajo solo queda lo que el perfume no se come, por eso un coral va de durazno a vino y a morado.
+const HONDO = [[0, 40, -4, -26], [25, 38, -12, -52], [50, 26, -10, -26], [75, 10, -16, -36], [95, 0, -28, -52], [110, -4, -42, -68], [135, -20, 8, 26], [165, -22, 10, 40], [195, -16, 14, 46], [230, -20, 12, 36], [265, -34, 6, 20], [290, 26, 2, -4], [325, 40, -4, -18], [360, 40, -4, -26]]
 function giro(h, k) {
   const i = HONDO.findIndex(([x]) => x >= h)
   if (i <= 0) return HONDO[0][k]
@@ -64,8 +65,8 @@ export function tonos(muestra, blanco) {
   const h = pale > 0.5 ? 88 : h0
   const f = tope(c / 0.12, 0, 1) ** 0.6 // qué tan fuerte es su color
   return [
-    cabe([mezcla(0.88, 0.84, f), mezcla(0.075, 0.15, f), h]),
-    cabe([mezcla(0.66, 0.6, f), mezcla(0.1, 0.17, f), (h + giro(h, 1) + 360) % 360]),
-    cabe([0.215, mezcla(0.055, 0.085, f), (h + giro(h, 2) + 360) % 360]),
+    cabe([mezcla(0.87, 0.82, f), mezcla(0.08, 0.145, f), (h + giro(h, 1) * mezcla(0.5, 1, f) + 360) % 360]),
+    cabe([mezcla(0.64, 0.575, f), mezcla(0.105, 0.175, f), (h + giro(h, 2) + 360) % 360]),
+    cabe([0.2, mezcla(0.055, 0.09, f), (h + giro(h, 3) + 360) % 360]),
   ]
 }

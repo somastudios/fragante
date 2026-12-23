@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Fragante, perfume original por mililitro en Ciudad Guzmán</title>
+<meta name="description" content="Decants de perfume original en Ciudad Guzmán. Escoge 3, 5 o 10 ml y lo servimos del frasco original.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0806">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fragante, perfume original por mililitro">
+<meta property="og:description" content="Escoge cuánto quieres y sírvetelo tú.">
+<meta property="og:image" content="./marca/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./marca/gota.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./marca/icono-180.png">
+<link rel="manifest" href="./marca/fragante.webmanifest">
+<link rel="preload" href="./fuentes/ibarra-real-nova-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>html{background:#0b0806}body{margin:0}</style>
+<link rel="stylesheet" href="/pagina/estilo.css">
+</head>
+<body>
+<a class="salta" href="#sirvete">Ir a los perfumes</a>
+<canvas id="frasco" aria-hidden="true"></canvas>
+
+<header id="arriba">
+  <a class="marca" href="#inicio" aria-label="Fragante, volver al inicio"></a>
+  <nav aria-label="Principal">
+    <button class="redondo" type="button" id="b-sonido" aria-pressed="true" aria-label="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5v5h3.2L12.5 18V6L8.2 9.5z"/><path class="onda" d="M15.5 9.3a4 4 0 0 1 0 5.4M18 7a7.3 7.3 0 0 1 0 10"/><path class="tacha" d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2"/></svg></button>
+    <button class="redondo" type="button" id="b-busca" aria-label="Buscar un perfume"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6"/><path d="M15.3 15.3L20 20"/></svg></button>
+    <a class="a-cajita" href="#cajita">Cajita <b id="cuantos">0</b></a>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio" aria-labelledby="titulo">
+    <h1 id="titulo">Perfume original, por mililitro.</h1>
+    <div class="abajo">
+      <p>Escoge cuánto quieres y lo servimos del frasco original.</p>
+      <div class="fila"><a class="boton" href="#sirvete">Sírvete uno</a><a class="liga" href="#nariz">Ayúdame a escoger</a></div>
+    </div>
+  </section>
+
+  <section id="decant" aria-labelledby="t-decant">
+    <div class="fijo">
+      <h2 id="t-decant">Esto es un decant.</h2>
+      <ol class="dichos">
+        <li>Si no lo has probado, comprar el frasco completo es una apuesta.</li>
+        <li>Nosotros lo abrimos y te servimos lo que quieras.</li>
+        <li>Es el mismo perfume, en un frasquito de vidrio que rocía igual.</li>
+        <li>5 ml rinden de 50 a 80 disparos, con 4 al día te duran de 12 a 20 días.</li>
+      </ol>
+      <ul class="partes" aria-hidden="true">
+        <li data-parte="boton"><b>Rocía parejo</b></li>
+        <li data-parte="tubo"><b>Vidrio, no plástico</b></li>
+        <li data-parte="papel"><b>Con nombre y mililitros</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="nariz" aria-labelledby="t-nariz">
+    <h2 id="t-nariz">¿A qué quieres oler?</h2>
+    <p class="bajada">Echa hasta tres cosas al perfume.</p>
+    <div class="flotan" id="flotan" role="group" aria-label="Aromas"></div>
+    <div class="etiqueta" id="receta" aria-live="polite">
+      <div class="para" role="group" aria-label="Para quién"></div>
+      <p id="receta-dice">Toca la vainilla, el limón o lo que se te antoje.</p>
+      <ol id="receta-tres"></ol>
+      <button class="liga" type="button" id="receta-otra" hidden>Empezar de nuevo</button>
+    </div>
+  </section>
+
+  <section id="sirvete" aria-label="Sírvete">
+    <div class="aire">
+      <div id="puesto"></div>
+      <p id="quedan" aria-hidden="true"></p>
+      <p id="bomba" aria-hidden="true"><b></b><span></span></p>
+    </div>
+    <div class="mesa">
+      <div id="carril" role="group" aria-label="Perfumes"></div>
+      <p class="pasa"><button type="button" data-pasa="-1" aria-label="Perfume anterior">‹</button><button type="button" id="cual" aria-label="Ver todos los perfumes"></button><button type="button" data-pasa="1" aria-label="Perfume siguiente">›</button></p>
+    </div>
+  </section>
+
+  <section id="cajita" aria-labelledby="t-cajita">
+    <div class="caja" id="caja" aria-hidden="true"></div>
+    <div class="puestos" id="puestos"></div>
+    <div class="etiqueta" id="cuenta">
+      <div class="hoja" data-hoja="lista">
+        <h2 id="t-cajita">Tu cajita</h2>
+        <p id="vacia">Está vacía, sirve tu primer decant.</p>
+        <ul id="partidas"></ul>
+        <p id="regalo" role="status"></p>
+        <div id="raspadito" hidden></div>
+        <form id="f-codigo" hidden><label for="codigo">Código</label><input id="codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><button type="submit">Usar</button><p role="status"></p></form>
+        <dl id="total" hidden></dl>
+        <button class="boton" id="pide" type="button" hidden>Pedir</button>
+        <button class="liga" id="con-codigo" type="button" hidden>Tengo un código</button>
+        <a class="boton" id="regresa" href="#sirvete">Servir uno</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="completos" aria-labelledby="t-completos">
+    <div class="ancho">
+      <h2 id="t-completos">También el frasco completo.</h2>
+      <p class="entrada" id="entrada-completos">Se aparta con el 50 %. Las fotos son nuestras, de los frascos que tenemos.</p>
+    </div>
+    <div class="vitrina" id="vitrina" tabindex="0" aria-label="Frascos completos"></div>
+    <div class="ancho" id="vaquita" hidden></div>
+    <div class="ancho dudas">
+      <h2>Dudas</h2>
+      <svg id="que-es" viewBox="0 0 300 190" role="img" aria-label="Un frasco grande a la mitad y junto a él un frasquito lleno">
+        <defs><clipPath id="c1"><rect x="27" y="59" width="106" height="112" rx="10"/></clipPath><clipPath id="c2"><rect x="218" y="69" width="26" height="102" rx="7"/></clipPath></defs>
+        <g clip-path="url(#c1)"><rect class="lleno grande" x="20" y="102" width="120" height="80"/></g>
+        <g clip-path="url(#c2)"><rect class="lleno chico-frasco" x="210" y="80" width="42" height="100"/></g>
+        <path class="linea" d="M36 54h88a14 14 0 0 1 14 14v94a14 14 0 0 1-14 14H36a14 14 0 0 1-14-14V68a14 14 0 0 1 14-14zM68 54V42h24v12M224 64h14a11 11 0 0 1 11 11v90a11 11 0 0 1-11 11h-14a11 11 0 0 1-11-11V75a11 11 0 0 1 11-11zM225 64V53h12v11"/>
+        <path class="tapon" d="M58 20h44a3 3 0 0 1 3 3v19H55V23a3 3 0 0 1 3-3zM222 30h18v23h-18z"/>
+      </svg>
+      <dl id="dudas"></dl>
+    </div>
+  </section>
+
+  <section id="final" aria-labelledby="t-final">
+    <h2 id="t-final">Se acabó el frasco.</h2>
+    <div class="abajo">
+      <p>¿No viste el que buscas? Pregúntanos.</p>
+      <div class="fila"><button class="boton" type="button" id="pregunta">Preguntar</button><a class="liga" href="#inicio" id="rellena">Volver a llenarlo</a></div>
+      <footer>
+        <p><span id="donde">Fragante, Ciudad Guzmán, Jalisco.</span> <a id="ig" target="_blank" rel="noopener">Instagram</a> <a class="soma" href="https://alexnan77.github.io/somastudio/?de=fragante" target="_blank" rel="noopener">Hecho por SOMA</a></p>
+        <p class="chico" id="de-ejemplo" hidden></p>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<dialog id="repisa" aria-labelledby="t-repisa"></dialog>
+<dialog id="aparte" aria-label="Fragante"></dialog>
+<div id="intro" hidden><button type="button" id="salta-intro">Saltar</button></div>
+<p id="avisa" class="solo-voz" role="status"></p>
+<noscript><p style="padding:24px;color:#f4ead4;font:20px sans-serif">La página necesita JavaScript para servir. También puedes pedir por WhatsApp al 341 216 5669.</p></noscript>
+<script type="module" src="/pagina/app.js"></script>
+</body>
+</html>

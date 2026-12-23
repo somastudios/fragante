@@ -4,6 +4,7 @@
   "type": "module",
   "version": "1.0.0",
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4"
+    "@electric-sql/pglite": "^0.6.4",
+    "vite": "^8.4.5"
   }
 }
