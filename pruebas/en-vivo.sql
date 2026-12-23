@@ -19,7 +19,8 @@ declare x extensions.http_response; j jsonb; dueno text; ayuda text; codigo text
   f constant text := '/functions/v1/'; q constant text := '/rest/v1/rpc/';
 begin
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT', '25');
-  select decrypted_secret into codigo from vault.decrypted_secrets where name = 'prueba_codigo';
+  codigo := privado.secreto('prueba_codigo');
+  if codigo is null then raise exception 'Primero corre en-vivo-antes.sql'; end if;
 
   -- ── entrar al equipo ──
   x := pg_temp.pide('POST', f || 'equipo', jsonb_build_object('que', 'ver', 'codigo', codigo)); perform pg_temp.ve('una invitación dice de quién es', x.status = 200 and x.content::jsonb ->> 'rol' = 'dueno', x.status || ' ' || x.content);
@@ -63,7 +64,7 @@ begin
   x := pg_temp.pide('POST', q || 'pedir', jsonb_build_object('p_llave', l[2], 'p_nombre', 'Prueba Dos', 'p_telefono', '3410000002', 'p_partidas', '[{"id":"zz-prueba-dos","ml":3}]'::jsonb, 'p_extra', '{"pago":"transferencia"}'::jsonb));
   x := pg_temp.pide('POST', f || 'comprobante', jsonb_build_object('llave', l[2], 'tipo', 'image/jpeg', 'pesa', 900)); comp := pg_temp.j(x); perform pg_temp.ve('le dan una liga para subir su comprobante', x.status = 200 and comp ? 'liga', x.status::text);
   x := pg_temp.pide('POST', f || 'comprobante', jsonb_build_object('llave', l[2], 'listo', comp ->> 'id')); perform pg_temp.ve('si no lo ha subido no cuenta', x.status = 409, x.status || ' ' || x.content);
-  x := extensions.http(('PUT', comp ->> 'liga', null, 'image/jpeg', repeat('comprobante de prueba ', 40))::extensions.http_request); perform pg_temp.ve('lo sube directo al almacén', x.status = 200, x.status || ' ' || left(regexp_replace(x.content, '[0-9a-f-]{36}', '…', 'g'), 90));
+  x := extensions.http(('PUT', coalesce(comp ->> 'liga', 'https://crvygcszsejlijwprhbb.supabase.co/nada'), null, 'image/jpeg', repeat('comprobante de prueba ', 40))::extensions.http_request); perform pg_temp.ve('lo sube directo al almacén', x.status = 200, x.status || ' ' || left(regexp_replace(x.content, '[0-9a-f-]{36}', '…', 'g'), 90));
   x := pg_temp.pide('POST', f || 'comprobante', jsonb_build_object('llave', l[2], 'listo', comp ->> 'id')); perform pg_temp.ve('ya subido, queda por revisar', pg_temp.j(x) ->> 'estado' = 'por_revisar', x.status || ' ' || x.content);
   x := pg_temp.pide('GET', '/storage/v1/object/comprobantes/' || (select ruta from public.comprobantes where id = (comp ->> 'id')::uuid)); perform pg_temp.ve('nadie de afuera puede abrir el archivo', x.status >= 400, x.status || ' ' || left(x.content, 80));
   x := pg_temp.pide('GET', '/storage/v1/object/public/comprobantes/' || (select ruta from public.comprobantes where id = (comp ->> 'id')::uuid)); perform pg_temp.ve('ni adivinando la dirección pública', x.status >= 400, x.status || ' ' || left(x.content, 80));

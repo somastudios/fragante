@@ -9,7 +9,8 @@ do $$ begin
   delete from public.equipo;
   delete from public.invitaciones;
   delete from auth.users where email like '%.prueba@ejemplo.mx';
-  delete from vault.secrets where name in ('prueba_codigo', 'prueba_sesion');
+  perform privado.guarda_secreto('prueba_codigo', null);
+  perform privado.guarda_secreto('prueba_sesion', null);
   delete from privado.bandeja;
   delete from privado.intentos;
   update public.cobros set encendida = false, datos = '{}' where forma in ('transferencia', 'mercadopago');
