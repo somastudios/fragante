@@ -1,0 +1,18 @@
+# Cada función revisa quién llama por su cuenta: con la sesión de la persona, con la llave de su pedido, con
+# la firma de Mercado Pago o con el secreto que comparte con la base. Por eso la plataforma no lo revisa antes.
+project_id = "fragante"
+
+[functions.cobrar]
+verify_jwt = false
+[functions.aviso-mercadopago]
+verify_jwt = false
+[functions.simulador-pago]
+verify_jwt = false
+[functions.cobros]
+verify_jwt = false
+[functions.comprobante]
+verify_jwt = false
+[functions.equipo]
+verify_jwt = false
+[functions.avisar]
+verify_jwt = false

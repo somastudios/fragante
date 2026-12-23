@@ -172,6 +172,11 @@ end $$;
 /* Solo para el servidor: las Edge Functions la llaman con su propia llave. */
 create function public.lee_clave(p_nombre text) returns text
 language sql stable security definer set search_path = '' as $$ select privado.secreto(p_nombre) $$;
+/* Con quién se cobra. En modo de prueba y con una clave de verdad se usa el simulador: practicar nunca cobra. */
+create function privado.proveedor(c public.cobros) returns text
+language sql immutable set search_path = '' as $$
+  select case when c.datos ? 'final' and c.real <> coalesce((c.datos ->> 'de_prueba')::boolean, false) then 'mercadopago' else 'simulador' end
+$$;
 /* Guarda, prueba o quita la clave del proveedor. Del valor solo queda a la vista su final. */
 create function public.guarda_clave(p_nombre text, p_valor text, p_datos jsonb default '{}') returns void
 language plpgsql security definer set search_path = '' as $$
@@ -180,9 +185,9 @@ begin
   perform privado.guarda_secreto(p_nombre, nullif(btrim(p_valor), ''));
   if p_nombre = 'mp_clave' then
     if nullif(btrim(p_valor), '') is null then -- sin clave regresa al simulador, y nunca en real
-      update public.cobros set real = false, datos = datos - array['final', 'puesta_en', 'cuenta', 'probada_en', 'prueba_dice', 'prueba_bien'] || '{"proveedor":"simulador"}' where forma = 'mercadopago';
+      update public.cobros set real = false, datos = datos - array['final', 'puesta_en', 'cuenta', 'de_prueba', 'probada_en', 'prueba_dice', 'prueba_bien'] where forma = 'mercadopago';
     else
-      update public.cobros set real = false, datos = datos - array['probada_en', 'prueba_dice', 'prueba_bien'] || jsonb_build_object('proveedor', 'mercadopago', 'final', right(btrim(p_valor), 4), 'puesta_en', now()) || p_datos where forma = 'mercadopago';
+      update public.cobros set real = false, datos = datos - array['de_prueba', 'probada_en', 'prueba_dice', 'prueba_bien'] || jsonb_build_object('final', right(btrim(p_valor), 4), 'puesta_en', now()) || p_datos where forma = 'mercadopago';
     end if;
   else
     update public.cobros set datos = case when nullif(btrim(p_valor), '') is null then datos - 'firma_final' else datos || jsonb_build_object('firma_final', right(btrim(p_valor), 4)) end where forma = 'mercadopago';
@@ -210,8 +215,8 @@ begin
     v_no := privado.no_alcanza(o.id);
     if v_no is not null then raise exception 'Ya no alcanza %', v_no using errcode = 'P0409'; end if;
   end if;
-  v_prov := coalesce(c.datos ->> 'proveedor', 'simulador');
-  select * into i from public.intentos_cobro x where x.pedido_id = o.id and x.estado in ('abierto', 'rechazado') and x.centavos = d.ahora and x.proveedor = v_prov and x.real = c.real and x.vence_en > now() + interval '10 minutes' order by x.creado_en desc limit 1;
+  v_prov := privado.proveedor(c);
+  select * into i from public.intentos_cobro x where x.pedido_id = o.id and x.estado = 'abierto' and x.centavos = d.ahora and x.proveedor = v_prov and x.real = c.real and x.vence_en > now() + interval '10 minutes' order by x.creado_en desc limit 1;
   if i.id is null then
     insert into public.intentos_cobro (pedido_id, proveedor, real, centavos, vence_en) values (o.id, v_prov, c.real, d.ahora, now() + interval '3 days') returning * into i;
   end if;
@@ -255,7 +260,10 @@ begin
         if p_estado = 'charged_back' then update public.pedidos set alerta = 'El banco regresó este pago' where id = i.pedido_id;
         else update public.pedidos set alerta = null where id = i.pedido_id; end if;
         v_res := 'devuelto';
-      elsif v_res = 'pagado' then perform privado.tras_pagar(i.pedido_id);
+      elsif v_res = 'pagado' then
+        perform privado.tras_pagar(i.pedido_id);
+        -- dejó su ficha de OXXO y además pagó con tarjeta
+        if (privado.debe(i.pedido_id)).saldo < 0 then update public.pedidos set alerta = 'Pagaron de más, devuelve la diferencia' where id = i.pedido_id; end if;
       end if;
       v_res := coalesce(v_res, 'ya estaba');
     end if;
@@ -269,6 +277,25 @@ begin
   update public.avisos_cobro set resultado = v_res where evento = v_evento;
   return v_res;
 end $$;
+
+/* Para devolver un pago en línea: a quién pedírselo y cuánto. Lo apunta el aviso, cuando el proveedor diga que sí. */
+create function public.empieza_devolucion(p_pago bigint, p_centavos int) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare g public.pagos; v_ya int;
+begin
+  select * into g from public.pagos x where x.id = p_pago for update;
+  if g.id is null or g.centavos < 0 or g.externo !~ '^(mercadopago|simulador):' then raise exception 'Ese pago no fue en línea' using errcode = 'P0422'; end if;
+  select -coalesce(sum(x.centavos), 0) into v_ya from public.pagos x where x.externo like g.externo || ':d%';
+  if p_centavos is null or p_centavos not between 1 and g.centavos - v_ya then raise exception 'De ese pago nada más se pueden devolver $%', (g.centavos - v_ya) / 100 using errcode = 'P0422'; end if;
+  return jsonb_build_object('proveedor', split_part(g.externo, ':', 1), 'externo', substr(g.externo, position(':' in g.externo) + 1), 'todo', p_centavos = g.centavos, 'centavos', p_centavos, 'total', g.centavos, 'real', not g.prueba, 'ya_devuelto', v_ya, 'folio', g.pedido_id,
+    'intento', (select i.id from public.intentos_cobro i where i.pedido_id = g.pedido_id and i.estado = 'pagado' and i.centavos <= g.centavos and i.proveedor = split_part(g.externo, ':', 1) order by i.externo = substr(g.externo, position(':' in g.externo) + 1) desc nulls last, i.creado_en desc limit 1));
+end $$;
+/* Cobros que siguen abiertos: si un aviso se perdió, el servidor pregunta por ellos. */
+create function public.cobros_por_revisar() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('externo', i.externo, 'proveedor', i.proveedor, 'real', i.real)), '[]') from (
+    select * from public.intentos_cobro x where x.proveedor = 'mercadopago' and x.estado in ('abierto', 'espera') and x.externo is not null and x.creado_en between now() - interval '4 days' and now() - interval '3 minutes' order by x.creado_en desc limit 25) i
+$$;
 
 -- ── Comprobantes de transferencia ───────────────────────────────────────────────────────────
 create function public.empieza_comprobante(p_llave uuid, p_tipo text) returns jsonb
@@ -357,7 +384,7 @@ grant execute on function privado.es_equipo() to authenticated, anon;
 do $$ declare f regprocedure; begin
   -- nada más el servidor
   foreach f in array array['public.lee_clave(text)', 'public.guarda_clave(text, text, jsonb)', 'public.anota_prueba(boolean, text)', 'public.empieza_cobro(uuid)', 'public.guarda_liga(uuid, text, text)',
-    'public.aviso_cobro(text, text, uuid, text, int, text, boolean, int)', 'public.empieza_comprobante(uuid, text)', 'public.listo_comprobante(uuid, uuid)', 'public.ruta_comprobante(uuid, uuid)']::regprocedure[] loop
+    'public.aviso_cobro(text, text, uuid, text, int, text, boolean, int)', 'public.empieza_devolucion(bigint, int)', 'public.cobros_por_revisar()', 'public.empieza_comprobante(uuid, text)', 'public.listo_comprobante(uuid, uuid)', 'public.ruta_comprobante(uuid, uuid)']::regprocedure[] loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

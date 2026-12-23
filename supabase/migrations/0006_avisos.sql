@@ -29,13 +29,24 @@ create table privado.bandeja (
 create index bandeja_pendiente on privado.bandeja (id) where enviado_en is null;
 
 create function privado.pesos(c int) returns text language sql immutable set search_path = '' as $$ select '$' || trim(to_char(c / 100, 'FM999,999,990')) $$;
-/* Le habla a la función que manda los avisos. Si nunca se configuró, no hace nada. */
+/* Le habla a una función del servidor, firmando que es la base. Si todavía no se configura, no hace nada. */
+create function privado.llama(p_funcion text, p_cuerpo jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_url text := privado.secreto('funciones_url');
+begin
+  if v_url is null then return; end if;
+  perform net.http_post(url := v_url || '/' || p_funcion, body := p_cuerpo, headers := jsonb_build_object('Content-Type', 'application/json', 'x-fragante', privado.secreto('funciones_firma')));
+end $$;
 create function privado.empuja() returns void
 language plpgsql security definer set search_path = '' as $$
-declare v_url text := privado.secreto('avisar_url');
 begin
-  if v_url is null or not exists (select 1 from privado.bandeja b where b.enviado_en is null and b.intentos < 5 and b.creado_en > now() - interval '1 day') then return; end if;
-  perform net.http_post(url := v_url, body := '{}'::jsonb, headers := jsonb_build_object('Content-Type', 'application/json', 'x-fragante', privado.secreto('avisar_firma')));
+  if exists (select 1 from privado.bandeja b where b.enviado_en is null and b.intentos < 5 and b.creado_en > now() - interval '1 day') and exists (select 1 from public.suscripciones) then perform privado.llama('avisar', '{}'); end if;
+end $$;
+/* Los avisos de pago a veces se pierden: el servidor pregunta por los cobros que siguen abiertos. */
+create function privado.revisa_cobros() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if public.cobros_por_revisar() <> '[]' then perform privado.llama('aviso-mercadopago', '{"revisa":true}'); end if;
 end $$;
 create function privado.al_llegar_aviso() returns trigger language plpgsql security definer set search_path = '' as $$
 begin perform privado.empuja(); return null; end $$;
@@ -119,10 +130,11 @@ begin
     perform privado.guarda_secreto('push_publica', p_publica);
     perform privado.guarda_secreto('push_privada', p_privada);
   end if;
-  if privado.secreto('avisar_firma') is null then perform privado.guarda_secreto('avisar_firma', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')); end if;
-  if privado.secreto('avisar_url') is distinct from p_url then perform privado.guarda_secreto('avisar_url', p_url); end if;
+  if privado.secreto('funciones_url') is distinct from p_url then perform privado.guarda_secreto('funciones_url', p_url); end if;
   return privado.secreto('push_publica');
 end $$;
+-- con esto se reconocen la base y sus funciones, y firma sus avisos el simulador
+do $$ begin perform privado.guarda_secreto('funciones_firma', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')); end $$;
 
 -- ── Invitar a alguien al equipo ─────────────────────────────────────────────────────────────
 create table public.invitaciones (
@@ -194,6 +206,7 @@ begin
 end $$;
 select cron.schedule('fragante_suelta', '*/10 * * * *', 'select privado.suelta_vencidos()');
 select cron.schedule('fragante_avisos', '*/5 * * * *', 'select privado.empuja()');
+select cron.schedule('fragante_cobros', '*/10 * * * *', 'select privado.revisa_cobros()');
 select cron.schedule('fragante_limpia', '17 10 * * *', 'select privado.limpia()');
 
 -- ── Permisos ────────────────────────────────────────────────────────────────────────────────

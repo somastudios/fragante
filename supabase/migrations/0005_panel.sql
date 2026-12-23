@@ -711,7 +711,7 @@ create function public.panel_cobros() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
   perform privado.solo_dueno();
-  return jsonb_build_object('formas', (select jsonb_object_agg(c.forma, to_jsonb(c) - 'forma') from public.cobros c),
+  return jsonb_build_object('formas', (select jsonb_object_agg(c.forma, to_jsonb(c) - 'forma' || case when c.forma = 'mercadopago' then jsonb_build_object('proveedor', privado.proveedor(c)) else '{}' end) from public.cobros c),
     'aparta_horas', (select valor from public.ajustes where clave = 'aparta_horas'), 'anticipo_pct', (select anticipo_pct from public.promos),
     'avisos', (select coalesce(jsonb_agg(jsonb_build_object('resultado', x.resultado, 'creado_en', x.creado_en, 'folio', i.pedido_id, 'centavos', i.centavos, 'real', i.real) order by x.creado_en desc), '[]')
       from (select * from public.avisos_cobro order by creado_en desc limit 20) x join public.intentos_cobro i on i.id = x.intento_id));
@@ -736,7 +736,8 @@ language plpgsql security definer set search_path = '' as $$
 declare v jsonb := (select datos from public.cobros where forma = 'mercadopago');
 begin
   perform privado.solo_dueno();
-  if p_real and not (v ->> 'proveedor' = 'mercadopago' and v ? 'final' and v ? 'firma_final' and coalesce((v ->> 'prueba_bien')::boolean, false)) then raise exception 'Primero pon tu clave y tu firma, y pruébalas' using errcode = 'P0409'; end if;
+  if p_real and coalesce((v ->> 'de_prueba')::boolean, false) then raise exception 'Esa clave es de prueba, pon la de producción para cobrar de verdad' using errcode = 'P0409'; end if;
+  if p_real and not (v ? 'final' and v ? 'firma_final' and coalesce((v ->> 'prueba_bien')::boolean, false)) then raise exception 'Primero pon tu clave y tu firma, y pruébalas' using errcode = 'P0409'; end if;
   update public.cobros set real = p_real where forma = 'mercadopago';
 end $$;
 

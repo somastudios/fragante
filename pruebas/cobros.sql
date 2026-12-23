@@ -111,6 +111,22 @@ select (select resultado from public.avisos_cobro where evento = 'simulador:p7:a
 -- espera: true
 select bool_and(prueba) from public.pagos;
 
+-- prueba: si dejó una ficha pendiente y además pagó con otra cosa, avisa que pagó de más
+-- espera: Pagaron de más, devuelve la diferencia|-14000
+do $$ declare a uuid; b uuid; begin
+  perform public.pedir('30000000-0000-0000-0000-000000000007', 'Gil', '3410000007', '[{"id":"roma","ml":5}]', p_extra => '{"pago":"mercadopago"}');
+  a := (public.empieza_cobro('30000000-0000-0000-0000-000000000007') ->> 'intento')::uuid; perform public.aviso_cobro('simulador', 'p8', a, 'pending', 14000, 'MXN', false);
+  b := (public.empieza_cobro('30000000-0000-0000-0000-000000000007') ->> 'intento')::uuid; perform public.aviso_cobro('simulador', 'p9', b, 'approved', 14000, 'MXN', false);
+  perform public.aviso_cobro('simulador', 'p8', a, 'approved', 14000, 'MXN', false);
+end $$;
+select (select alerta from public.pedidos where id = 5) || '|' || (public.mi_pedido('30000000-0000-0000-0000-000000000007') ->> 'saldo_centavos');
+-- prueba: devolver ese pago pide la cantidad justa al proveedor
+-- espera: simulador p8 14000 true
+select concat_ws(' ', v ->> 'proveedor', v ->> 'externo', v ->> 'centavos', v ->> 'todo') from (select public.empieza_devolucion((select id from public.pagos where externo = 'simulador:p8'), 14000) v) x;
+-- falla: y no más de lo que entró
+-- error: nada más se pueden devolver $140
+select public.empieza_devolucion((select id from public.pagos where externo = 'simulador:p8'), 14001);
+
 -- como: anonimo
 -- prueba: alguien paga por transferencia y ve a dónde
 -- espera: 032180000118359719|14000
@@ -143,7 +159,7 @@ select public.listo_comprobante('30000000-0000-0000-0000-000000000001', (select 
 -- prueba: aprobarlo en un toque paga y aparta
 -- espera: apartado|0
 do $$ begin perform public.revisar_comprobante((select id from public.comprobantes where estado = 'por_revisar'), true); end $$;
-select concat_ws('|', v ->> 'estado', v ->> 'saldo') from (select public.panel_pedido(5) v) x;
+select concat_ws('|', v ->> 'estado', v ->> 'saldo') from (select public.panel_pedido(6) v) x;
 -- falla: y no se aprueba dos veces
 -- error: Ese comprobante ya se revisó
 select public.revisar_comprobante((select id from public.comprobantes where estado = 'aprobado'), true);
@@ -154,17 +170,17 @@ do $$ begin perform public.pedir('30000000-0000-0000-0000-000000000006', 'Fer', 
 -- como: dueno
 -- prueba: al apartarlo le corre un plazo de 48 horas
 -- espera: 48
-do $$ begin perform public.apartar(6); end $$;
-select round(extract(epoch from vence_en - now()) / 3600) from public.pedidos where id = 6;
+do $$ begin perform public.apartar(7); end $$;
+select round(extract(epoch from vence_en - now()) / 3600) from public.pedidos where id = 7;
 -- como: admin
 -- prueba: antes de vencer no se suelta
 -- espera: 0
 select privado.suelta_vencidos();
 -- prueba: vencido se cancela solo y los 10 ml regresan
--- espera: cancelado|72.00
-update public.pedidos set vence_en = now() - interval '1 minute' where id = 6;
+-- espera: cancelado|67.00
+update public.pedidos set vence_en = now() - interval '1 minute' where id = 7;
 do $$ begin perform privado.suelta_vencidos(); end $$;
-select (select estado from public.pedidos where id = 6) || '|' || (select quedan_ml from public.frascos where perfume_id = 'roma');
+select (select estado from public.pedidos where id = 7) || '|' || (select quedan_ml from public.frascos where perfume_id = 'roma');
 
 -- como: service
 -- prueba: la clave se guarda y de ella nada más queda a la vista su final
@@ -191,8 +207,24 @@ select public.anota_prueba(true, 'Tu clave jala.');
 -- espera: true
 do $$ begin perform public.modo_cobro(true); end $$;
 select real from public.cobros where forma = 'mercadopago';
+-- prueba: y ya cobra con el proveedor de verdad
+-- espera: mercadopago
+select public.panel_cobros() #>> '{formas,mercadopago,proveedor}';
+-- prueba: practicar con la clave de verdad puesta usa el simulador, así nunca cobra
+-- espera: simulador
+do $$ begin perform public.modo_cobro(false); end $$;
+select public.panel_cobros() #>> '{formas,mercadopago,proveedor}';
+-- como: service
+select public.guarda_clave('mp_clave', 'TEST-123-5566', '{"de_prueba":true}'), public.anota_prueba(true, 'Jala.');
+-- como: dueno
+-- prueba: una clave de prueba practica con el proveedor de verdad
+-- espera: mercadopago
+select public.panel_cobros() #>> '{formas,mercadopago,proveedor}';
+-- falla: pero no se puede cobrar de verdad con ella
+-- error: Esa clave es de prueba
+select public.modo_cobro(true);
 -- como: service
 -- prueba: quitar la clave regresa todo a prueba
--- espera: false|simulador|true
+-- espera: false|false|true
 do $$ begin perform public.guarda_clave('mp_clave', null); end $$;
-select concat_ws('|', real::text, datos ->> 'proveedor', (public.lee_clave('mp_clave') is null)::text) from public.cobros where forma = 'mercadopago';
+select concat_ws('|', real::text, (datos ? 'final')::text, (public.lee_clave('mp_clave') is null)::text) from public.cobros where forma = 'mercadopago';
