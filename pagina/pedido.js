@@ -101,6 +101,7 @@ export async function seguimiento(llave, vuelve) {
       el('p', { clase: 'folio' }, String(d.folio)),
       el('ul', { estilo: 'margin:12px 0 4px' }, d.partidas.map((x) => el('li', {}, `${x.nombre}, ${x.completo ? 'frasco completo de ' : ''}${x.ml} ml`))),
       d.regalos?.length ? el('p', { clase: 'chico' }, `De regalo: ${d.regalos.join(' y ')}.`) : null,
+      d.ultimo ? el('p', { clase: 'ultimo' }, `Te tocó lo último de este frasco de ${d.ultimo}.`) : null,
       cancelado ? el('p', { estilo: 'margin:14px 0' }, 'Este pedido se canceló. Si fue un error, escríbenos.') : el('ol', { clase: 'avanza' },
         paso(true, 'Lo recibimos'),
         paso(pagado || d.pago === 'efectivo' || d.pago === 'whatsapp', pagado ? 'Pagado' : d.pago === 'efectivo' || d.pago === 'whatsapp' ? 'Lo pagas al recibirlo' : d.en_espera ? 'Esperando tu pago en OXXO o SPEI' : d.pagado_centavos > 0 ? 'Falta el resto' : 'Falta tu pago', pagado ? '' : p$(d.por_pagar_centavos)),

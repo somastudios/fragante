@@ -166,7 +166,36 @@ select string_agg(c ->> 'nombre', ', ' order by c ->> 'nombre') from jsonb_array
 do $$ begin perform public.olvidar_cliente((select id from public.clientes where nombre = 'Ana')); end $$;
 select (select count(*) from public.clientes where nombre = 'Ana' or telefono = '3411234567') || '|' || (select total_centavos from public.pedidos where id = 2);
 
+-- como: ayudante
+-- prueba: el lote y su foto salen en la página junto al frasco
+-- espera: A41-2207|le-male-lote-1.webp
+do $$ begin perform public.guardar_lote((public.abrir_frasco('aura-magica', 100) ->> 'id')::bigint, ' A41-2207 ', 'le-male-lote-1.webp'); end $$;
+select concat_ws('|', l ->> 'lote', l ->> 'foto') from jsonb_array_elements(public.vitrina() -> 'perfumes') p, jsonb_array_elements(p -> 'lotes') l where p ->> 'id' = 'aura-magica';
+-- falla: una foto con otra dirección no entra
+-- error: Esa foto no se entendió
+select public.guardar_lote(1, 'A41', 'https://otro.mx/x.webp');
+-- como: vecino
+-- falla: el lote nada más lo pone el equipo
+-- error: 42501
+select public.guardar_lote(1, 'A41', null);
+-- como: dueno
+-- falla: el aviso de privacidad no se puede quedar en nada
+-- error: P0422
+select public.guardar_ajuste('privacidad', '"Todo bien"');
+
 -- como: admin
+insert into public.clientes (nombre, telefono, creado_en) values ('Zoe', '3419990001', now() - interval '3 years'), ('Yayo', '3419990002', now() - interval '3 years'), ('Xime', '3419990003', now() - interval '3 months');
+insert into public.pedidos (llave, cliente_id, subtotal_centavos, estado, origen, creado_en, nota) select ('50000000-0000-0000-0000-00000000000' || n)::uuid, (select id from public.clientes where telefono = '341999000' || n), 1000, 'entregado', 'mostrador', now() - (case n when 1 then interval '25 months' else interval '20 months' end), 'su casa azul' from generate_series(1, 2) n;
+-- prueba: a los dos años sin pedir se olvida quién era, y a los demás no se les toca
+-- espera: 0|Yayo|Xime
+do $$ begin perform privado.limpia(); end $$;
+select concat_ws('|', (select count(*) from public.clientes c where c.nombre = 'Zoe' or c.telefono = '3419990001'), (select nombre from public.clientes where telefono = '3419990002'), (select nombre from public.clientes where telefono = '3419990003'));
+-- prueba: se fueron sus notas pero no su compra
+-- espera: 1000|
+select total_centavos || '|' || coalesce(nota, '') from public.pedidos where llave = '50000000-0000-0000-0000-000000000001';
+delete from public.pedidos where llave::text like '50000000%';
+delete from public.clientes where telefono in ('3419990002', '3419990003');
+
 create temp table paso (codigo text);
 insert into paso values ('nada');
 -- prueba: una invitación da su rol, aunque escriban el código en minúsculas

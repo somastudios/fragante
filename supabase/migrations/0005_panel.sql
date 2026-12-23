@@ -130,8 +130,8 @@ end $$;
 create function privado.tarjeta(o public.pedidos) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('folio', o.id, 'llave', o.llave, 'estado', o.estado, 'origen', o.origen, 'alerta', o.alerta,
-    'cliente_id', c.id, 'nombre', c.nombre, 'telefono', nullif(c.telefono, '0000000000'),
-    'veces', case when c.telefono = '0000000000' then 0 else (select count(*) from public.pedidos v where v.cliente_id = c.id and v.estado = 'entregado') end,
+    'cliente_id', c.id, 'nombre', c.nombre, 'telefono', case when c.telefono !~ '^0' then c.telefono end,
+    'veces', case when c.telefono ~ '^0' then 0 else (select count(*) from public.pedidos v where v.cliente_id = c.id and v.estado = 'entregado') end,
     'creado_en', o.creado_en, 'apartado_en', o.apartado_en, 'entregado_en', o.entregado_en, 'cancelado_en', o.cancelado_en, 'vence_en', o.vence_en,
     'total', d.total, 'pagado', d.pagado, 'ahora', d.ahora, 'saldo', d.saldo, 'descuento', o.descuento_centavos, 'pago', o.pago, 'entrega', o.entrega,
     'nota', o.nota, 'regalos', o.regalos, 'regalo', o.regalo, 'codigo', (select u.codigo from public.codigo_usos u where u.pedido_id = o.id),
@@ -346,7 +346,7 @@ declare v_dueno boolean := privado.es_dueno();
 begin
   perform privado.solo_equipo();
   return (select coalesce(jsonb_agg(jsonb_build_object('id', f.id, 'perfume_id', p.id, 'nombre', p.nombre, 'casa', p.casa, 'color', p.color, 'foto', p.foto, 'activo', p.activo,
-      'capacidad', f.capacidad_ml, 'quedan', f.quedan_ml, 'confirmado', f.nivel_confirmado, 'abierto_en', f.abierto_en,
+      'capacidad', f.capacidad_ml, 'quedan', f.quedan_ml, 'confirmado', f.nivel_confirmado, 'abierto_en', f.abierto_en, 'lote', f.lote, 'lote_foto', f.lote_foto,
       'semana', (select coalesce(-sum(m.ml), 0) from public.movimientos m where m.frasco_id = f.id and m.tipo in ('servido', 'regresa') and m.creado_en > now() - interval '7 days'),
       'esperan', (select count(*) from public.esperas e where e.perfume_id = p.id and e.avisado_en is null)
     ) || case when v_dueno then jsonb_build_object('costo', k.costo_centavos, 'vendido', k.vendido_centavos, 'falta', k.falta_centavos, 'ya_se_pago', k.ya_se_pago) else '{}' end
@@ -374,6 +374,16 @@ begin
   if not exists (select 1 from public.perfumes where id = p_perfume) then raise exception 'Ese perfume no existe' using errcode = 'P0404'; end if;
   insert into public.frascos (perfume_id, capacidad_ml, quedan_ml, costo_centavos) values (p_perfume, p_capacidad, coalesce(p_quedan, p_capacidad), case when privado.es_dueno() then coalesce(p_costo, 0) else 0 end) returning id into v_id;
   return jsonb_build_object('id', v_id, 'esperan', (select count(*) from public.esperas e where e.perfume_id = p_perfume and e.avisado_en is null));
+end $$;
+/* El lote y su foto: contestan «¿es original?» junto al nivel del frasco. */
+create function public.guardar_lote(p_id bigint, p_lote text, p_foto text default null) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform privado.solo_equipo();
+  if length(btrim(coalesce(p_lote, ''))) > 40 then raise exception 'El lote es más corto, revísalo' using errcode = 'P0422'; end if;
+  if p_foto is not null and p_foto !~ '^[a-z0-9-]{4,80}\.(webp|jpg|png)$' then raise exception 'Esa foto no se entendió' using errcode = 'P0422'; end if;
+  update public.frascos set lote = case when length(btrim(p_lote)) > 1 then btrim(p_lote) end, lote_foto = p_foto where id = p_id;
+  if not found then raise exception 'Ese frasco no existe' using errcode = 'P0404'; end if;
 end $$;
 /* Se derramó, se evaporó o se lo puso alguien. El nivel no se corrige a mano: queda apuntado por qué. */
 create function public.sacar_de_frasco(p_id bigint, p_ml numeric, p_nota text) returns numeric
@@ -525,7 +535,7 @@ begin
     select c.id, c.nombre, c.telefono, c.avisos, c.nota, count(o.id) filter (where o.estado <> 'cancelado')::int as pedidos,
       coalesce(sum(o.total_centavos) filter (where o.estado = 'entregado'), 0)::int as gastado, max(o.creado_en) as ultimo
     from public.clientes c left join public.pedidos o on o.cliente_id = c.id
-    where c.telefono <> '0000000000' and (v_busca is null or c.nombre ilike '%' || v_busca || '%' or (length(v_num) > 2 and c.telefono like '%' || v_num || '%'))
+    where c.telefono !~ '^0' and (v_busca is null or c.nombre ilike '%' || v_busca || '%' or (length(v_num) > 2 and c.telefono like '%' || v_num || '%'))
     group by c.id order by max(o.creado_en) desc nulls last, c.id desc limit 100) x);
 end $$;
 create function public.panel_cliente(p_id bigint) returns jsonb
@@ -544,17 +554,15 @@ language plpgsql security definer set search_path = '' as $$
 begin
   perform privado.solo_equipo();
   if length(btrim(coalesce(p_nombre, ''))) not between 2 and 80 then raise exception 'Falta el nombre' using errcode = 'P0422'; end if;
-  update public.clientes set nombre = btrim(p_nombre), avisos = coalesce(p_avisos, avisos), nota = nullif(left(btrim(p_nota), 400), '') where id = p_id and telefono <> '0000000000';
+  update public.clientes set nombre = btrim(p_nombre), avisos = coalesce(p_avisos, avisos), nota = nullif(left(btrim(p_nota), 400), '') where id = p_id and telefono !~ '^0';
 end $$;
-/* Quien pide que borren sus datos tiene derecho. Sus compras se quedan en las cuentas, sin nombre ni teléfono. */
-create function public.olvidar_cliente(p_id bigint) returns void
+/* Quita de un cliente todo lo que diga quién es. Sus compras se quedan en las cuentas, sin nombre ni teléfono. */
+create function privado.olvida(p_id bigint) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v_tel text;
 begin
-  perform privado.solo_dueno();
-  if exists (select 1 from public.pedidos o where o.cliente_id = p_id and o.estado in ('pedido', 'apartado')) then raise exception 'Primero entrega o cancela sus pedidos' using errcode = 'P0409'; end if;
-  select c.telefono into v_tel from public.clientes c where c.id = p_id and c.telefono <> '0000000000';
-  if v_tel is null then raise exception 'Ese cliente no existe' using errcode = 'P0404'; end if;
+  select c.telefono into v_tel from public.clientes c where c.id = p_id and c.telefono !~ '^0' for update;
+  if v_tel is null then return; end if;
   update public.clientes set nombre = 'Cliente ' || p_id, telefono = '0' || lpad(p_id::text, 9, '0'), avisos = false, nota = null where id = p_id;
   update public.pedidos set nota = null, regalo = null where cliente_id = p_id;
   delete from public.esperas where cliente_id = p_id;
@@ -562,6 +570,15 @@ begin
   delete from public.raspadas where telefono = v_tel;
   update public.codigos set telefono = null, activo = false where telefono = v_tel;
   update public.buscados set telefono = null where telefono = v_tel;
+end $$;
+/* Quien pide que borren sus datos tiene derecho. */
+create function public.olvidar_cliente(p_id bigint) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform privado.solo_dueno();
+  if not exists (select 1 from public.clientes c where c.id = p_id and c.telefono !~ '^0') then raise exception 'Ese cliente no existe' using errcode = 'P0404'; end if;
+  if exists (select 1 from public.pedidos o where o.cliente_id = p_id and o.estado in ('pedido', 'apartado')) then raise exception 'Primero entrega o cancela sus pedidos' using errcode = 'P0409'; end if;
+  perform privado.olvida(p_id);
 end $$;
 
 /* A quién escribirle hoy: a quien ya casi se le acaba y a quien esperaba un perfume que ya llegó. */
@@ -801,6 +818,9 @@ begin
       end if;
       v := to_jsonb(t);
     when 'donde', 'horario' then v := to_jsonb(left(t, 200));
+    when 'privacidad' then
+      if length(t) not between 80 and 3000 then raise exception 'Di qué guardas, para qué y cómo pedir que lo borren' using errcode = 'P0422'; end if;
+      v := to_jsonb(t);
     when 'entregas' then
       if jsonb_typeof(v) <> 'array' or jsonb_array_length(v) not between 1 and 12 or exists (select 1 from jsonb_array_elements(v) e where length(btrim(coalesce(e ->> 'nombre', ''))) not between 2 and 60 or length(coalesce(e ->> 'detalle', '')) > 160) then
         raise exception 'Cada punto de entrega lleva un nombre' using errcode = 'P0422'; end if;
@@ -839,7 +859,7 @@ do $$ declare t text; f regprocedure; begin
   end loop;
   -- todo lo del panel: nadie sin sesión lo puede ni llamar
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('yo', 'panel_pulso', 'panel_pedidos', 'panel_pedido', 'anotar_pedido', 'registrar_pago', 'cobrar_y_entregar',
-    'cambiar_pago', 'revisar_comprobante', 'venta_mostrador', 'deshacer_venta', 'quitar_alerta', 'panel_hoy', 'panel_frascos', 'panel_frasco', 'abrir_frasco', 'sacar_de_frasco', 'contar_frascos', 'quitar_frasco', 'panel_catalogo', 'guardar_perfume', 'ordenar_perfumes', 'quitar_perfume',
+    'cambiar_pago', 'revisar_comprobante', 'venta_mostrador', 'deshacer_venta', 'quitar_alerta', 'panel_hoy', 'panel_frascos', 'panel_frasco', 'abrir_frasco', 'guardar_lote', 'sacar_de_frasco', 'contar_frascos', 'quitar_frasco', 'panel_catalogo', 'guardar_perfume', 'ordenar_perfumes', 'quitar_perfume',
     'guardar_completo', 'panel_clientes', 'panel_cliente', 'guardar_cliente', 'olvidar_cliente', 'panel_escribir', 'ya_le_escribi', 'panel_ganancia', 'guardar_gasto', 'quitar_gasto', 'panel_dinamicas', 'guardar_codigo', 'guardar_raspadito', 'guardar_vaquita',
     'quitar_de_vaquita', 'cancelar_vaquita', 'surtir_vaquita', 'panel_cobros', 'guardar_cobro', 'modo_cobro', 'panel_ajustes', 'guardar_ajuste', 'guardar_promos') loop
     execute format('revoke execute on function %s from public, anon', f);

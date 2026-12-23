@@ -49,7 +49,7 @@ export async function sube(liga, archivo) {
   if (!r?.ok) throw new Falla('No se pudo subir la foto, inténtalo de nuevo.')
 }
 
-const publica = (r) => (/^https?:|^\.?\//.test(r) ? r : `${SUPABASE_URL}/storage/v1/object/public/frascos/${r}`)
+const publica = (r) => (/^https?:|^data:|^\.?\//.test(r) ? r : `${SUPABASE_URL}/storage/v1/object/public/frascos/${r}`)
 /** Deja la vitrina como la usa la página: pesos enteros, tonos calculados y fotos con su dirección. */
 function acomoda(v) {
   const p$ = (c) => Math.round(c / 100)
@@ -59,6 +59,7 @@ function acomoda(v) {
       ...p,
       precios: p.precios && Object.keys(p.precios).length === 3 ? Object.fromEntries(Object.entries(p.precios).map(([k, c]) => [k, p$(c)])) : null,
       quedan: Number(p.quedan_ml || 0),
+      lotes: (p.lotes || []).map((l) => ({ ...l, foto: l.foto && publica(l.foto) })),
       frasco: Number(p.frasco_ml || 100),
       color: p.color?.length === 3 ? p.color : tonos(p.muestra || '#f0c878'),
       foto: p.foto && { ...p.foto, ...(p.foto.local
@@ -75,9 +76,16 @@ export function vitrinaDeAntes() {
   const g = lee(GUARDADA)
   return acomoda(g && g.de === base.hecha ? g.v : base)
 }
+/** En el simulador, lo que se subió desde el panel vive en la base del navegador. */
+async function fotosDelSimulador(v) {
+  const s = await elSimulador()
+  const trae = async (o, k) => { if (o?.[k] && !/^https?:|^\.?\//.test(o[k])) o[k] = await s.archivo(o[k]) }
+  for (const p of v.perfumes) for (const [o, k] of [[p.foto, 'g'], [p.foto, 'c'], ...(p.lotes || []).map((l) => [l, 'foto'])]) if (!o?.local) await trae(o, k)
+}
 export async function vitrinaDeHoy() {
   const v = await rpc('vitrina')
   if (!v?.perfumes) throw new Falla('vacía')
+  if (SIMULADO) await fotosDelSimulador(v)
   guarda(GUARDADA, { de: base.hecha, v })
   return acomoda(v)
 }

@@ -8,7 +8,7 @@ import { creaCajita, pintaCajita, llego } from './cajita.js'
 import { creaCompletos } from './completos.js'
 import { creaNariz, ve } from './nariz.js'
 import { abreRepisa, cuandoNoHalle } from './repisa.js'
-import { pregunta, buscan, miDecant } from './aparte.js'
+import { pregunta, buscan, miDecant, privacidad } from './aparte.js'
 import { seguimiento } from './pedido.js'
 import { suena } from './sonido.js'
 import { intro, prepara, ensaya } from './intro.js'
@@ -43,6 +43,7 @@ arma()
 creaCajita()
 creaNariz()
 cuandoGuarde(() => { pintaCajita(); refrescaTodo() })
+$('#privacidad').onclick = privacidad
 cuandoPregunte(pregunta)
 cuandoNoHalle(buscan)
 refrescaTodo()

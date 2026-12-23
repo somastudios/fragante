@@ -67,7 +67,7 @@ function creaVaquita() {
     boton.disabled = cupo() < 5
   }
   caja.replaceChildren(el('h2', {}, 'Una vaquita.'), el('p', { clase: 'entrada' }, `Entre todos abrimos un ${p.nombre} de ${q.frasco_ml} ml. Si no se junta, nadie paga.`),
-    el('div', { clase: 'vaca' }, el('div', { clase: 'tanque', role: 'img', 'aria-label': `${p.nombre}: van ${q.van_ml} de ${q.meta_ml} ml` }, c, cuanto), el('div', {}, lee, el('div', { clase: 'cuanto', role: 'group', 'aria-label': 'Cuánto quieres' }, tams), boton, el('p', { clase: 'chico', estilo: 'margin-top:12px' }, `Cierra el ${new Date(q.cierra_en).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}. Lo pagas hasta que se junte.`), el('button', { clase: 'liga', type: 'button', onclick: invita }, 'Invitar a alguien'))))
+    el('div', { clase: 'vaca' }, el('div', { clase: 'tanque', role: 'img', 'aria-label': `${p.nombre}: van ${q.van_ml} de ${q.meta_ml} ml` }, c, cuanto), el('div', {}, lee, el('div', { clase: 'cuanto', role: 'group', 'aria-label': 'Cuánto quieres' }, tams), boton, el('p', { clase: 'chico', estilo: 'margin-top:12px' }, `Cierra el ${new Date(q.cierra_en).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'long' })}. Lo pagas hasta que se junte.`), el('button', { clase: 'liga', type: 'button', onclick: invita }, 'Invitar a alguien'))))
   pinta()
   async function invita() {
     const t = `Entre todos vamos a abrir un ${p.nombre}, faltan ${num(faltan())} ml. Échate unos:`

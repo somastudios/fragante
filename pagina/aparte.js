@@ -21,6 +21,7 @@ const wa = (t) => liga(S.v.negocio.whatsapp, t)
 
 /** Lo que se pregunta de un perfume: el precio, el frasco completo o que avisen cuando haya. */
 export function pregunta(p, que) {
+  if (que === 'lote') return void ensenaLotes(p)
   if (que === 'precio') return void window.open(wa(`Hola, Fragante. ¿Cuánto cuesta el decant de ${p.nombre} de ${p.casa}?`), '_blank', 'noopener')
   if (que === 'completo') {
     const c = S.v.completos.find((x) => x.perfume_id === p.id && x.precio)
@@ -46,6 +47,18 @@ export function pregunta(p, que) {
     campo('telefono', 'Tu WhatsApp', { value: datos.telefono, type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', required: true }),
     error, el('button', { clase: 'boton', type: 'submit' }, 'Avísenme'))
   const a = abreAparte('Avísenme cuando haya', f)
+}
+/** «¿Es original?» contestado con una foto: la caja y el lote del frasco del que se está sirviendo. */
+const dia = (f) => new Date(f).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: new Date(f).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })
+function ensenaLotes(p) {
+  abreAparte(p.nombre, el('div', { clase: 'lotes' }, el('p', {}, p.lotes.length > 1 ? 'De estos frascos sale tu decant.' : 'De este frasco sale tu decant.'),
+    p.lotes.map((l) => el('figure', {}, l.foto && el('img', { src: l.foto, alt: `La caja y el lote del frasco de ${p.nombre}`, loading: 'lazy', decoding: 'async' }), el('figcaption', {}, [l.lote && `Lote ${l.lote}`, `lo abrimos el ${dia(l.abierto)}`].filter(Boolean).join(', ').replace(/^l/, 'L') + '.'))),
+    el('p', { clase: 'chico' }, 'Si quieres, compara el lote con el de la caja cuando te lo entreguemos.')))
+}
+/** Qué se guarda de quien pide y cómo pedir que se borre. Lo escribe el negocio en sus ajustes. */
+export function privacidad() {
+  const t = S.v.negocio.privacidad || ''
+  abreAparte('Tus datos', el('div', {}, t.split(/\n+/).map((x) => el('p', { estilo: 'margin-top:12px' }, x)), el('a', { clase: 'liga', target: '_blank', rel: 'noopener', href: wa('Hola, Fragante. Quiero saber qué datos míos tienen.') }, 'Escribirles')))
 }
 /** El que buscan y no está. Se apunta para saber qué traer y además se puede preguntar por WhatsApp. */
 export function buscan(texto = '') {

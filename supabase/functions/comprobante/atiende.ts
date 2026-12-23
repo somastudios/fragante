@@ -1,8 +1,16 @@
 /* Recibe el comprobante de una transferencia. Primero da una liga para subir ese archivo y nada más ese; cuando
    ya subió, revisa que de verdad esté y avisa al equipo. El archivo queda privado. */
-import { puerta, mundo, uuid, credencial, Falla } from '../_comun/base.ts'
+import { puerta, mundo, uuid, credencial, esLaBase, Falla } from '../_comun/base.ts'
 
-export const atiende = puerta(async ({ datos }) => {
+export const atiende = puerta(async ({ datos, req }) => {
+  if (datos.limpia) { // la base, cada noche: los que ya cumplieron un año y los que no terminaron de subir
+    if (!(await esLaBase(req))) throw new Falla('No.', '42501', 401)
+    const rutas = await mundo.rpc('comprobantes_viejos')
+    if (!rutas.length) return { quitados: 0 }
+    const r = await mundo.pide(`${mundo.url}/storage/v1/object/comprobantes`, { method: 'DELETE', headers: { ...credencial(), 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: rutas }) })
+    if (!r.ok) throw new Error('Storage no borró los comprobantes: ' + r.status)
+    return { quitados: await mundo.rpc('quita_comprobantes', { p_rutas: rutas }) }
+  }
   const llave = uuid(datos.llave)
   if (datos.listo) {
     const ruta = await mundo.rpc('ruta_comprobante', { p_llave: llave, p_id: uuid(datos.listo) })

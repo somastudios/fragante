@@ -228,3 +228,24 @@ select public.modo_cobro(true);
 -- espera: false|false|true
 do $$ begin perform public.guarda_clave('mp_clave', null); end $$;
 select concat_ws('|', real::text, (datos ? 'final')::text, (public.lee_clave('mp_clave') is null)::text) from public.cobros where forma = 'mercadopago';
+
+-- como: admin
+insert into public.perfumes (id, nombre, casa) values ('poquito', 'Hawas Ice', 'Rasasi');
+insert into public.precios values ('poquito', 3, 6500);
+insert into public.frascos (perfume_id, capacidad_ml, quedan_ml, costo_centavos) values ('poquito', 100, 5, 90000);
+-- como: anonimo
+-- prueba: pedirlo todavía no es llevárselo
+do $$ begin perform public.pedir('30000000-0000-0000-0000-0000000000a1', 'Uri', '3417770001', '[{"id":"poquito","ml":3}]'); end $$;
+select public.mi_pedido('30000000-0000-0000-0000-0000000000a1') ->> 'ultimo' is null;
+-- como: dueno
+do $$ begin perform public.apartar((select id from public.pedidos where llave = '30000000-0000-0000-0000-0000000000a1')); end $$;
+-- como: anonimo
+-- prueba: ya apartado, el que dejó el frasco vacío sí se entera
+-- espera: Hawas Ice
+select public.mi_pedido('30000000-0000-0000-0000-0000000000a1') ->> 'ultimo';
+-- como: admin
+update public.frascos set nivel_confirmado = false where perfume_id = 'poquito';
+-- como: anonimo
+-- prueba: con un nivel de ejemplo no se presume nada
+-- espera: true
+select public.mi_pedido('30000000-0000-0000-0000-0000000000a1') ->> 'ultimo' is null;

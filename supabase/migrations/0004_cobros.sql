@@ -322,6 +322,16 @@ begin
   update public.comprobantes set estado = 'por_revisar' where id = p_id and estado = 'subiendo';
   return (select estado from public.comprobantes where id = p_id);
 end $$;
+/* Un comprobante trae datos del banco de alguien: al año ya no hace falta. El archivo lo borra la función del servidor. */
+create function public.comprobantes_viejos() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(c.ruta), '[]') from (select x.ruta from public.comprobantes x
+    where (x.estado = 'subiendo' and x.creado_en < now() - interval '1 day') or x.creado_en < now() - interval '1 year' order by x.creado_en limit 200) c
+$$;
+create function public.quita_comprobantes(p_rutas text[]) returns int
+language sql volatile security definer set search_path = '' as $$
+  with q as (delete from public.comprobantes c where c.ruta = any (p_rutas) and c.creado_en < now() - interval '1 day' and (c.estado = 'subiendo' or c.creado_en < now() - interval '1 year') returning 1) select count(*)::int from q
+$$;
 create function public.ruta_comprobante(p_llave uuid, p_id uuid) returns text
 language sql stable security definer set search_path = '' as $$
   select c.ruta from public.comprobantes c join public.pedidos o on o.id = c.pedido_id where c.id = p_id and o.llave = p_llave
@@ -334,6 +344,10 @@ language sql stable security definer set search_path = '' as $$
     'partidas', (select jsonb_agg(jsonb_build_object('id', x.perfume_id, 'nombre', p.nombre, 'ml', x.ml, 'completo', x.completo_id is not null) order by x.id) from public.partidas x join public.perfumes p on p.id = x.perfume_id where x.pedido_id = o.id),
     'total_centavos', d.total, 'pagado_centavos', d.pagado, 'por_pagar_centavos', d.ahora, 'saldo_centavos', d.saldo,
     'en_espera', exists (select 1 from public.intentos_cobro i where i.pedido_id = o.id and i.estado = 'espera'),
+    -- «Te tocó lo último»: nada más si su decant dejó el frasco vacío y nadie sirvió después
+    'ultimo', (select p.nombre from public.partidas x join public.movimientos m on m.partida_id = x.id and m.tipo = 'servido' join public.frascos f on f.id = m.frasco_id join public.perfumes p on p.id = f.perfume_id
+      where x.pedido_id = o.id and o.estado in ('apartado', 'entregado') and f.nivel_confirmado and f.quedan_ml < 3
+        and not exists (select 1 from public.movimientos z where z.frasco_id = f.id and z.id > m.id) order by m.id desc limit 1),
     'transferencia', case when o.pago = 'transferencia' and d.saldo > 0 and o.estado <> 'cancelado' then (select c.datos from public.cobros c where c.forma = 'transferencia' and c.encendida) end,
     'comprobante', (select c.estado from public.comprobantes c where c.pedido_id = o.id and c.estado in ('por_revisar', 'aprobado', 'rechazado') order by c.creado_en desc limit 1))
   from public.pedidos o cross join lateral privado.debe(o.id) d where o.llave = p_llave
@@ -384,7 +398,7 @@ grant execute on function privado.es_equipo() to authenticated, anon;
 do $$ declare f regprocedure; begin
   -- nada más el servidor
   foreach f in array array['public.lee_clave(text)', 'public.guarda_clave(text, text, jsonb)', 'public.anota_prueba(boolean, text)', 'public.empieza_cobro(uuid)', 'public.guarda_liga(uuid, text, text)',
-    'public.aviso_cobro(text, text, uuid, text, int, text, boolean, int)', 'public.empieza_devolucion(bigint, int)', 'public.cobros_por_revisar()', 'public.empieza_comprobante(uuid, text)', 'public.listo_comprobante(uuid, uuid)', 'public.ruta_comprobante(uuid, uuid)']::regprocedure[] loop
+    'public.aviso_cobro(text, text, uuid, text, int, text, boolean, int)', 'public.empieza_devolucion(bigint, int)', 'public.cobros_por_revisar()', 'public.comprobantes_viejos()', 'public.quita_comprobantes(text[])', 'public.empieza_comprobante(uuid, text)', 'public.listo_comprobante(uuid, uuid)', 'public.ruta_comprobante(uuid, uuid)']::regprocedure[] loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

@@ -257,3 +257,9 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 .desliza::-moz-range-track { height: 14px; border-radius: 99px; background: var(--fondo-barra, var(--hundido)); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.55); }
 .desliza::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -7px; border-radius: 50%; border: 1px solid #fff; background: linear-gradient(180deg, #fffaf0, #e3d4b4); box-shadow: 0 2px 0 #9c875f, 0 5px 9px rgb(0 0 0 / 0.55); }
 .desliza::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #fff; background: linear-gradient(180deg, #fffaf0, #e3d4b4); box-shadow: 0 2px 0 #9c875f; }
+
+/* ── La foto del lote ── */
+.lote { display: flex; align-items: flex-start; gap: 14px; }
+.lote-foto { flex: none; width: 96px; aspect-ratio: 0.8; display: grid; place-items: center; padding: 0; border: 1.5px dashed rgb(244 234 212 / 0.36); border-radius: 16px; background: rgb(0 0 0 / 0.22); color: var(--s-tinta-2, rgb(244 234 212 / 0.7)); font-weight: 600; overflow: hidden; }
+.lote-foto:has(img) { border: 1px solid rgb(255 240 212 / 0.22); }
+.lote-foto img { width: 100%; height: 100%; object-fit: cover; }

@@ -23,6 +23,10 @@ alter table public.perfumes
 
 -- Un nivel que todavía no revisa el negocio se dice que es de ejemplo.
 alter table public.frascos add column nivel_confirmado boolean not null default true;
+-- La prueba de que es original: el lote que trae la caja y su foto, tomada al abrir el frasco.
+alter table public.frascos
+  add column lote text check (length(lote) between 2 and 40),
+  add column lote_foto text check (lote_foto ~ '^[a-z0-9-]{4,80}\.(webp|jpg|png)$');
 
 create function privado.toca_fecha() returns trigger language plpgsql set search_path = '' as $$
 begin new.cambiado_en := now(); return new; end $$;
@@ -42,6 +46,7 @@ insert into public.ajustes (clave, valor, publico) values
   ('donde', '"Fragante, Ciudad Guzmán, Jalisco."', true),
   ('entregas', '[{"id":"acuerdo","nombre":"Nos ponemos de acuerdo","detalle":"Te escribimos para decirte dónde y a qué hora."}]', true),
   ('dudas', '[["¿Es original?","Sí. Lo servimos del frasco original, el mismo que ves en la foto, y puedes pedir verlo cuando te lo entreguemos."],["¿Cuánto dura?","5 ml rinden de 50 a 80 disparos. Con 4 al día te duran de 12 a 20 días."],["¿Dónde lo recibo?","En Ciudad Guzmán, nos ponemos de acuerdo por WhatsApp."],["¿Cuándo lo pago?","Cuando lo recibes o desde antes, tú escoges al pedir."]]', true),
+  ('privacidad', '"Fragante, de Ciudad Guzmán, Jalisco, guarda tu nombre, tu teléfono y lo que pediste. Es para apartar tu pedido, entregártelo y, solo si tú lo marcaste, avisarte cuando se te esté acabando.\n\nNo vendemos tus datos ni se los pasamos a otros negocios. Si pagas con tarjeta, OXXO o SPEI, eso lo cobra Mercado Pago y nosotros nunca vemos tu tarjeta.\n\nSi llevas dos años sin pedir, tus datos se borran solos. Si quieres verlos, corregirlos o que los borremos antes, escríbenos por WhatsApp."', true),
   ('textos', '{"historia":"¿En qué se me fue el aguinaldo?"}', true),
   ('mensajes', '{"confirmar":"Hola, {nombre}. Ya apartamos tu pedido {folio}: {cosas}. ¿Dónde te lo entregamos?","acabando":"Hola, {nombre}. Ya casi se acaba tu {perfume} de {ml} ml. ¿Te apartamos otro?","llego":"Hola, {nombre}. Ya abrimos {perfume}, el que nos pediste. ¿Te servimos uno?","cobrar":"Hola, {nombre}. Faltan {saldo} de tu pedido {folio}. ¿Te mandamos los datos?","junta":"Hola, {nombre}. Ya se juntó la vaquita de {perfume}, tus {ml} ml son {total}."}', false),
   ('aparta_horas', '48', false);
@@ -82,6 +87,8 @@ language sql stable security definer set search_path = '' as $$
     'id', p.id, 'nombre', p.nombre, 'casa', p.casa, 'concentracion', p.concentracion, 'para', p.para, 'momento', p.momento,
     'familias', p.familias, 'notas', p.piramide, 'muestra', p.muestra, 'color', p.color, 'vivo', p.vivo, 'foto', p.foto,
     'frasco_ml', coalesce(f.capacidad_ml, 100), 'quedan_ml', coalesce(f.quedan_ml, 0),
+    'lotes', (select jsonb_agg(jsonb_build_object('lote', b.lote, 'foto', b.lote_foto, 'abierto', b.abierto_en) order by b.id desc) from public.frascos b
+      where b.perfume_id = p.id and b.quedan_ml >= 3 and (b.lote is not null or b.lote_foto is not null)),
     'precios', (select jsonb_object_agg(x.ml, x.centavos) from public.precios x where x.perfume_id = p.id)
   ) order by p.orden, p.nombre), '[]')
   from public.perfumes p

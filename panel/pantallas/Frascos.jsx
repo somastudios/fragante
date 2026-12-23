@@ -4,6 +4,7 @@ import { rpc } from '../base.js'
 import { usa, usaAccion, p$, ml, hace, fecha, plural, refresca } from '../datos.js'
 import { Boton, Campo, Carga, Chip, Error1, Frasco, Hoja, Icono, Interruptor, Jalador, Pesos, Pregunta, Vacio, usaAviso } from '../piezas.jsx'
 import { usaDueno } from '../yo.js'
+import { CampoLote, guardaLote } from '../lote.jsx'
 
 const FILTROS = [['todos', 'Todos'], ['poco', 'Por acabarse'], ['vacios', 'Vacíos']]
 const QUE = { servido: 'Se sirvió', regresa: 'Regresó', merma: 'Salió', ajuste: 'Se contó' }
@@ -39,6 +40,9 @@ function Uno({ f, cierra, abre }) {
   const [cap, ponCap] = useState(Number(f.capacidad))
   const [cuenta, vaC, eC] = usaAccion(useCallback((x) => rpc('contar_frascos', { p_conteos: [{ id: f.id, ...x }] }), [f.id]))
   const [quita, vaS, eS] = usaAccion(useCallback((x) => rpc('sacar_de_frasco', { p_id: f.id, p_ml: Number(x.ml), p_nota: x.nota }), [f.id]))
+  const [lote, ponLote] = useState({ lote: f.lote || '', ruta: f.lote_foto, archivo: null })
+  const [guardaL, vaL, eL] = usaAccion(useCallback(() => guardaLote(f.id, lote), [f.id, lote]))
+  const cambioL = !!lote.archivo || lote.lote.trim() !== (f.lote || '') || (lote.ruta || null) !== (f.lote_foto || null)
   const semanas = f.semana > 0 ? Number(f.quedan) / Number(f.semana) : null
   return (
     <Hoja titulo={f.nombre} bajo={`Quedan ${ml(f.quedan)} de ${ml(f.capacidad)} ml. Se abrió ${hace(f.abierto_en)}.`} cierra={cierra} pie={
@@ -61,6 +65,12 @@ function Uno({ f, cierra, abre }) {
           {dueno && <form className="fila" style={{ alignItems: 'flex-end', marginTop: 10 }} onSubmit={async (e) => { e.preventDefault(); if (await cuenta({ costo: costo || 0, capacidad: cap })) di('Se guardó.') }}><Pesos t="Te costó" valor={costo || null} cambia={ponC} /><Campo t="Es de" unidad="ml" inputMode="numeric" value={cap} onChange={(e) => ponCap(Number(e.target.value.replace(/\D/g, '')) || '')} /><Boton tipo="chica" type="submit" va={vaC} disabled={(costo || 0) === f.costo && cap === Number(f.capacidad)}>Guardar</Boton></form>}
           {eC && !modo && <p className="mal chico" role="alert">{eC}</p>}
         </section>
+        <section className="tarjeta dentro pila">
+          <div><h3 className="subtitulo">La prueba de que es original</h3><p className="nota">Tómale foto a la caja con su lote. Tus clientes la ven al voltear la etiqueta de este perfume.</p></div>
+          <CampoLote d={lote} cambia={ponLote} />
+          {eL && <p className="mal chico" role="alert">{eL}</p>}
+          {cambioL && <Boton tipo="chica" va={vaL} style={{ justifySelf: 'start' }} onClick={async () => { if (await guardaL()) { ponLote({ ...lote, archivo: null }); di('Tus clientes ya la ven.') } }}>Guardar el lote</Boton>}
+        </section>
         <section className="pila"><h3 className="subtitulo">Lo que ha pasado</h3>
           {!h.v ? <Carga n={2} alto={40} /> : h.v.length === 0 ? <><p className="nota">Todavía no se mueve nada de este frasco.</p><button type="button" className="liga peligro" onClick={() => pon('quita')}>Lo apunté por error, quitarlo</button></> : <ul>{h.v.map((m) => <li key={m.id} className="dato"><dt>{QUE[m.tipo]}{m.folio ? <> en el <a href={`#/pedidos/${m.folio}`}>pedido {m.folio}</a></> : m.nota && m.nota !== 'Conteo' ? `: ${m.nota}` : ''}<span className="chico" style={{ display: 'block' }}>{fecha(m.creado_en)}{m.quien ? `, ${m.quien}` : ''}</span></dt><dd className={Number(m.ml) > 0 ? 'bien' : ''}>{Number(m.ml) > 0 ? '+' : '−'}{ml(Math.abs(m.ml))} ml</dd></li>)}</ul>}
         </section>
@@ -78,14 +88,21 @@ export function Abrir({ de = '', cierra, alAbrir }) {
   const [ya, ponYa] = useState(false)
   const [n, ponN] = useState(60)
   const [costo, ponC] = useState(null)
+  const [lote, ponLote] = useState({ lote: '', ruta: null, archivo: null })
   const p = c.v?.find((x) => x.id === id)
-  const [abre, va, error] = usaAccion(useCallback(() => rpc('abrir_frasco', { p_perfume: id, p_capacidad: cap, p_quedan: ya ? Math.min(n, cap) : cap, p_costo: costo || 0 }), [id, cap, ya, n, costo]))
+  const [abre, va, error] = usaAccion(useCallback(async () => {
+    const r = await rpc('abrir_frasco', { p_perfume: id, p_capacidad: cap, p_quedan: ya ? Math.min(n, cap) : cap, p_costo: costo || 0 })
+    // si la foto no sube, el frasco ya quedó abierto y se puede poner después desde su ficha
+    if (lote.lote.trim() || lote.archivo) r.sinLote = !(await guardaLote(r.id, lote).catch(() => false))
+    return r
+  }, [id, cap, ya, n, costo, lote]))
   const orden = useMemo(() => [...(c.v || [])].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), [c.v])
   return (
-    <Hoja titulo="Abrir un frasco" cierra={cierra} pie={(quita) => <>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} disabled={!id || !cap} onClick={async () => { const r = await abre(); if (r) { di(r.esperan > 0 ? `Ya está abierto, ${plural(r.esperan, 'persona lo esperaba', 'personas lo esperaban')}.` : 'Ya está abierto, tus clientes ya lo ven.', r.esperan > 0 ? { boton: 'Avisarles', alTocar: () => { location.hash = '#/clientes' } } : {}); alAbrir?.(); quita() } }}>Abrirlo</Boton></>}>
+    <Hoja titulo="Abrir un frasco" cierra={cierra} pie={(quita) => <>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} disabled={!id || !cap} onClick={async () => { const r = await abre(); if (r) { di(r.sinLote ? 'Ya está abierto, pero la foto del lote no subió. Ponla desde su ficha.' : r.esperan > 0 ? `Ya está abierto, ${plural(r.esperan, 'persona lo esperaba', 'personas lo esperaban')}.` : 'Ya está abierto, tus clientes ya lo ven.', r.esperan > 0 ? { boton: 'Avisarles', alTocar: () => { location.hash = '#/clientes' } } : {}); alAbrir?.(); quita() } }}>Abrirlo</Boton></>}>
       <Campo t="Cuál" value={id} onChange={(e) => ponId(e.target.value)} opciones={[['', 'Escoge un perfume'], ...orden.map((x) => [x.id, x.nombre])]} />
       <div className="pila junta"><span style={{ fontSize: 15, fontWeight: 500 }}>De cuántos ml es</span><div className="chips">{[50, 75, 100, 125, 200].map((x) => <Chip key={x} si={cap === x} onClick={() => ponCap(x)}>{x}</Chip>)}<input className="entrada" style={{ width: 92, minHeight: 40, padding: '6px 14px' }} aria-label="Otro tamaño, en ml" placeholder="Otro" inputMode="numeric" value={[50, 75, 100, 125, 200].includes(cap) ? '' : cap} onChange={(e) => ponCap(Math.min(1000, Number(e.target.value.replace(/\D/g, ''))) || '')} /></div></div>
       {dueno && <Pesos t="Cuánto te costó" valor={costo} cambia={ponC} ayuda="Con esto sabemos cuándo ya se pagó solo. Nada más lo ves tú." />}
+      <div className="pila junta"><span style={{ fontSize: 15, fontWeight: 500 }}>La prueba de que es original</span><CampoLote d={lote} cambia={ponLote} /><span className="chico">Tus clientes ven esta foto junto al perfume. Puedes ponerla después.</span></div>
       <div className="fila parte"><span>Ya estaba empezado</span><Interruptor t="Ya estaba empezado" si={ya} cambia={ponYa} /></div>
       {ya && <><p className="nota" style={{ textAlign: 'center' }}>Arrastra el nivel hasta donde va.</p><Jalador color={p?.color} capacidad={cap || 100} valor={Math.min(n, cap || 100)} cambia={ponN} /></>}
     </Hoja>

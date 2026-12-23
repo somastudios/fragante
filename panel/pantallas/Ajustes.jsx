@@ -22,6 +22,7 @@ export default function Ajustes() {
         <R k="entregas" t="Puntos de entrega y horario" d={v.entregas.map((x) => x.nombre).join(', ')} />
         <R k="dudas" t="Dudas" d={v.dudas.length === 1 ? '1 pregunta' : `${v.dudas.length} preguntas`} />
         <R k="historia" t="Título de la imagen para historias" d={v.textos.historia} />
+        <R k="privacidad" t="Aviso de privacidad" d="Qué guardas de tus clientes y cómo lo borran" />
       </ul></section>
       <section className="pila"><h2 className="subtitulo">WhatsApp</h2><ul className="tarjeta lista"><R k="mensajes" t="Mensajes ya escritos" d="Confirmar, cobrar, avisar que se acaba" /></ul></section>
       {dueno && <Equipo />}
@@ -30,6 +31,7 @@ export default function Ajustes() {
       {ve === 'entregas' && <Entregas v={v} cierra={() => abre(null)} />}
       {ve === 'dudas' && <Dudas v={v} cierra={() => abre(null)} />}
       {ve === 'historia' && <Historia v={v} cierra={() => abre(null)} />}
+      {ve === 'privacidad' && <Privacidad v={v} cierra={() => abre(null)} />}
       {ve === 'mensajes' && <Mensajes v={v} cierra={() => abre(null)} />}
     </div>
   )
@@ -65,6 +67,10 @@ function Dudas({ v, cierra }) {
 function Historia({ v, cierra }) {
   const [t, pon] = useState(v.textos.historia || '')
   return <Guarda titulo="La imagen para historias" bajo="Cuando alguien pide, puede guardar una imagen con lo que lleva para subirla a su historia." cierra={cierra} valores={{ textos: { ...v.textos, historia: t } }}><Campo t="Qué dice arriba" value={t} maxLength={60} onChange={(e) => pon(e.target.value)} ayuda="Cámbialo según la temporada: el aguinaldo, San Valentín, las mamás." /></Guarda>
+}
+function Privacidad({ v, cierra }) {
+  const [t, pon] = useState(v.privacidad || '')
+  return <Guarda titulo="Aviso de privacidad" bajo="Lo ve quien toca «Tus datos» o «Qué hacemos con tus datos» en tu página." cierra={cierra} valores={{ privacidad: t }}><Campo largo t="Qué dice" rows={14} style={{ minHeight: 340 }} value={t} maxLength={3000} onChange={(e) => pon(e.target.value)} ayuda="Tiene que decir quién eres, qué guardas, para qué y cómo pedir que lo borres. Si lo cambias, que siga siendo verdad." /></Guarda>
 }
 const MENSAJES = [['confirmar', 'Al apartar un pedido', ['nombre', 'folio', 'cosas', 'total']], ['cobrar', 'Para cobrar lo que falta', ['nombre', 'folio', 'saldo', 'total']], ['acabando', 'Cuando se le está acabando', ['nombre', 'perfume', 'ml']], ['llego', 'Cuando llega el que esperaba', ['nombre', 'perfume']], ['junta', 'Cuando se junta la vaquita', ['nombre', 'perfume', 'ml', 'total']]]
 const EJ = { nombre: 'Ana', folio: '12', cosas: 'Le Male Elixir, 5 ml', total: '$150', saldo: '$150', perfume: 'Le Male Elixir', ml: '5' }

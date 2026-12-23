@@ -197,10 +197,17 @@ begin perform privado.solo_dueno(); delete from public.invitaciones where id = p
 -- ── Lo que hace sola ────────────────────────────────────────────────────────────────────────
 create function privado.limpia() returns void
 language plpgsql security definer set search_path = '' as $$
+declare v_id bigint;
 begin
+  -- a los dos años sin pedir, se olvida quién era
+  for v_id in select c.id from public.clientes c where c.telefono !~ '^0' and c.creado_en < now() - interval '2 years'
+      and not exists (select 1 from public.pedidos o where o.cliente_id = c.id and (o.creado_en > now() - interval '2 years' or o.estado in ('pedido', 'apartado')))
+      and not exists (select 1 from public.vaquita_partes t where t.cliente_id = c.id and t.creado_en > now() - interval '2 years') limit 500 loop
+    perform privado.olvida(v_id);
+  end loop;
   delete from privado.intentos where creado_en < now() - interval '3 days';
   delete from privado.bandeja where creado_en < now() - interval '30 days';
-  delete from public.comprobantes where estado = 'subiendo' and creado_en < now() - interval '1 day';
+  if public.comprobantes_viejos() <> '[]' then perform privado.llama('comprobante', '{"limpia":true}'); end if; -- el archivo se borra con él
   delete from public.buscados where creado_en < now() - interval '1 year';
   delete from public.invitaciones where usada_en is null and vence_en < now() - interval '30 days';
 end $$;

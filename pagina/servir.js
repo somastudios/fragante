@@ -34,7 +34,7 @@ function etiquetaHtml(p) {
     el('button', { clase: 'voltea', type: 'button', 'aria-label': 'Voltear la etiqueta' }),
     el('dl', { clase: 'piramide' }, [['Al inicio', n.salida], ['Después', n.corazon], ['Al final', n.fondo]].filter(([, l]) => l?.length).map(([t, l]) => el('div', {}, el('dt', {}, t), el('dd', {}, mayus(y(l)) + '.')))),
     el('p', { clase: 'de' }, [p.concentracion, p.momento === 'noche' ? 'va mejor de noche' : p.momento === 'dia' ? 'va mejor de día' : 'va de día y de noche'].filter(Boolean).join(', ') + '.'),
-    el('div', { clase: 'fila' }, el('button', { clase: 'liga', type: 'button', 'data-hace': 'comparte' }, 'Compartir'), el('button', { clase: 'liga', type: 'button', 'data-hace': 'completo' }, 'Quiero el frasco completo')))
+    el('div', { clase: 'fila' }, el('button', { clase: 'liga', type: 'button', 'data-hace': 'comparte' }, 'Compartir'), el('button', { clase: 'liga', type: 'button', 'data-hace': 'completo' }, 'Quiero el frasco completo'), p.lotes?.length ? el('button', { clase: 'liga', type: 'button', 'data-hace': 'lote' }, 'Ver de qué frasco sale') : null))
   for (const b of [frente, atras]) b.querySelector('.voltea').innerHTML = VUELTA
   v.append(frente, atras)
   return v
@@ -272,6 +272,8 @@ function escucha(f) {
   }))
   $('[data-hace=comparte]', f.art).onclick = () => comparte(f.p)
   $('[data-hace=completo]', f.art).onclick = () => alPreguntar(f.p, 'completo')
+  const l = $('[data-hace=lote]', f.art)
+  if (l) l.onclick = () => alPreguntar(f.p, 'lote')
 }
 export async function comparte(p) {
   const url = new URL(location.href)

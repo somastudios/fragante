@@ -64,6 +64,7 @@ mundo.pide = async (u, o = {}) => {
     try { return j(await rpc(url.pathname.split('/').pop(), JSON.parse(o.body || '{}'), papel)) } catch (e) { return j({ code: e.code, message: e.message }, e.code === '42501' ? 403 : 400) }
   }
   if (url.pathname.startsWith('/storage/v1/object/upload/sign/')) return h.get('apikey') === mundo.secreta ? j({ url: url.pathname.replace('/storage/v1', '') + '?token=t' }) : j({}, 403)
+  if (o.method === 'DELETE' && url.pathname === '/storage/v1/object/comprobantes') { if (h.get('apikey') !== mundo.secreta) return j({}, 403); for (const r of JSON.parse(o.body).prefixes) red.subidos.delete(r); return j([]) }
   if (url.pathname.startsWith('/storage/v1/object/info/')) return red.subidos.has(url.pathname.split('/comprobantes/')[1]) ? j({}) : j({}, 404)
   if (url.pathname === '/auth/v1/admin/users') {
     const b = JSON.parse(o.body)
@@ -265,6 +266,17 @@ await prueba('el comprobante: liga firmada, y no cuenta hasta que de verdad subi
   assert.equal((await manda(comprobante, { llave: llave(8), listo: r.id })).estado, 'por_revisar')
   assert.equal((await manda(comprobante, { llave: llave(1), listo: r.id })).estado, 404)
   assert.equal((await manda(comprobante, { llave: llave(8), tipo: 'image/jpeg', pesa: 9e6 })).estado, 413)
+})
+await prueba('al año se borra un comprobante con todo y su archivo, y nada más lo puede pedir la base', async () => {
+  assert.equal((await manda(comprobante, { limpia: true })).estado, 401)
+  const ruta = [...red.subidos][0]
+  await db.exec(`update public.comprobantes set creado_en = now() - interval '13 months' where ruta = '${ruta}'`)
+  await db.exec(`select privado.guarda_secreto('funciones_url', 'https://prueba.supabase.co/functions/v1'); delete from net.llamadas; select privado.limpia()`)
+  const [ll] = (await db.query(`select * from net.llamadas where url like '%/comprobante'`)).rows
+  const r = await comprobante(new Request('https://x.co/f', { method: 'POST', headers: ll.headers, body: JSON.stringify(ll.body) }))
+  assert.deepEqual(await r.json(), { quitados: 1 })
+  assert.equal(red.subidos.has(ruta), false)
+  assert.equal((await db.query('select count(*)::int n from public.comprobantes where ruta = $1', [ruta])).rows[0].n, 0)
 })
 await prueba('una invitación crea la cuenta una sola vez', async () => {
   const codigo = await rpc('invitar', { p_nombre: 'Nuevo', p_rol: 'ayudante' }, SESIONES.dueno)

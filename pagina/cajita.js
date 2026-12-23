@@ -141,6 +141,7 @@ function pideDatos(atras) {
     el('h3', {}, '¿Cómo te lo entregamos?'),
     campo('nombre', 'Tu nombre', { value: D.nombre, autocomplete: 'name', maxlength: 80, enterkeyhint: 'next' }),
     campo('telefono', 'Tu WhatsApp', { value: D.telefono, type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', maxlength: 20, enterkeyhint: 'done' }, 'Ahí te confirmamos la entrega.'),
+    el('p', { clase: 'chico' }, 'Son para tu pedido y nada más. ', el('button', { clase: 'liga corta', type: 'button', onclick: () => import('./aparte.js').then((m) => m.privacidad()) }, 'Qué hacemos con tus datos')),
     en.length > 1 ? el('fieldset', {}, el('legend', {}, 'Dónde lo recibes'), en.map((x) => opcion('entrega', x.id, x.nombre, x.detalle, x.id === D.entrega))) : el('p', { clase: 'chico', estilo: 'margin-top:14px' }, `${en[0]?.nombre || 'Nos ponemos de acuerdo'}. ${en[0]?.detalle || ''}`),
     opcion('regalo', '1', 'Es para regalar', 'Le mandas una liga con su frasquito y tu mensaje.', D.esRegalo, 'checkbox', (e) => (extra.hidden = !(D.esRegalo = e.target.checked))),
     extra,

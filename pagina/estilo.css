@@ -308,6 +308,13 @@ legend { padding: 0; font-size: 16px; font-weight: 500; }
 footer { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgb(244 234 212 / 0.28); display: grid; gap: 4px; width: 100%; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 18px; }
 footer #donde { display: block; }
+footer .liga { min-height: 44px; font-size: inherit; }
+.liga.corta { min-height: 0; padding: 4px 0; font-size: inherit; }
+.ultimo { margin: 14px 0 4px; font: italic 500 25px/1.1 var(--serif); }
+.lotes figure { margin: 16px 0 0; }
+.lotes img { display: block; width: 100%; height: auto; max-height: 46svh; object-fit: cover; outline: 1px solid rgb(26 17 10 / 0.18); outline-offset: -6px; }
+.lotes figcaption { margin-top: 9px; font-weight: 500; }
+.lotes .chico { margin-top: 12px; }
 /* grabado en el fondo del frasco, como en los perfumes de verdad */
 #final { position: relative; }
 .soma { position: absolute; left: 50%; bottom: calc(1.4svh + env(safe-area-inset-bottom, 0px)); translate: -50%; display: grid; place-items: center; min-height: 48px; padding: 0 26px; font-size: 14px; font-weight: 600; letter-spacing: 0.34em; text-indent: 0.34em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: rgb(255 240 214 / 0.62); text-shadow: 0 1.5px 0 rgb(0 0 0 / 0.85), 0 -1px 0 rgb(255 240 214 / 0.16); transition: color 0.35s, letter-spacing 0.6s var(--salida); }
