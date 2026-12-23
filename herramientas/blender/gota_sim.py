@@ -2,7 +2,9 @@
 
    blender -b --python gota_sim.py -- <carpeta de salida> <resolución> <cuadros>
 
-   Va con el Blender completo (el de Ubuntu sirve): al módulo bpy de Python le fallan los fluidos.
+   No es lo que se usó. El simulador de fluidos falló en el módulo bpy y también en el Blender de Ubuntu, así que la
+   caída y la corona de la intro se modelaron con ondas a mano en corona.py. Se queda por si alguien trae un Blender
+   con Mantaflow que sí corra y quiere una salpicadura más realista.
 """
 import bpy, sys, os, time
 
