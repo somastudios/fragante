@@ -63,8 +63,16 @@ async function corre(nombre, datos = {}, papel = { role: 'anon' }) {
     const r = await t.query(f.proretset ? `select coalesce(jsonb_agg(to_jsonb(x)), '[]') as v from public.${nombre}(${args}) x` : `select to_jsonb(public.${nombre}(${args})) as v`, valores)
     return r.rows[0].v
   })
-  if (f.escribe) await disco?.syncToFs() // que ya esté guardado antes de contestar: la siguiente página lo tiene que ver
+  if (f.escribe) guarda()
   return v
+}
+let guardando = null
+let otra = false
+/** Escribe en disco por detrás, para no hacer esperar a nadie. Si ya está en eso, da otra vuelta al terminar. */
+function guarda() {
+  if (!disco) return Promise.resolve()
+  otra = true
+  return (guardando ||= (async () => { while (otra) { otra = false; await disco.syncToFs() } })().catch(() => {}).finally(() => (guardando = null)))
 }
 
 // ── Lo que en Supabase contestan PostgREST, Storage y Auth ──────────────────────────────────────
@@ -102,9 +110,10 @@ async function haz({ que, nombre, datos, sesion }) {
     const r = await FUNCIONES[nombre](new Request('https://simulador.local/', { method: 'POST', headers: sesion ? { authorization: 'Bearer simulador' } : {}, body: JSON.stringify(datos) }))
     const x = await r.json()
     if (!r.ok) throw falla(x.error, x.codigo)
+    if (nombre === 'cobrar' || nombre === 'simulador-pago') await guarda() // de aquí se va a otra página, y esa lo tiene que ver
     return x
   }
-  if (que === 'sube') { await db.query('insert into simulado.archivos (ruta, dato) values ($1, $2) on conflict (ruta) do update set dato = excluded.dato', [nombre, datos]); return void (await disco?.syncToFs()) }
+  if (que === 'sube') { await db.query('insert into simulado.archivos (ruta, dato) values ($1, $2) on conflict (ruta) do update set dato = excluded.dato', [nombre, datos]); return void guarda() }
   if (que === 'archivo') return (await db.query('select dato from simulado.archivos where ruta = $1', [nombre])).rows[0]?.dato || null
   if (que === 'reinicia') { await db.close(); indexedDB.deleteDatabase('/pglite/' + NOMBRE); await monta() }
 }
