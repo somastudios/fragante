@@ -269,7 +269,7 @@ legend { padding: 0; font-size: 16px; font-weight: 500; }
 .datos-banco { display: grid; gap: 0; margin: 10px 0 14px; }
 .datos-banco div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 58px; border-bottom: 1px solid rgb(26 17 10 / 0.18); }
 .datos-banco dt { font-size: 15px; color: var(--tinta-2); line-height: 1.2; }
-.datos-banco dd { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.datos-banco dd { font-size: clamp(16px, 4.5vw, 20px); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
 .datos-banco button { min-height: 44px; padding: 0 2px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; }
 .sube { position: relative; display: grid; place-items: center; min-height: 92px; margin: 6px 0 10px; border: 1px dashed var(--tinta); text-align: center; font-weight: 500; cursor: pointer; }
 .sube input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

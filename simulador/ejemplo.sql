@@ -14,7 +14,7 @@ update public.frascos set quedan_ml = 4 where perfume_id = 'legend-red';
 update public.frascos set quedan_ml = 0 where perfume_id = 'fakhar-black';
 
 update public.cobros set encendida = true where forma in ('efectivo', 'mercadopago');
-update public.cobros set encendida = true, datos = '{"clabe":"032180000118359719","titular":"Cuenta de ejemplo","banco":"Santander","nota":"Es de ejemplo, no transfieras."}' where forma = 'transferencia';
+update public.cobros set encendida = true, datos = '{"clabe":"014180000000000013","titular":"Cuenta de ejemplo","banco":"Santander","nota":"Es de ejemplo, no transfieras."}' where forma = 'transferencia';
 update public.cobros set datos = '{"texto":"Con tarjeta, en OXXO o por SPEI."}' where forma = 'mercadopago';
 insert into public.completos (perfume_id, ml, centavos, costo_centavos, existencias) values ('le-male-elixir', 125, 245000, 205000, 2), ('9pm', 100, 95000, 72000, null), ('yara', 100, 89000, 65000, 1);
 insert into public.codigos (codigo, tipo, valor, minimo_centavos, usos_max, por_persona, hasta) values ('AGUINALDO', 'pct', 10, 20000, 50, 1, now() + interval '20 days'), ('PRIMERA', 'pesos', 3000, 0, null, 1, null);

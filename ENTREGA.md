@@ -41,6 +41,7 @@ Si el dueño olvida su contraseña, SOMA le hace una liga nueva con la consulta 
 | Reglas de la base | 229 de 229 | `npm run pruebas` |
 | Funciones del servidor | 26 de 26 | `node pruebas/funciones.mjs` |
 | El servidor de verdad, por internet | 37 de 37 en compra, cobro y panel; 13 de 13 en invitación y contraseña | `pruebas/en-vivo.sql`, `en-vivo-acceso.sql` |
+| La página y el panel en un navegador, contra el servidor de verdad | Pasan los cinco recorridos: cuenta con invitación, encender cobros, compra (el pedido cayó en el panel en 1.8 s, se pagó en modo de prueba y el frasco bajó de 60 a 55), transferencia con comprobante, y un perfume nuevo desde una foto cruda | `node pruebas/navegador-real.mjs` |
 | Alguien sin permiso intenta leer o cambiar algo | 326 intentos, ninguna puerta abierta | `node pruebas/permisos.mjs` |
 | Peso antes de poder usarla | 151 KB de 400 (la intro son 496 KB aparte) | `node pruebas/peso.mjs` |
 | Lo principal en un celular con 4G lenta | 1.06 s de 2.5 | El mismo |
@@ -57,7 +58,7 @@ Si el dueño olvida su contraseña, SOMA le hace una liga nueva con la consulta 
 - **Un cobro real con Mercado Pago.** Hace falta la cuenta del negocio. Su servidor sí contestó, y rechazó como debe una clave inventada. Todo lo demás se probó contra un simulador que manda los avisos dobles, tarde, sin firma y con otro monto.
 - **Los avisos en un teléfono real.** El cifrado da exactamente lo del ejemplo de la norma y Google contestó al aviso de prueba.
 - **Safari y el Instagram de verdad.** Se probó con Chromium y con el navegador de Instagram imitado.
-- **La página publicada hablando con Supabase desde un navegador.** La red de esta máquina no lo permite. Cada llamada sí se probó por internet desde la misma base, con la llave pública y con sesiones de verdad.
+- **La página ya publicada en su dominio.** Se probó desde esta máquina contra el servidor de verdad; falta verla en el hosting que se escoja, sobre todo que se instale el panel y que lleguen los avisos.
 
 ## Por confirmar con el negocio
 
