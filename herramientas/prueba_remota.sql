@@ -2,12 +2,16 @@
 --
 -- Entiende las mismas directivas que sql_lab.mjs (como, prueba, falla, error, espera, filas).
 -- Se usa en una sola operación que truena a propósito: los resultados viajan en el mensaje del
--- error y Postgres deshace todo. `node herramientas/remoto.mjs` escribe esa operación.
+-- error y Postgres deshace todo. `node herramientas/prueba_remota.mjs` escribe esa operación.
 --
 -- Las pruebas usan ids fijos: necesitan las tablas vacías.
 create schema soma;
 create function soma.id(nombre text) returns uuid language sql immutable as $f$ select md5('soma:' || nombre)::uuid $f$;
 grant usage on schema soma to anon, authenticated, service_role;
+-- las pruebas cuentan desde el folio 1; esto también se deshace
+do $f$ declare q regclass; begin
+  for q in select c.oid::regclass from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind = 'S' and n.nspname = 'public' loop execute format('alter sequence %s restart', q); end loop;
+end $f$;
 
 create function pg_temp.bloque(p_tipo text, p_titulo text, p_como text, p_sql text, p_espera text, p_error text, p_filas int) returns text
 language plpgsql as $f$

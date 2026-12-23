@@ -606,7 +606,7 @@ begin
         'partes', (select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'nombre', c.nombre, 'telefono', c.telefono, 'ml', t.ml, 'pedido_id', t.pedido_id) order by t.id), '[]') from public.vaquita_partes t join public.clientes c on c.id = t.cliente_id where t.vaquita_id = q.id and not t.salio)
       ) order by q.estado in ('surtida', 'cancelada'), q.id desc), '[]') from public.vaquitas q join public.perfumes p on p.id = q.perfume_id cross join lateral privado.van(q.id) v),
     'esperan', (select coalesce(jsonb_agg(to_jsonb(z) order by z.cuantos desc), '[]') from (select p.id as perfume_id, p.nombre, p.color, count(*)::int as cuantos from public.esperas e join public.perfumes p on p.id = e.perfume_id where e.avisado_en is null group by 1, 2, 3) z),
-    'buscados', (select coalesce(jsonb_agg(to_jsonb(z) order by z.veces desc, z.ultima desc), '[]') from (select min(b.texto) as texto, count(*)::int as veces, max(b.creado_en) as ultima from public.buscados b where b.creado_en > now() - interval '90 days' group by lower(btrim(b.texto)) order by count(*) desc limit 40) z));
+    'buscados', (select coalesce(jsonb_agg(to_jsonb(z) order by z.veces desc, z.ultima desc), '[]') from (select (array_agg(b.texto order by b.id))[1] as texto, count(*)::int as veces, max(b.creado_en) as ultima from public.buscados b where b.creado_en > now() - interval '90 days' group by lower(btrim(b.texto)) order by count(*) desc limit 40) z));
 end $$;
 create function public.guardar_codigo(p jsonb) returns text
 language plpgsql security definer set search_path = '' as $$
