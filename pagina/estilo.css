@@ -110,7 +110,7 @@ h1, #t-final, #t-decant, #t-nariz { font-size: clamp(56px, 18.2vw, 172px); line-
 #decant { height: 460svh; }
 .fijo { position: sticky; top: 0; height: 100svh; overflow: clip; padding: calc(24px + 11svh) var(--margen) 0; }
 #t-decant { font-size: clamp(52px, 16vw, 150px); max-width: 5em; }
-.dichos li { position: absolute; left: var(--margen); right: var(--margen); bottom: calc(44px + env(safe-area-inset-bottom, 0px)); max-width: 17em; font-size: 24px; line-height: 1.28; opacity: 0; translate: 0 18px; transition: opacity 0.14s, translate 0s 0.16s; }
+.dichos li { text-wrap: balance; position: absolute; left: var(--margen); right: var(--margen); bottom: calc(44px + env(safe-area-inset-bottom, 0px)); max-width: 17em; font-size: 24px; line-height: 1.28; opacity: 0; translate: 0 18px; transition: opacity 0.14s, translate 0s 0.16s; }
 .dichos li.ve { opacity: 1; translate: 0; transition: opacity 0.5s 0.15s, translate 0.75s var(--salida) 0.15s; }
 /* letreritos de papel con su hilo: el hilo sale del frasquito y la etiqueta se desdobla */
 .partes li { position: absolute; left: 0; top: 0; display: flex; align-items: center; white-space: nowrap; will-change: transform; }
@@ -123,25 +123,39 @@ h1, #t-final, #t-decant, #t-nariz { font-size: clamp(56px, 18.2vw, 172px); line-
 .partes .ve b { opacity: 1; clip-path: inset(-20px); transition: opacity 0.1s calc(var(--t, 0s) + 0.16s), clip-path 0.42s var(--salida) calc(var(--t, 0s) + 0.16s); }
 
 /* ── ¿A qué quieres oler? ── */
-#nariz { position: relative; min-height: 118svh; display: flex; flex-direction: column; padding: calc(24px + 13svh) var(--margen) 40px; }
+#nariz { position: relative; min-height: 126svh; display: flex; flex-direction: column; padding: calc(24px + 13svh) var(--margen) 40px; }
 #t-nariz { font-size: clamp(50px, 15vw, 132px); max-width: 5.6em; }
-.bajada { margin-top: 18px; font-size: 21px; }
-.flotan { position: relative; flex: 1 0 320px; margin: 0 calc(-1 * var(--margen)); }
-.flotan button { position: absolute; left: 0; top: 0; width: 104px; margin: -52px 0 0 -52px; padding: 0; border: 0; background: none; color: var(--marfil); will-change: transform; touch-action: manipulation; }
-.flotan img { display: block; width: 104px; height: 104px; object-fit: contain; pointer-events: none; transition: scale 0.3s var(--pesa), filter 0.3s; filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.35)); }
-.flotan span { display: block; margin-top: -6px; font-weight: 500; font-size: 16px; line-height: 1.1; text-shadow: 0 1px 8px rgb(0 0 0 / 0.7); transition: opacity 0.2s; }
+@media (max-width: 899px) { .con .bajada { opacity: 0; } } /* ya le entendiste: el perfume ocupa su lugar */
+.bajada { margin-top: 18px; font-size: 21px; transition: opacity 0.35s; }
+.flotan { --tam: 86px; position: relative; flex: 1 0 320px; margin: 0 calc(-1 * var(--margen)); }
+.flotan button { position: absolute; left: 0; top: 0; width: var(--tam); margin: calc(var(--tam) / -2) 0 0 calc(var(--tam) / -2); padding: 0; border: 0; background: none; color: var(--marfil); will-change: transform; touch-action: manipulation; }
+.flotan img { display: block; width: var(--tam); height: var(--tam); object-fit: contain; pointer-events: none; transition: scale 0.3s var(--pesa), filter 0.3s; filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.35)); }
+.flotan span { display: block; margin-top: -5px; font-weight: 500; font-size: 15px; line-height: 1.1; text-shadow: 0 1px 8px rgb(0 0 0 / 0.7); transition: opacity 0.2s; }
 .flotan button[aria-pressed='true'] span { opacity: 0; }
-#receta { width: 100%; max-width: 560px; margin: 0 auto; padding-top: 18px; }
+/* se queda pegada abajo mientras escoges: siempre se ven los ingredientes y lo que va saliendo */
+#receta { position: sticky; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 2; width: 100%; max-width: 560px; margin: 0 auto; padding-top: 12px; padding-bottom: 16px; }
+.vivo #receta { opacity: 0; translate: 0 34px; transition: opacity 0.3s, translate 0.6s var(--salida); }
+.vivo .lista #receta, .vivo #receta:focus-within { opacity: 1; translate: 0; }
+.encima { display: flex; justify-content: space-between; align-items: center; }
+.encima .liga { min-height: 44px; font-size: 16px; }
+@media (max-width: 385px) { .encima .para { margin-right: 0; gap: 0; } .encima .para button { padding: 0 8px; } }
 .para { display: flex; gap: 4px; margin: 0 -6px 4px; }
 .para button { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--tinta-2); font-weight: 500; }
 .para button[aria-pressed='true'] { color: var(--tinta); text-decoration: underline; text-decoration-color: var(--oro); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-#receta-dice { font: italic 500 28px/1.12 var(--serif); }
-#receta-tres { display: grid; margin-top: 8px; }
+#receta-dice { font: italic 500 25px/1.08 var(--serif); text-wrap: balance; }
+#receta-dice small { display: block; margin-bottom: 2px; font-size: 21px; line-height: 1.12; color: var(--tinta-2); }
+#receta-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
 #receta-tres:empty { display: none; }
-#receta-tres button { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 5px 0; border: 0; border-bottom: 1px solid rgb(26 17 10 / 0.18); background: none; text-align: left; }
-#receta-tres img { height: 56px; width: 46px; object-fit: contain; object-position: 50% 100%; }
-#receta-tres b { display: block; font: italic 500 22px/1.05 var(--serif); }
-#receta-tres small { font-size: 15px; line-height: 1.25; color: var(--tinta-2); }
+#receta-tres li { animation: sale 0.5s var(--salida) both; }
+#receta-tres li:nth-child(2) { animation-delay: 0.06s; }
+#receta-tres li:nth-child(3) { animation-delay: 0.12s; }
+@keyframes sale { from { opacity: 0; translate: 0 16px; } }
+#receta-tres button { display: grid; justify-items: center; align-content: start; width: 100%; height: 100%; padding: 4px 2px 0; border: 0; background: none; text-align: center; }
+#receta-tres img { height: 74px; width: 100%; object-fit: contain; object-position: 50% 100%; transition: translate 0.35s var(--pesa); }
+#receta-tres button:active img { translate: 0 -5px; }
+#receta-tres b { display: block; margin-top: 9px; font: italic 500 18px/1 var(--serif); text-wrap: balance; }
+#receta-tres small { margin-top: 4px; font-size: 14px; line-height: 1.25; color: var(--tinta-2); }
+#receta-tres small span { display: block; font-weight: 600; color: var(--tinta); }
 
 /* ── Sírvete ── */
 #sirvete { position: relative; min-height: 100svh; display: flex; flex-direction: column; }
@@ -412,11 +426,14 @@ header, #inicio { transition: opacity 0.9s; }
   /* también manda el alto: en una laptop el título no empuja los botones fuera */
   h1, #t-final { font-size: clamp(84px, min(13vw, 21svh), 210px); }
   #t-decant, #t-nariz { font-size: clamp(90px, 10vw, 168px); }
+  /* la tarjeta arriba, a la altura del título; lo que flota se queda con todo el ancho de abajo */
+  #nariz { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) 452px; padding-top: 0; }
+  #t-nariz { padding-top: calc(24px + 11svh); }
+  .flotan { grid-area: 3 / 1 / 4 / 3; min-height: 320px; }
+  #receta { grid-area: 1 / 2 / 4 / 3; align-self: start; position: sticky; top: calc(40px + 9svh); bottom: auto; margin: calc(40px + 9svh) 0 0; }
   .dichos li { font-size: 32px; bottom: 74px; right: auto; }
   .partes b { max-width: 210px; padding: 7px 15px 9px; font-size: 19px; }
   .partes li { --l: 70px; }
-  .flotan button { width: 150px; margin: -75px 0 0 -75px; }
-  .flotan img { width: 150px; height: 150px; }
   #sirvete { justify-content: flex-end; align-items: flex-end; padding: 100px var(--margen) 34px; }
   #sirvete .aire { position: absolute; inset: 0; }
   #puesto { left: 51%; bottom: 74px; }
@@ -454,6 +471,7 @@ header, #inicio { transition: opacity 0.9s; }
   #partidas button:hover { color: var(--rojo); }
   .estantes button:hover img { transform: translateY(-8px) scale(1.03); }
   .flotan button:hover img { scale: 1.08; }
+  #receta-tres button:hover img { translate: 0 -5px; }
   .redondo:hover svg { transform: scale(1.08); }
 }
 @media (prefers-reduced-motion: reduce) {

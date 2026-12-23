@@ -80,6 +80,7 @@ function para(f, p, x, base, alto, o, dt) {
 const altoFoto = (p, cabe) => cabe * ((p.foto?.mm || 120) / 165) ** 0.58
 
 // ── Medir ─────────────────────────────────────────────────────────────────────────────────────
+const tituloNariz = $('#t-nariz')
 export function mideTodo() {
   const { L } = S
   L?.mide()
@@ -95,7 +96,9 @@ export function mideTodo() {
   const r = c.getBoundingClientRect()
   M.cero = ancha() ? s.height - 76 : r.top - s.top - 9 // donde quedan 0 ml, dentro de la sección
   M.lleno = ancha() ? 112 : 88 // y donde el frasco está lleno
-  if (flotan) { const f = flotan.getBoundingClientRect(); M.flotan = { top: f.top + y, alto: f.height, w: f.width } }
+  M.tNariz = (ancha() ? $('.bajada') : tituloNariz).getBoundingClientRect().bottom + y
+  S.receta = $('#receta').offsetHeight
+  M.recetaTop = parseFloat(getComputedStyle($('#receta')).top) || 0 // en compu la tarjeta va arriba, pegada
   const [t, q] = [$('#titulo').getBoundingClientRect(), $('#inicio p').getBoundingClientRect()]
   M.hueco = { y: (t.bottom + q.top) / 2 + y, alto: q.top - t.bottom } // entre el título y lo de abajo: ahí flota el frasquito
   if (!L) return refrescaTodo()
@@ -186,7 +189,7 @@ export function cuadra(dt) {
   const cj = $('#cuenta').getBoundingClientRect()
   const cajTop = cj.top + y - M.cajita.top // la etiqueta, dentro de su sección
   const enNariz = M.nariz.top + Math.max(0, M.nariz.alto - H) * 0.6
-  const nNariz = 1 - tope((M.flotan.top + M.flotan.alto * 0.52 - enNariz) / H, 0.24, 0.76)
+  const nNariz = 1 - tope(mesaNariz(y, H) / H, 0.2, 0.78)
   const paradas = [
     [0, 0.895, 2.05],
     [M.decant.top, 0.80, 2.4],
@@ -475,9 +478,16 @@ function portada(dt, { y, p, W, H }) {
 }
 
 // ── ¿A qué quieres oler? Lo que flota se mece con la superficie ─────────────────────────────────
+/** Hasta dónde sube el perfume para que lo que flota quepa entre el título y la tarjeta. Echarle algo lo hace subir. */
+function mesaNariz(y, H) {
+  const tam = boyas[0]?.tam || 86
+  const titulo = M.tNariz - Math.max(y, M.nariz.top)
+  if (ancha()) return Math.max(titulo + tam * 0.4, M.recetaTop + S.receta + tam * 0.5 + 24)
+  return Math.max(titulo + 24, H - 18 - S.receta - tam * ((boyas.at(-1)?.fila || 0) * 0.92 + 0.46) - 32)
+}
 let cayendo = false
+let tarjeta = false
 let relojNariz = 0
-const tituloNariz = $('#t-nariz')
 function nariz(dt, { W, H }) {
   if (!flotan || !boyas.length) return
   const r = flotan.getBoundingClientRect()
@@ -485,8 +495,11 @@ function nariz(dt, { W, H }) {
   const { L } = S
   // caen cuando el título ya salió del perfume, así nada lo tapa; si regresas o ya llegó la que sigue, se van
   const t = tituloNariz.getBoundingClientRect()
-  const toca = S.calma || (ve && t.bottom < (1 - L.nivelAhora) * H - 4 && r.bottom > H * 0.5)
+  const toca = S.calma || (ve && t.bottom < (1 - L.nivelAhora) * H + (cayendo ? 70 : -4) && r.bottom > H * 0.4)
   if (toca !== cayendo) { cayendo = toca; relojNariz = 0 }
+  // la tarjeta sale con ellos y ya no se quita aunque sigas bajando: solo si te regresas
+  const sale = toca || (tarjeta && r.top < H * 0.62)
+  if (sale !== tarjeta) sec.nariz.classList.toggle('lista', (tarjeta = sale))
   relojNariz += dt
   for (const [n, b] of boyas.entries()) {
     if (!ve) { if (!b.fuera) { b.fuera = true; b.el.style.visibility = 'hidden' } b.y = undefined; b.cae = 0; continue }

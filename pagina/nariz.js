@@ -13,6 +13,8 @@ export function creaNariz() {
   const caja = $('#flotan')
   if (!caja) return
   const filas = ancha() ? 2 : 3
+  const tam = ancha() ? (innerHeight < 760 ? 128 : 150) : innerHeight < 700 ? 74 : 86
+  caja.style.setProperty('--tam', `${tam}px`)
   const porFila = Math.ceil(AROMAS.length / filas)
   caja.replaceChildren(...AROMAS.map((a, i) => {
     const img = el('img', { src: `./aromas/${a.id}.webp`, alt: '', width: 104, height: 104, loading: 'lazy', decoding: 'async' })
@@ -23,8 +25,8 @@ export function creaNariz() {
   boyas.splice(0, boyas.length, ...AROMAS.map((a, i) => {
     const fila = Math.floor(i / porFila)
     const enFila = i - fila * porFila
-    const corre = fila % 2 ? 0.5 : 0
-    return { id: a.id, el: a.el, u: (enFila + 0.5 + corre * 0.6) / (porFila + corre * 0.6), fila, flota: -0.04, tam: ancha() ? 150 : 104, fase: i * 1.7, hondo: 0, gira: 0, lado: i % 2 ? 1 : -1, hundida: false }
+    return { id: a.id, el: a.el, u: (enFila * 2 + 1 + (fila % 2)) / (porFila * 2 + 1), fila, // en tresbolillo, para que nadie tape el nombre de otro
+      flota: -0.04, tam, fase: i * 1.7, hondo: 0, gira: 0, lado: i % 2 ? 1 : -1, hundida: false }
   }))
   $('#receta .para').replaceChildren(...[['', 'Todos'], ['caballero', 'Caballero'], ['dama', 'Dama']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(v === para), onclick: () => { para = v; [...$('#receta .para').children].forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === t))); cuenta() } }, t)))
   $('#receta-otra').onclick = () => { for (const id of [...echadas]) echa(id) }
@@ -52,6 +54,11 @@ function echa(id) {
   cuenta()
 }
 function cuenta() {
+  escribe()
+  $('#nariz').classList.toggle('con', !!echadas.length)
+  S.receta = $('#receta').offsetHeight
+}
+function escribe() {
   const d = $('#receta-dice')
   const l = $('#receta-tres')
   $('#receta-otra').hidden = !echadas.length
@@ -64,12 +71,12 @@ function cuenta() {
   const tres = losTres(S.v.perfumes, echadas, para)
   if (!tres.length) {
     l.replaceChildren()
-    d.textContent = `Ninguno trae ${une(nombres)}, prueba con otra cosa.`
+    avisa((d.textContent = `Ninguno trae ${une(nombres)}, prueba con otra cosa.`))
     return
   }
-  d.textContent = `Con ${une(nombres)}, deberías probar ${tres[0].p.nombre}.`
+  d.replaceChildren(el('small', {}, `Con ${une(nombres)}, deberías probar `), `${tres[0].p.nombre}.`)
   avisa(d.textContent)
-  l.replaceChildren(...tres.map(({ p, con }) => el('li', {}, el('button', { type: 'button', onclick: () => ve(p) }, foto(p, true) || el('span'), el('span', {}, el('b', {}, p.nombre), el('small', {}, con.length === echadas.length && con.length > 1 ? 'Trae todo lo que echaste.' : `Trae ${une(con.map((a) => a.nombre.toLowerCase()))}.`)), el('span', {}, p.precios ? pesos(p.precios[3]) : '')))))
+  l.replaceChildren(...tres.map(({ p, con }) => el('li', {}, el('button', { type: 'button', onclick: () => ve(p) }, foto(p, true) || el('span'), el('b', {}, p.nombre), el('small', {}, con.length < echadas.length ? `Trae ${une(con.map((a) => a.nombre.toLowerCase()))}` : null, p.precios ? el('span', {}, `Desde ${pesos(p.precios[3])}`) : null)))))
 }
 export function ve(p) {
   pasaA(S.v.perfumes.indexOf(p), true)
