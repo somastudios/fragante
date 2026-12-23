@@ -346,12 +346,13 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
   let ensayo = null // bajar la resolución es un ensayo: si no ayuda, se regresa
   let rendido = false
   let despierto = 0
+  let respiro = 0 // si la máquina de plano no puede, se pinta la mitad de las veces y el resto queda libre
   function cuadro(t) {
     vuelta = requestAnimationFrame(cuadro)
     const paso = t - antes
     const quieto = t - despierto > 5000 && !calma
     if (oculta || document.hidden) return void (antes = t)
-    if (quieto && paso < 30) return // en reposo, 30 cuadros por segundo bastan
+    if (paso < (quieto ? Math.max(30, respiro) : respiro)) return // en reposo, 30 cuadros por segundo bastan
     antes = t
     if (!quieto) afina(paso)
     simula(Math.min(50, paso) / 1000)
@@ -361,17 +362,19 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
       va a 30 cuadros aunque le sobre fuerza: ahí bajar la resolución solo lo haría borroso. */
   function afina(paso) {
     suma += Math.min(200, paso)
-    if (++cuadros < 40) return
+    if (++cuadros < (calidad === 1 && !rendido && suma > 1600 ? 12 : 40)) return // a quien va muy lento no se le hace esperar
     const medio = suma / cuadros
     suma = cuadros = 0
     if (ensayo) {
       if (medio > ensayo.medio * 0.86) {
-        calidad = ensayo.calidad
+        calidad = medio > 45 ? Math.min(calidad, 0.6) : ensayo.calidad
         rendido = true
         mide()
+        if (medio > 45) respiro = Math.min(110, medio * 1.8)
       }
       ensayo = null
-    } else if (!rendido && medio > 21 && calidad > 0.45) {
+    } else if (rendido && !respiro && medio > 45) respiro = Math.min(110, medio * 1.8)
+    else if (!rendido && medio > 21 && calidad > 0.45) {
       ensayo = { medio, calidad }
       calidad *= 0.8
       mide()

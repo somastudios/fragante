@@ -349,6 +349,24 @@ dialog { border: 0; padding: 0; color: inherit; }
 .de-prueba { padding: 9px 14px; margin: 0 0 14px; font-weight: 600; font-size: 16px; line-height: 1.25; color: #1d1204; background: repeating-linear-gradient(-45deg, #dcae66 0 10px, #cf9c4f 10px 20px); }
 .practica .liga { display: block; margin: 6px auto 0; }
 
+/* ── La cajita que se cierra ── */
+.cierra-caja { position: relative; width: min(100%, 360px); margin: 6px auto 2px; aspect-ratio: 1080 / 821; perspective: 900px; }
+.cierra-caja > img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.cierra-caja .pz-base { filter: drop-shadow(0 12px 12px rgb(26 17 10 / 0.42)); transition: opacity 0.4s, translate 0.5s var(--salida); translate: 0 18px; }
+.p1 .pz-base, .ya .pz-base { opacity: 1; translate: 0 0; }
+.acostados { position: absolute; left: 13.5%; right: 13.5%; top: 16%; bottom: 16%; display: grid; align-content: center; justify-items: center; gap: calc(7% / var(--n)); }
+.acostados span { display: block; opacity: 0; rotate: -84deg; translate: 0 -190px; filter: drop-shadow(0 3px 2.5px rgb(60 40 20 / 0.5)); transition: rotate 0.52s calc(var(--i) * 0.13s + 0.1s) var(--pesa), translate 0.46s calc(var(--i) * 0.13s + 0.1s) cubic-bezier(0.5, 0, 0.7, 1), opacity 0.15s calc(var(--i) * 0.13s + 0.1s); }
+.acostados svg { display: block; width: 100%; stroke: none; }
+.p1 .acostados span, .ya .acostados span { opacity: 1; rotate: var(--g); translate: calc((var(--i) - 1) * 2%) 0; }
+.cierra-caja .pz-tapa { translate: 0 -46%; scale: 1.3; rotate: -4deg; filter: drop-shadow(0 60px 34px rgb(26 17 10 / 0.5)); transition: opacity 0.2s, translate 0.56s cubic-bezier(0.5, 0, 0.25, 1.12), scale 0.56s cubic-bezier(0.5, 0, 0.25, 1), rotate 0.56s, filter 0.56s; }
+.p2 .pz-tapa, .ya .pz-tapa { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; filter: drop-shadow(0 10px 9px rgb(26 17 10 / 0.5)); }
+.cierra-caja .pz-cinta { clip-path: circle(0 at 33.3% 44.3%); transition: clip-path 0.5s cubic-bezier(0.5, 0, 0.3, 1); }
+.p3 .pz-cinta, .ya .pz-cinta { opacity: 1; clip-path: circle(90% at 33.3% 44.3%); }
+.cierra-caja .pz-mono { transform-origin: 33.3% 44.3%; scale: 0.1; rotate: -26deg; transition: scale 0.55s var(--pesa), rotate 0.6s var(--pesa), opacity 0.12s; filter: drop-shadow(0 6px 5px rgb(10 6 3 / 0.6)); }
+.p4 .pz-mono, .ya .pz-mono { opacity: 1; scale: 1; rotate: 0deg; }
+.pz-para { position: absolute; left: 47%; top: 21%; max-width: 40%; padding: 5px 13px 6px; background: #f7efdc; color: var(--tinta); font: italic 500 19px/1.1 var(--serif); rotate: 5deg; opacity: 0; box-shadow: 0 5px 9px rgb(0 0 0 / 0.5); transition: opacity 0.3s 0.25s, rotate 0.6s 0.2s var(--pesa); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p4 .pz-para, .ya .pz-para { opacity: 1; rotate: -4deg; }
+
 /* ── La intro ── */
 #intro { position: fixed; z-index: 10; inset: 0; cursor: pointer; }
 #intro button { position: absolute; right: var(--margen); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); min-height: 44px; padding: 0 4px; border: 0; background: none; font-weight: 500; color: rgb(244 234 212 / 0.8); opacity: 0; animation: ve 0.5s 0.9s forwards; }

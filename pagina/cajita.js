@@ -10,7 +10,7 @@ import { refrescaTodo } from './servir.js'
 import { seguimiento, sigue } from './pedido.js'
 import { ponRaspadito } from './raspa.js'
 import { suena, vibra } from './sonido.js'
-import { cierraCaja } from './caja.js'
+import { cierraCaja, ofreceHistoria } from './caja.js'
 
 const caja = $('#cuenta')
 const lista = $('.hoja', caja) // se guarda aparte: cuando se ve otra hoja, ella sigue viva
@@ -253,12 +253,14 @@ async function exito(x) {
   const n = hoja('listo', el('div', {},
     el('p', {}, 'Tu pedido es el'),
     el('p', { clase: 'folio' }, String(x.folio)),
+    el('div', { id: 'su-caja' }),
     el('div', { id: 'sigue' }),
     x.pago !== 'whatsapp' ? el('a', { clase: 'liga', href: x.w, target: '_blank', rel: 'noopener' }, 'Avisarles por WhatsApp') : null,
     el('div', { id: 'historia' }),
     el('button', { clase: 'liga', type: 'button', onclick: () => { hoja('lista', null, true); scrollTo({ top: $('#sirvete').offsetTop, behavior: 'smooth' }) } }, 'Servirme otro')))
   sigue(x, $('#sigue', n))
-  await cierraCaja(x, $('#historia', n))
+  cierraCaja(x, $('#su-caja', n))
+  ofreceHistoria($('#historia', n), x)
   limpia()
   pintaCajita()
   refrescaTodo()

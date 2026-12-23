@@ -28,10 +28,12 @@ const FUNCIONES = { cobrar, comprobante, 'simulador-pago': simuladorPago, cobros
 
 // ── La base ─────────────────────────────────────────────────────────────────────────────────
 let db = null
+let disco = null
 const formas = new Map()
 async function monta() {
   const abreEn = async (donde) => {
     const d = await PGlite.create(donde ? { dataDir: donde, relaxedDurability: true } : {})
+    disco = donde ? d.fs : null
     const ya = (await d.query(`select to_regclass('public.simulador_listo') is not null as ya`)).rows[0].ya
     if (!ya) {
       for (const s of TODO) await d.exec(s)
@@ -42,6 +44,7 @@ async function monta() {
   try {
     for (const x of (await indexedDB.databases?.()) || []) if (/^\/pglite\/fragante-/.test(x.name || '') && !x.name.endsWith(NOMBRE)) indexedDB.deleteDatabase(x.name)
     db = await abreEn('idb://' + NOMBRE)
+    await disco.syncToFs()
   } catch (e) {
     console.warn('El simulador no pudo guardar en este navegador, se queda en memoria.', e?.message)
     db = await abreEn('')
@@ -60,7 +63,7 @@ async function corre(nombre, datos = {}, papel = { role: 'anon' }) {
     const r = await t.query(f.proretset ? `select coalesce(jsonb_agg(to_jsonb(x)), '[]') as v from public.${nombre}(${args}) x` : `select to_jsonb(public.${nombre}(${args})) as v`, valores)
     return r.rows[0].v
   })
-  if (f.escribe) await db.syncToFs(false) // que ya esté guardado antes de contestar: la siguiente página lo tiene que ver
+  if (f.escribe) await disco?.syncToFs() // que ya esté guardado antes de contestar: la siguiente página lo tiene que ver
   return v
 }
 
@@ -101,7 +104,7 @@ async function haz({ que, nombre, datos, sesion }) {
     if (!r.ok) throw falla(x.error, x.codigo)
     return x
   }
-  if (que === 'sube') return void (await db.query('insert into simulado.archivos (ruta, dato) values ($1, $2) on conflict (ruta) do update set dato = excluded.dato', [nombre, datos]))
+  if (que === 'sube') { await db.query('insert into simulado.archivos (ruta, dato) values ($1, $2) on conflict (ruta) do update set dato = excluded.dato', [nombre, datos]); return void (await disco?.syncToFs()) }
   if (que === 'archivo') return (await db.query('select dato from simulado.archivos where ruta = $1', [nombre])).rows[0]?.dato || null
   if (que === 'reinicia') { await db.close(); indexedDB.deleteDatabase('/pglite/' + NOMBRE); await monta() }
 }
