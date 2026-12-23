@@ -293,6 +293,9 @@ async function main() {
   const db = await PGlite.create({ extensions });
   const version = (await db.query('show server_version')).rows[0].server_version;
   if (!sinSupabase) await db.exec(ENTORNO);
+  // Vault, Storage, pg_net y pg_cron en chico, si el proyecto los trae
+  const extra = path.join(path.dirname(fileURLToPath(import.meta.url)), 'lab_supabase.sql');
+  if (!sinSupabase && existsSync(extra)) await db.exec(readFileSync(extra, 'utf8'));
 
   const reporte = { postgres: version, migraciones: [], avisos: [], revision: [], pruebas: [] };
   let roto = false;
