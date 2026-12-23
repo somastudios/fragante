@@ -10,16 +10,18 @@ import { suena, vibra } from './sonido.js'
 
 const VISTO = 'fragante-visto'
 const raiz = document.documentElement
-// cuelga, se rompe el hilo, cae y truena: [segundo, cuadro]. Entre un cuadro y otro la sombra los mezcla
-const RITMO = [[0, 0], [0.8, 15], [1.12, 23], [1.24, 27], [2.16, 54], [2.6, 66], [3.28, 79]]
+// cuelga, se rompe el hilo, cae y truena: [segundo, cuadro, se mezcla]. En cámara lenta la sombra mezcla un cuadro con el
+// que sigue, para que no dé tironcitos; en la caída no, porque se vería doble
+const RITMO = [[0, 0, 1], [0.8, 15, 1], [1.12, 23, 1], [1.24, 27, 0], [2.16, 54, 0], [2.6, 66, 1], [3.28, 79, 1]]
 const TOCA = 2.16
 const DURA = 3.5
 const ULTIMO = RITMO.at(-1)[1]
 const cuadroEn = (t) => {
   let i = 0
   while (i < RITMO.length - 2 && t > RITMO[i + 1][0]) i++
-  const [[a, x], [b, y]] = [RITMO[i], RITMO[i + 1]]
-  return Math.min(ULTIMO, x + (y - x) * tope((t - a) / (b - a), 0, 1))
+  const [[a, x, mezcla], [b, y]] = [RITMO[i], RITMO[i + 1]]
+  const n = Math.min(ULTIMO, x + (y - x) * tope((t - a) / (b - a), 0, 1))
+  return mezcla ? n : Math.round(n)
 }
 
 /** Baja y abre la película. Se puede pedir un cuadro en cuanto llega. */
