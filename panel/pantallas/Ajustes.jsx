@@ -1,7 +1,7 @@
 /* Ajustes · lo que cambia sin tocar código: contacto, entregas, dudas, mensajes, avisos y equipo. */
 import { useCallback, useEffect, useState } from 'react'
-import { rpc, funcion, miCorreo, sale, cambiaClave, SIMULADO } from '../base.js'
-import { usa, usaAccion, falta, llena, refresca } from '../datos.js'
+import { rpc, funcion, miCorreo, sale, cambiaClave, lee, guarda, SIMULADO } from '../base.js'
+import { usa, usaAccion, falta, hace, llena, plural, refresca } from '../datos.js'
 import { Boton, Campo, Carga, Error1, Hoja, Icono, Interruptor, Pregunta, Selector, copia, usaAviso } from '../piezas.jsx'
 import { usaDueno, usaYo } from '../yo.js'
 
@@ -26,6 +26,7 @@ export default function Ajustes() {
       </ul></section>
       <section className="pila"><h2 className="subtitulo">WhatsApp</h2><ul className="tarjeta lista"><R k="mensajes" t="Mensajes ya escritos" d="Confirmar, cobrar, avisar que se acaba" /></ul></section>
       {dueno && <Equipo />}
+      {dueno && <Copia />}
       <section className="pila"><p className="chico">Entraste como {yo.nombre}, con {miCorreo()}.</p>{!SIMULADO && <Boton icono="sale" onClick={sale}>Cerrar sesión</Boton>}</section>
       {ve === 'contacto' && <Contacto v={v} cierra={() => abre(null)} />}
       {ve === 'entregas' && <Entregas v={v} cierra={() => abre(null)} />}
@@ -127,6 +128,41 @@ function Equipo() {
       {invita && <Invita cierra={() => abre(false)} />}
       {clave && (clave.soy_yo ? <MiClave cierra={() => ponC(null)} /> : <OtraClave quien={clave} cierra={() => ponC(null)} />)}
       {quita && <Pregunta titulo={`¿Quitar a ${quita.nombre}?`} peligro si="Sí, quitarlo del equipo" cierra={() => ponQ(null)} dice="Deja de poder entrar al panel en este momento. Lo que hizo se queda en el historial." haz={async () => { await rpc('quitar_del_equipo', { p_id: quita.id }); refresca(); di('Ya no puede entrar.') }} />}
+    </section>
+  )
+}
+/** Todo el negocio en un Excel. En dos toques, porque el celular nada más deja compartir un archivo recién tocado el botón. */
+function Copia() {
+  const di = usaAviso()
+  const [lista, pon] = useState(null)
+  const [ultima, ponU] = useState(() => lee('fragante-copia'))
+  const [prepara, va, error] = usaAccion(useCallback(async () => {
+    const [v, { copia: arma }] = await Promise.all([rpc('panel_copia'), import('../excel.js')])
+    const b = arma(v)
+    return { v, archivo: new File([b], `Fragante ${new Intl.DateTimeFormat('sv-SE').format(new Date())}.xlsx`, { type: b.type }) }
+  }, []))
+  const baja = async () => {
+    const f = lista.archivo
+    try {
+      if (import.meta.env.VITE_SIMULADO === '1') return di('En la vista previa no se pueden bajar archivos.')
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] })
+      else {
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(f), download: f.name })
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+      }
+    } catch (e) { return e.name === 'AbortError' ? undefined : di('No se pudo guardar, inténtalo desde una computadora.', { mal: true }) }
+    const ahora = new Date().toISOString()
+    guarda('fragante-copia', ahora)
+    ponU(ahora)
+    pon(null)
+  }
+  return (
+    <section className="pila"><h2 className="subtitulo">Tu copia</h2>
+      <div className="tarjeta dentro pila"><p className="nota">Tus ventas, clientes, frascos y gastos en un archivo que se abre en Excel. Baja una cada mes y guárdala, es tu respaldo.</p>
+        {error && <p className="aviso mal" role="alert">{error}</p>}
+        <div className="fila parte"><Boton va={va} onClick={async () => { const r = await prepara(); if (r) pon(r) }}>{va ? 'Preparándola…' : 'Preparar la copia'}</Boton>{ultima && <span className="chico">La última, {hace(ultima)}</span>}</div></div>
+      {lista && <Hoja titulo="Tu copia está lista" bajo={`${plural(lista.v.pedidos.length, 'pedido', 'pedidos')}, ${plural(lista.v.clientes.length, 'cliente', 'clientes')} y ${plural(lista.v.frascos.length, 'frasco', 'frascos')}. Trae los teléfonos de tus clientes, no se la mandes a nadie.`} cierra={() => pon(null)} pie={<Boton tipo="pri todo" onClick={baja}>Guardarla</Boton>} />}
     </section>
   )
 }

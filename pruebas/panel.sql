@@ -294,3 +294,18 @@ select public.tomar_acceso((select codigo from acceso));
 -- espera: Ayudante
 do $$ begin perform public.soltar_acceso((select codigo from acceso)); end $$;
 select public.ver_invitacion((select codigo from acceso)) ->> 'nombre';
+
+-- ── La copia del negocio (0011) ─────────────────────────────────────────────────────────────
+-- como: ayudante
+-- falla: un ayudante no se lleva la copia: trae costos y a los clientes
+-- error: 42501
+select public.panel_copia();
+-- como: dueno
+-- prueba: trae todos los pedidos, y lo vendido cuadra con lo entregado
+-- espera: t|t|t
+select concat_ws('|', jsonb_array_length(v -> 'pedidos') = (public.panel_hoy() ->> 'por_confirmar')::int + (public.panel_hoy() ->> 'por_entregar')::int + (select count(*) from jsonb_array_elements(v -> 'pedidos') p where p ->> 'estado' in ('entregado', 'cancelado')),
+  (select sum((x ->> 'precio')::int) from jsonb_array_elements(v -> 'vendido') x) = (select sum((x ->> 'subtotal')::int) from jsonb_array_elements(v -> 'pedidos') x where x ->> 'estado' = 'entregado'),
+  (select bool_and(c ->> 'telefono' ~ '^[1-9]') from jsonb_array_elements(v -> 'clientes') c)) from (select public.panel_copia() v) y;
+-- prueba: las fechas van con la hora de aquí
+-- espera: true
+select bool_and(p ->> 'pidio' ~ '^\d{4}-\d\d-\d\dT\d\d:\d\d$') from jsonb_array_elements(public.panel_copia() -> 'pedidos') p;
