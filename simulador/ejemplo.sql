@@ -77,5 +77,7 @@ end $$;
 alter table public.movimientos disable trigger no_se_corrige;
 update public.movimientos m set creado_en = o.apartado_en from public.partidas x join public.pedidos o on o.id = x.pedido_id where x.id = m.partida_id;
 alter table public.movimientos enable trigger no_se_corrige;
+-- el que abre la página, con de dónde servirse
+update public.frascos set quedan_ml = 61 where perfume_id = 'born-in-roma-intense';
 delete from privado.bandeja;
 delete from net.llamadas;

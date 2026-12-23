@@ -8,8 +8,7 @@ import { suena, vibra } from './sonido.js'
 import { datos, usaCodigo } from './cajita.js'
 
 const LLAVE = 'fragante-raspadito'
-export function ponRaspadito() {
-  const c = $('#raspadito')
+export function ponRaspadito(c) {
   const r = S.v.raspadito
   if (!r || !S.cajita.length || c.dataset.ya) return void (c.hidden = !r || !S.cajita.length)
   c.hidden = false
@@ -31,7 +30,7 @@ export function ponRaspadito() {
       c.replaceChildren(tarjeta(p))
     } catch (x) { error.textContent = x.message; b.disabled = false }
   } },
-    el('p', {}, el('b', {}, r.titulo), ' Deja tu WhatsApp y raspa la etiqueta.'),
+    el('p', { clase: 'raspa-t' }, r.titulo), el('p', {}, 'Deja tu WhatsApp, raspa y tu premio se pone solo.'),
     el('div', { clase: 'campo', estilo: 'grid-template-columns:minmax(0,1fr) auto;gap:14px;margin:0' }, el('input', { name: 'telefono', type: 'tel', inputmode: 'tel', value: datos.telefono, 'aria-label': 'Tu WhatsApp', placeholder: '341 123 4567', autocomplete: 'tel-national' }), el('button', { clase: 'liga', type: 'submit' }, 'Raspar')), error)
   c.replaceChildren(f)
 }

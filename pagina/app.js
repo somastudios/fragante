@@ -34,7 +34,7 @@ const arma = () => {
 function pintaTodo() {
   const n = S.v.negocio
   $('#ig').href = n.instagram
-  $('#donde').textContent = n.donde
+  $('#donde').textContent = [n.donde, n.horario].filter(Boolean).join(' ')
   const e = $('#de-ejemplo')
   e.hidden = !S.v.niveles_de_ejemplo
   e.textContent = 'Los mililitros son de ejemplo mientras se confirman.'
@@ -93,9 +93,9 @@ function alCuadro(dt) {
 }
 
 // el encabezado se oscurece sobre la hoja negra, para que no se encime con el texto
+const tapan = [$('#completos'), $('#cuenta'), $('#receta')]
 addEventListener('scroll', () => {
-  const r = $('#completos').getBoundingClientRect()
-  const si = r.top < 40 && r.bottom > 60
+  const si = tapan.some((x) => { const r = x.getBoundingClientRect(); return r.top < 52 && r.bottom > 40 })
   if (si !== enHoja) raiz.classList.toggle('en-hoja', (enHoja = si))
 }, { passive: true })
 
@@ -215,7 +215,13 @@ if (!S.manual) {
 // lo que trae la liga
 const q = S.query
 if (q.get('regalo')) import('./regalo.js').then((m) => m.abreRegalo(q.get('regalo')))
-else if (q.get('pedido')) seguimiento(q.get('pedido'))
+else if (q.get('pedido')) {
+  const llave = q.get('pedido')
+  if (q.get('simula')) import('./practica.js').then((m) => m.pagoDePractica({ intento: q.get('simula'), cuanto: Number(q.get('cuanto')) }, () => seguimiento(llave)))
+  else seguimiento(llave, q.get('pago'))
+  // que recargar no repita el pago
+  history.replaceState(null, '', `${location.pathname}?${new URLSearchParams([['pedido', llave], ...(q.has('simulado') ? [['simulado', '']] : [])])}`)
+}
 else if (q.get('d')) miDecant(q.get('d'), (p, ml) => { ve(p); setTimeout(() => empieza(S.servidos[S.v.perfumes.indexOf(p)], ml), 900) })
 if (!S.manual) {
   S.actualiza()

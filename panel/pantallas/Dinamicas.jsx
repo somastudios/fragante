@@ -30,9 +30,9 @@ export default function Dinamicas() {
 
       <section className="pila">
         <div className="fila parte"><h2 className="subtitulo">Raspadito</h2>{r && <Interruptor t="Raspadito en tu página" si={r.activo} cambia={(s) => prende(r, s)} />}</div>
-        <div className="tarjeta dentro pila">{r ? <><div><b style={{ font: 'italic 500 25px/1.05 var(--serif)' }}>{r.titulo}</b><p className="nota" style={{ marginTop: 5 }}>{r.raspadas ? `${plural(r.raspadas, 'persona raspó', 'personas rasparon')}, ${r.canjeados} lo ${r.canjeados === 1 ? 'usó' : 'usaron'} y dejaron ${p$(r.vendido)}.` : 'Sale después de que alguien pide. Todavía nadie raspa.'}</p></div>
+        <div className="tarjeta dentro pila">{r ? <><div><b style={{ font: 'italic 500 25px/1.05 var(--serif)' }}>{r.titulo}</b><p className="nota" style={{ marginTop: 5 }}>{r.raspadas ? `${plural(r.raspadas, 'persona raspó', 'personas rasparon')}, ${r.canjeados} lo ${r.canjeados === 1 ? 'usó' : 'usaron'} y dejaron ${p$(r.vendido)}.` : 'Sale en la cajita, antes de pedir. Todavía nadie raspa.'}</p></div>
           <Premios l={r.premios} /><Boton onClick={() => abre({ que: 'raspadito', x: r })}>Cambiar los premios</Boton></>
-          : <><p className="nota">Después de pedir, la persona raspa y se lleva un premio para su siguiente compra. El premio trae fecha, así que regresa pronto.</p><Boton onClick={() => abre({ que: 'raspadito', x: null })}>Armar uno</Boton></>}</div>
+          : <><p className="nota">Cuando alguien ya tiene algo en su cajita, deja su WhatsApp, raspa y su premio se pone solo en ese pedido. Si no compra ese día, te queda su número y él se queda con un premio que vence.</p><Boton onClick={() => abre({ que: 'raspadito', x: null })}>Armar uno</Boton></>}</div>
       </section>
 
       <section className="pila">

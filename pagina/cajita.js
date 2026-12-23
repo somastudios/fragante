@@ -13,6 +13,7 @@ import { suena, vibra } from './sonido.js'
 import { cierraCaja } from './caja.js'
 
 const caja = $('#cuenta')
+const lista = $('.hoja', caja) // se guarda aparte: cuando se ve otra hoja, ella sigue viva
 const D = { llave: null, nombre: '', telefono: '', avisos: false, entrega: null, pago: null, esRegalo: false, para: '', de: '', mensaje: '', ...lee('fragante-datos') }
 const anota = () => guarda('fragante-datos', { nombre: D.nombre, telefono: D.telefono, avisos: D.avisos })
 const nuevaLlave = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)))
@@ -20,27 +21,27 @@ const nuevaLlave = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-10
 // ── La lista ──────────────────────────────────────────────────────────────────────────────────
 export function pintaCajita() {
   const { promos } = S.v
-  const lista = partidas()
-  const c = cuenta(lista, promos, S.codigo)
-  const hay = lista.length > 0
-  $('#cuantos').textContent = lista.length
-  $('.a-cajita').setAttribute('aria-label', lista.length === 1 ? 'Tu cajita, 1 cosa' : `Tu cajita, ${lista.length} cosas`)
-  $('#vacia').hidden = $('#regresa').hidden = hay
-  $('#pide').hidden = $('#total').hidden = !hay
-  $('#con-codigo').hidden = !hay || !!S.codigo || !$('#f-codigo').hidden
-  if (!hay) $('#f-codigo').hidden = true
-  $('#partidas').replaceChildren(...lista.map((p, i) => el('li', {},
+  const cosas = partidas()
+  const c = cuenta(cosas, promos, S.codigo)
+  const hay = cosas.length > 0
+  $('#cuantos').textContent = cosas.length
+  $('.a-cajita').setAttribute('aria-label', cosas.length === 1 ? 'Tu cajita, 1 cosa' : `Tu cajita, ${cosas.length} cosas`)
+  $('#vacia', lista).hidden = $('#regresa', lista).hidden = hay
+  $('#pide', lista).hidden = $('#total', lista).hidden = !hay
+  $('#con-codigo', lista).hidden = !hay || !!S.codigo || !$('#f-codigo', lista).hidden
+  if (!hay) $('#f-codigo', lista).hidden = true
+  $('#partidas', lista).replaceChildren(...cosas.map((p, i) => el('li', {},
     el('span', {}, p.nombre, el('small', {}, p.completo ? `Frasco completo de ${p.ml} ml` : `${p.ml} ml`)), el('b', {}, pesos(p.precio)),
     el('button', { type: 'button', 'aria-label': `Quitar ${p.nombre}, ${p.ml} ml`, onclick: (e) => quita(i, e.currentTarget.closest('li')) }, '×'))))
-  $('#regalo').textContent = c.regalos.length ? `Ya llevas de regalo ${une(c.regalos)}.` : c.falta ? `Te faltan ${pesos(c.falta.monto)} para llevarte ${c.falta.regalo}.` : ''
+  $('#regalo', lista).textContent = c.regalos.length ? `Ya llevas de regalo ${une(c.regalos)}.` : c.falta ? `Te faltan ${pesos(c.falta.monto)} para llevarte ${c.falta.regalo}.` : ''
   const fila = (a, b, k = '') => [el('dt', { clase: k }, a), el('dd', { clase: k }, b)]
-  $('#total').replaceChildren(
+  $('#total', lista).replaceChildren(
     ...(c.descuento || c.porCodigo ? fila('Subtotal', pesos(c.subtotal)) : []),
     ...(c.descuento ? fila(`${promos.dosDeDiez.descuento} % por llevar dos de 10 ml`, '−' + pesos(c.descuento)) : []),
     ...(c.porCodigo ? fila(`Código ${S.codigo.codigo}`, '−' + pesos(c.porCodigo)) : []),
     ...(S.codigo && c.faltaCodigo ? fila(`Tu código entra desde ${pesos(S.codigo.minimo)}`, '') : []),
     ...fila('Total', pesos(c.total), 'ya'))
-  ponRaspadito()
+  ponRaspadito($('#raspadito', lista))
   ponFrasquitos()
 }
 function quita(i, li) {
@@ -86,7 +87,7 @@ function rocia(i) {
 
 // ── Códigos ───────────────────────────────────────────────────────────────────────────────────
 export async function usaCodigo(texto) {
-  const f = $('#f-codigo')
+  const f = $('#f-codigo', lista)
   const p = $('p', f)
   const b = $('button', f)
   const t = texto.trim().toUpperCase()
@@ -110,7 +111,6 @@ export async function usaCodigo(texto) {
 }
 
 // ── Las hojas del pedido ───────────────────────────────────────────────────────────────────────
-const lista = $('.hoja', caja)
 function hoja(nombre, cosas, atras = false) {
   const n = nombre === 'lista' ? lista : el('div', { clase: 'hoja', 'data-hoja': nombre }, cosas)
   n.dataset.va = atras ? 'atras' : ''

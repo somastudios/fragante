@@ -3,11 +3,14 @@
    1. El vaivén: 14 ondas que caben en el frasco, cada una con su resorte. Las largas se mecen lento y
       las cortas rápido, como en el agua (ω ∝ √n). Conserva el volumen solo y nunca truena.
    2. Los rizos: una cuerda de 128 puntos donde cada golpe viaja hacia los lados y se va apagando.
+      Avanza siempre en pasos iguales: si el paso cambiara con los cuadros, la cuerda ganaría fuerza de
+      la nada y la superficie se llenaría de picos.
    Encima van las gotas que saltan, y la memoria de hasta dónde estaba mojado el vidrio.
    Unidades: alturas de lienzo, con el cero abajo. Pura aritmética, no toca la pantalla. */
 
 export const N = 128 // columnas
 const M = 14 // ondas
+const PASO = 1 / 120
 const tope = (x, a, b) => Math.min(b, Math.max(a, x))
 
 export function creaOleaje({ calma = false } = {}) {
@@ -18,6 +21,8 @@ export function creaOleaje({ calma = false } = {}) {
   const cosenos = Array.from({ length: M + 1 }, (_, n) => Float32Array.from({ length: N }, (_, i) => Math.cos((n * Math.PI * i) / (N - 1))))
   const h = new Float32Array(N)
   const v = new Float32Array(N)
+  const roce = new Float32Array(N)
+  let resto = 0
   const mojado = new Float32Array(N)
   const espuma = new Float32Array(N)
   /** Lo que lee la tarjeta: superficie, mojado, qué tan rápido se mueve y espuma. */
@@ -41,9 +46,12 @@ export function creaOleaje({ calma = false } = {}) {
     }
     // rizos: la velocidad de la onda se limita a lo que aguanta la malla
     const dx = e.asp / (N - 1)
-    const c = Math.min(0.42, (0.72 * dx) / dt)
+    const c = Math.min(0.42, (0.7 * dx) / PASO)
     const k = (c * c * dt) / (dx * dx)
     const frena = Math.exp(-dt * 2.3)
+    // lo más fino se apaga primero, como en un líquido que sí tiene cuerpo
+    for (let i = 0; i < N; i++) roce[i] = v[i ? i - 1 : 1] + v[i < N - 1 ? i + 1 : N - 2] - 2 * v[i]
+    for (let i = 0; i < N; i++) v[i] += 0.055 * roce[i]
     let suma = 0
     for (let i = 0; i < N; i++) {
       const izq = h[i ? i - 1 : 1]
@@ -109,11 +117,10 @@ export function creaOleaje({ calma = false } = {}) {
     datos, gotas, estado: e, amp, vel,
     altura, rizo,
     avanza(seg) {
-      let q = Math.min(0.1, seg)
-      while (q > 1e-4) {
-        const dt = Math.min(1 / 90, q)
-        paso(dt)
-        q -= dt
+      resto += Math.min(0.1, seg)
+      while (resto >= PASO) {
+        paso(PASO)
+        resto -= PASO
       }
       superficie(seg)
     },

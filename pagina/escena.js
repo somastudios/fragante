@@ -270,7 +270,7 @@ function sirvete(dt, { s, seVe, pagina, actual, k, j, av, W, H, cae }) {
     const r = elQuedan.parentElement.getBoundingClientRect()
     elQuedan.style.transform = `translate(${W - marcasImg.w - r.left - elQuedan.offsetWidth - (ancha() ? 8 : -26)}px, ${tope(yq, s.top + M.lleno - 10, s.top + M.cero - 30) - r.top - elQuedan.offsetHeight / 2}px)`
     elQuedan.style.opacity = tope(cerca * 1.4 - 0.4, 0, 1) * (1 - Math.min(1, Math.abs(pagina - actual) * 4)) * (1 - tope(atras * 2, 0, 1))
-    const tx = `Quedan ${num(Math.ceil(v - 0.02))} ml`
+    const tx = `Quedan ${num(Math.max(0, Math.ceil(v - 0.02)))} ml`
     if (elQuedan.textContent !== tx) elQuedan.textContent = tx
   } else L.textos[2].w = 0
 

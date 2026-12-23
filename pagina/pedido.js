@@ -34,10 +34,10 @@ function botonPagar(x, t = 'Pagar ahora') {
     error.textContent = ''
     try {
       const r = await funcion('cobrar', { llave: x.llave, regreso: location.origin + location.pathname })
-      location.href = r.liga
+      location.href = r.liga + (S.query.has('simulado') ? '&simulado' : '')
     } catch (e) { error.textContent = e.message; b.classList.remove('va'); b.textContent = t }
   } }, t)
-  return el('div', {}, el('p', {}, 'Ya está guardado. Págalo con tarjeta, en OXXO o por SPEI.'), b, error)
+  return el('div', {}, el('p', {}, 'Ya está guardado. Págalo aquí con tarjeta, en OXXO o por SPEI.'), S.v.pago.prueba ? el('p', { clase: 'chico' }, 'El pago en línea está en modo de prueba, no se cobra nada.') : null, b, error)
 }
 function transferencia(d, llave) {
   const t = d.transferencia || {}
@@ -81,7 +81,7 @@ async function achica(a) {
 }
 
 // ── En qué va ─────────────────────────────────────────────────────────────────────────────────
-export async function seguimiento(llave) {
+export async function seguimiento(llave, vuelve) {
   const dentro = el('div', {}, el('p', {}, 'Buscando tu pedido…'))
   const cierra = abreAparte('Tu pedido', dentro)
   let vivo = true
@@ -95,13 +95,15 @@ export async function seguimiento(llave) {
     const pagado = d.por_pagar_centavos <= 0
     const paso = (ya, t, s) => el('li', { clase: ya ? 'ya' : '' }, el('b', {}, t), s ? [el('br'), s] : null)
     const cancelado = d.estado === 'cancelado'
+    if (pagado && vuelve !== 'visto') { if (vuelve === 'listo') suena.listo(); vuelve = 'visto' }
     dentro.replaceChildren(
+      vuelve === 'no' && !pagado ? el('p', { clase: 'mal' }, 'Tu pago no pasó y no se cobró nada. Inténtalo de nuevo o escríbenos.') : vuelve === 'listo' && !pagado ? el('p', { role: 'status' }, 'Estamos confirmando tu pago, tarda unos segundos.') : null,
       el('p', { clase: 'folio' }, String(d.folio)),
       el('ul', { estilo: 'margin:12px 0 4px' }, d.partidas.map((x) => el('li', {}, `${x.nombre}, ${x.completo ? 'frasco completo de ' : ''}${x.ml} ml`))),
       d.regalos?.length ? el('p', { clase: 'chico' }, `De regalo: ${d.regalos.join(' y ')}.`) : null,
       cancelado ? el('p', { estilo: 'margin:14px 0' }, 'Este pedido se canceló. Si fue un error, escríbenos.') : el('ol', { clase: 'avanza' },
         paso(true, 'Lo recibimos'),
-        paso(pagado || d.pago === 'efectivo' || d.pago === 'whatsapp', pagado ? 'Pagado' : d.pago === 'efectivo' || d.pago === 'whatsapp' ? 'Lo pagas al recibirlo' : 'Falta tu pago', pagado ? '' : p$(d.por_pagar_centavos)),
+        paso(pagado || d.pago === 'efectivo' || d.pago === 'whatsapp', pagado ? 'Pagado' : d.pago === 'efectivo' || d.pago === 'whatsapp' ? 'Lo pagas al recibirlo' : d.en_espera ? 'Esperando tu pago en OXXO o SPEI' : d.pagado_centavos > 0 ? 'Falta el resto' : 'Falta tu pago', pagado ? '' : p$(d.por_pagar_centavos)),
         paso(d.estado === 'apartado' || d.estado === 'entregado', 'Apartado para ti'),
         paso(d.estado === 'entregado', 'Entregado', d.entrega)),
       !cancelado && !pagado && d.estado !== 'entregado' && d.pago === 'mercadopago' ? botonPagar({ llave }) : null,
