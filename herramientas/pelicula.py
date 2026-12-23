@@ -2,17 +2,24 @@
 
     python herramientas/pelicula.py carpeta/v publico/intro/gota-v
 
+En la carpeta van los cuadros de gota_render.py. También acepta medios cuadros (v016.5.png): se acomodan por su número.
+
 Salen dos: -vp9.bin y -h264.bin (para Safari). Los dos usan la misma caja (IVF): 32 bytes de encabezado y, por cada
 cuadro, su tamaño, su número y sus datos. Los cuadros van en grises: el color lo pone la página."""
+import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 carpeta, salida = Path(sys.argv[1]), Path(sys.argv[2])
 crf = sys.argv[3] if len(sys.argv) > 3 else '33'
 salida.parent.mkdir(parents=True, exist_ok=True)
-patron = str(carpeta / (carpeta.name + '%03d.png'))
+fila = Path(tempfile.mkdtemp())
+for n, f in enumerate(sorted(carpeta.glob(carpeta.name[0] + '*.png'), key=lambda f: float(f.stem[1:]))):
+    shutil.copy(f, fila / f'{n:03d}.png')
+patron = str(fila / '%03d.png')
 # un poco de grano antes de comprimir: sin él, los negros suaves salen en escalones
 base = ['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', patron, '-vf', 'format=gray,noise=alls=2:allf=t,format=yuv420p', '-an']
 
@@ -34,3 +41,4 @@ for i, p in enumerate(partes):
     caja += struct.pack('<IQ', len(p), i) + p
 salida.with_name(salida.name + '-h264.bin').write_bytes(caja)
 print(salida.name, len(partes), 'cuadros', f'{w}x{h}', f'vp9 {vp9.stat().st_size/1024:.0f} KB', f'h264 {len(caja)/1024:.0f} KB')
+shutil.rmtree(fila)

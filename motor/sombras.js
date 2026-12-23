@@ -100,12 +100,12 @@ void main(){
 }`
 
 export const ESCENA = CABEZA + `
-uniform sampler2D uLiq,uAir,uTx0,uTx1,uTx2,uNum,uPel;
+uniform sampler2D uLiq,uAir,uTx0,uTx1,uTx2,uNum,uPel,uPel2;
 uniform vec4 uRe0,uRe1,uRe2;      // dónde va cada letrero
 uniform vec4 uNu,uDi;             // el contador: x, y, ancho y alto de una cifra; las tres cifras y cuántas se ven
 uniform vec4 uCh,uCh2;            // chorro: x, medio ancho, de dónde a dónde; fuerza y giro
 uniform vec4 uGo[24]; uniform int uNg; uniform vec4 uGc;   // gotas y la caja donde andan
-uniform vec4 uIn;                 // intro: fuerza, proporción de la película, qué tanto se ve el letrero en el aire
+uniform vec4 uIn;                 // intro: fuerza, proporción de la película, qué tanto se ve el letrero en el aire, cuánto va de un cuadro al siguiente
 out vec4 sale;
 float letra(sampler2D t,vec4 r,vec2 q){
   if(r.z<=0.) return 0.; vec2 p=(q-r.xy)/r.zw;
@@ -143,7 +143,7 @@ void main(){
   // ── la intro se ve en el aire: el perfume en vivo se la va tragando
   if(uIn.x>0.){
     vec2 p=vP-.5; float a=asp/uIn.y; p*=a>1.?vec2(1.,1./a):vec2(a,1.);
-    float L=texture(uPel,p+.5).r; L*=L;
+    float L=texture(uPel,p+.5).r, L2=texture(uPel2,p+.5).r; L=mix(L*L,L2*L2,uIn.w);
     vec3 t=c2*1.7*smoothstep(.003,.05,L)+c1*.86*smoothstep(.018,.15,L)*(1.-.45*smoothstep(.10,.40,L))+c0*.98*smoothstep(.07,.40,L)+vec3(1.,.96,.88)*1.5*smoothstep(.46,1.,L);
     aire=mix(aire,aire*.35+t,uIn.x);
   }

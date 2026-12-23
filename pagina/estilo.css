@@ -32,7 +32,8 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(
 body { margin: 0; color: var(--marfil); font: 400 18px/1.45 Jost, 'Century Gothic', 'Avenir Next', sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { margin: 0; font: italic 500 1em/0.95 var(--serif); text-wrap: balance; }
 p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
-p { text-wrap: pretty; }
+p, dd { text-wrap: pretty; }
+.piramide dd, .dice, #dudas dd, #regalo { text-wrap: balance; } /* textos cortos: ninguno deja una palabra sola abajo */
 source { display: none; } /* si no, en una cuadrícula ocupa el lugar de la foto */
 ul, ol { list-style: none; }
 a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }

@@ -10,15 +10,16 @@ import { suena, vibra } from './sonido.js'
 
 const VISTO = 'fragante-visto'
 const raiz = document.documentElement
-// cuelga, se suelta, cae y truena: [segundo, cuadro]
-const RITMO = [[0, 0], [1.0, 19], [1.98, 48], [2.42, 60], [3.1, 73]]
-const TOCA = 1.98
-const DURA = 3.35
+// cuelga, se rompe el hilo, cae y truena: [segundo, cuadro]. Entre un cuadro y otro la sombra los mezcla
+const RITMO = [[0, 0], [0.8, 15], [1.12, 23], [1.24, 27], [2.16, 54], [2.6, 66], [3.28, 79]]
+const TOCA = 2.16
+const DURA = 3.5
+const ULTIMO = RITMO.at(-1)[1]
 const cuadroEn = (t) => {
   let i = 0
   while (i < RITMO.length - 2 && t > RITMO[i + 1][0]) i++
   const [[a, x], [b, y]] = [RITMO[i], RITMO[i + 1]]
-  return Math.min(73, x + (y - x) * tope((t - a) / (b - a), 0, 1))
+  return Math.min(ULTIMO, x + (y - x) * tope((t - a) / (b - a), 0, 1))
 }
 
 /** Baja y abre la película. Se puede pedir un cuadro en cuanto llega. */
@@ -60,12 +61,19 @@ async function abre() {
     }
     P.entera = true
   })().catch(() => (P.mal = true))
-  /** El cuadro i, o el más cercano que ya se abrió. null si es el mismo de antes. */
-  P.toma = (i) => {
-    let f = null
-    while (P.listos.length && P.listos[0].timestamp / 1000 <= i) { f?.close(); f = P.listos.shift() }
+  /** Pone en la pantalla los dos cuadros entre los que cae i, y cuánto va del uno al otro. Si alguno no ha llegado se queda el de antes. */
+  P.pon = (i, L) => {
+    const van = []
+    while (P.listos.length && P.listos[0].timestamp / 1000 < i + 1) { van.push(P.listos.shift()); if (van.length > 2) van.shift().close() }
+    for (const f of van) {
+      if (!P.puestos) L.pelicula(f) // el primero llena los dos lugares
+      L.pelicula(f, P.prop, 1)
+      P.puestos = [P.puestos?.[1] ?? f.timestamp / 1000, f.timestamp / 1000]
+      f.close()
+    }
     P.abre()
-    return f
+    const [a, b] = P.puestos || [0, 0]
+    L.intro.va = b > a ? tope((i - a) / (b - a), 0, 1) : 1
   }
   return P
 }
@@ -92,8 +100,7 @@ export function guion(P) {
   L.intro.prop = P.prop
   g.paso = (t) => {
     g.t = t
-    const f = P.toma(cuadroEn(t))
-    if (f) { L.pelicula(f, P.prop, 1); f.close() }
+    P.pon(cuadroEn(t), L)
     const adios = g.saltada !== null ? 1 - tope((t - g.saltada) / 0.3, 0, 1) : 1 - tope((t - DURA + 0.25) / 0.5, 0, 1)
     L.intro.ver = tope(t / 0.45, 0, 1) * adios
     if (!golpe && t >= TOCA) { golpe = true; suena.gota(1.4); vibra(18) }
@@ -155,5 +162,16 @@ export async function ensaya() {
   S.llenando = true
   S.telon = S.L.intro.letra = 0
   const g = guion(P)
-  return { ...g, async paso(t) { const i = Math.floor(cuadroEn(t)); while (P.listos.length && P.listos.at(-1).timestamp / 1000 < i && (P.cola.length || P.listos.length < 2)) { const x = P.listos.shift(); if (P.listos.length) x.close(); else { P.listos.unshift(x); await espera(0.01) } P.abre() } while (!P.listos.some((f) => f.timestamp / 1000 >= i) && P.cola.length) { P.abre(); await espera(0.01) } return g.paso(t) } }
+  return {
+    ...g,
+    async paso(t) {
+      const i = Math.min(Math.ceil(cuadroEn(t)), ULTIMO)
+      while ((P.puestos?.[1] ?? -1) < i && !P.listos.some((f) => f.timestamp / 1000 >= i)) {
+        while (P.listos.length > 2) P.listos.shift().close()
+        P.abre()
+        await espera(0.01)
+      }
+      return g.paso(t)
+    },
+  }
 }

@@ -56,6 +56,7 @@ p { text-wrap: pretty; }
 /* ── Letra ── */
 .titulo { font: italic 500 clamp(34px, 9vw, 46px)/0.96 var(--serif); letter-spacing: -0.005em; text-wrap: balance; }
 .subtitulo { font: 600 19px/1.2 Jost, sans-serif; }
+.nota, .chico, .campo > *, li > span { text-wrap: balance; } /* ninguna línea se queda con una palabra sola */
 .nota { color: var(--tinta-2); font-size: 15px; }
 .chico { color: var(--tinta-2); font-size: 14px; line-height: 1.35; }
 .etiq { font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--tinta-2); }
@@ -73,7 +74,7 @@ p { text-wrap: pretty; }
 .boton.pri:active:not(:disabled), .boton.oro:active:not(:disabled) { transform: translateY(var(--canto)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 var(--cs); }
 .boton.peligro { --t: var(--mal); }
 .boton.todo { width: 100%; }
-.boton.chica { min-height: 44px; padding: 9px 16px; font-size: 15px; }
+.boton.chica { flex: none; min-height: 44px; padding: 9px 16px; font-size: 15px; }
 .boton:disabled, .boton.va { opacity: 0.5; cursor: default; }
 .boton.va { opacity: 0.75; pointer-events: none; }
 .boton svg { width: 20px; height: 20px; flex: none; }
@@ -205,11 +206,11 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 .repisa { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 24px 16px; }
 .repisa > li { content-visibility: auto; contain-intrinsic-size: auto 220px; }
 .repisa button { width: 100%; display: grid; gap: 9px; padding: 0 0 10px; border: 0; background: none; text-align: center; position: relative; }
-.repisa button::after { content: ''; position: absolute; z-index: -1; left: -8px; right: -8px; top: calc((100% - 62px)); height: 9px; border-radius: 3px; background: linear-gradient(180deg, #59452d, #2a1e12); box-shadow: inset 0 1px 0 rgb(255 236 200 / 0.32), 0 9px 12px rgb(0 0 0 / 0.5); }
+.repisa button::after { content: ''; position: absolute; z-index: -1; left: -8px; right: -8px; top: calc(100% - 78px); height: 9px; border-radius: 3px; background: linear-gradient(180deg, #59452d, #2a1e12); box-shadow: inset 0 1px 0 rgb(255 236 200 / 0.32), 0 9px 12px rgb(0 0 0 / 0.5); }
 .repisa .frasco { width: 74%; margin: 0 auto; transition: translate 0.3s var(--pesa); }
 .repisa button:active .frasco { translate: 0 -5px; }
-.repisa .pie { height: 52px; display: grid; align-content: start; gap: 1px; padding-top: 13px; font-size: 14px; line-height: 1.15; }
-.repisa .pie b { font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.repisa .pie { height: 68px; display: grid; align-content: start; gap: 2px; padding-top: 13px; font-size: 14px; line-height: 1.12; }
+.repisa .pie b { font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; }
 .jalador { position: relative; width: min(58vw, 224px); margin: 0 auto; touch-action: none; cursor: ns-resize; }
 .jalador .raya { position: absolute; z-index: 3; left: -10%; right: -10%; height: 0; border-top: 2px dashed var(--oro-c); pointer-events: none; }
 .jalador .raya span { position: absolute; right: -6px; top: -19px; translate: 60% 0; padding: 5px 12px; border-radius: 99px; background: linear-gradient(180deg, #fffaf0, #e3d4b4); color: #1a110a; font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 6px 14px rgb(0 0 0 / 0.5); white-space: nowrap; }

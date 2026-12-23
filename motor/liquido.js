@@ -12,14 +12,14 @@ import { VIDRIO } from './medidas.js'
 import { lineal } from '../compartido/color.js'
 
 const tope = (x, a, b) => Math.min(b, Math.max(a, x))
-const U = { uOla: 0, uRui: 1, uTx0: 2, uTx1: 3, uTx2: 4, uEt: 5, uNum: 6, uPel: 7, uEs: 8, uVi: 9, uFt: 10, uHo: 11, uTin: 12, uLiq: 13, uAir: 14, uQ: 9 }
+const U = { uOla: 0, uRui: 1, uTx0: 2, uTx1: 3, uTx2: 4, uEt: 5, uNum: 6, uPel: 7, uPel2: 5, uEs: 8, uVi: 9, uFt: 10, uHo: 11, uTin: 12, uLiq: 13, uAir: 14, uQ: 9 }
 
 export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2.6e6, alCuadro = () => {}, tapado = () => false } = {}) {
   const gl = lienzo.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default', preserveDrawingBuffer: manual })
   if (!gl) return null
 
   const olas = creaOleaje({ calma })
-  let k, P, fluido, tOla, tNum, tPel, bajo, Es, Es2, Va
+  let k, P, fluido, tOla, tNum, tPel, tPel2, bajo, Es, Es2, Va
   const tTextos = []
   const pendientes = [null, null, null]
   let numeros = null
@@ -37,8 +37,7 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
     for (let i = 0; i < 3; i++) (tTextos[i] = k.textura(2 + i)), gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, nada)
     tNum = k.textura(6, { orilla: gl.REPEAT })
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, nada)
-    tPel = k.textura(7)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, nada)
+    ;[tPel, tPel2] = [7, 5].map((n) => { const t = k.textura(n); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, nada); return t })
     k.textura(12)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, nada)
     // el perfume y el aire se pintan juntos, en dos lienzos a la vez
@@ -66,7 +65,7 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
   const escurren = [] // gotas en el vidrio de enfrente
   const vaho = { vivo: 0, pend: [], seca: 0.24 }
   const grieta = { x: 0, y: 0, tam: 0.2, ver: 0, sem: 1 }
-  const intro = { ver: 0, prop: 9 / 16, letra: 1 }
+  const intro = { ver: 0, prop: 9 / 16, letra: 1, va: 1 }
   const mira = { x: 0, y: 0, mx: 0, my: 0 } // hacia dónde se ve: ratón o celular ladeado
 
   let W = 1
@@ -175,8 +174,8 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
     gl.uniform1i(u.uNg, olas.gotas.length)
     gl.uniform4fv(u.uGo, goteo)
     gl.uniform4f(u.uGc, x0, y0, x1, y1)
-    gl.uniform4f(u.uIn, intro.ver, intro.prop, intro.letra, 0)
-    if (intro.ver > 0) k.pega(7, tPel)
+    gl.uniform4f(u.uIn, intro.ver, intro.prop, intro.letra, intro.va)
+    if (intro.ver > 0) { k.pega(7, tPel); k.pega(5, tPel2) }
     k.pinta()
     // ── las fotos, adentro del perfume
     const van = fotos.filter((f) => f.t && f.opaco > 0.004 && f.w > 1)
@@ -472,8 +471,10 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
     quiebra(x, y, tam = 0.16) { despierta(); Object.assign(grieta, { x, y, tam, ver: 1, sem: Math.random() * 90 + 1 }) },
     texto(i, c) { pendientes[i] = c },
     numeros(c) { numeros = c },
+    /** Un cuadro más de la película. Se guardan los dos últimos: intro.va dice cuánto va del uno al otro. */
     pelicula(img, w, h) {
-      k.pega(7, tPel)
+      [tPel, tPel2] = [tPel2, tPel]
+      k.pega(5, tPel2)
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
