@@ -71,6 +71,7 @@ S.actualiza = async () => {
 const [ola1, ola2, cola] = ['ola1', 'ola2', 'cola'].map((i) => $('#' + i, $('.marca')))
 let luzAntes = 999
 let enHoja = false
+let rodo = false
 function alCuadro(dt) {
   cuadra(dt)
   const { L } = S
@@ -97,6 +98,7 @@ const tapan = [$('#completos'), $('#cuenta'), $('#receta')]
 addEventListener('scroll', () => {
   const si = tapan.some((x) => { const r = x.getBoundingClientRect(); return r.top < 52 && r.bottom > 40 })
   if (si !== enHoja) raiz.classList.toggle('en-hoja', (enHoja = si))
+  if ((scrollY > 60) !== rodo) raiz.classList.toggle('rodo', (rodo = !rodo))
 }, { passive: true })
 
 // ── Tocar el vidrio: empuja el perfume, y de lado cambia de frasco ──────────────────────────────

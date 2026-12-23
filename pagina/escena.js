@@ -85,17 +85,24 @@ export function mideTodo() {
   M.cero = ancha() ? s.height - 76 : r.top - s.top - 9 // donde quedan 0 ml, dentro de la sección
   M.lleno = ancha() ? 112 : 88 // y donde el frasco está lleno
   if (flotan) { const f = flotan.getBoundingClientRect(); M.flotan = { top: f.top + y, alto: f.height, w: f.width } }
+  const [t, q] = [$('#titulo').getBoundingClientRect(), $('#inicio p').getBoundingClientRect()]
+  M.hueco = { y: (t.bottom + q.top) / 2 + y, alto: q.top - t.bottom } // entre el título y lo de abajo: ahí flota el frasquito
   if (!L) return refrescaTodo()
   if (!L.frasquitos.includes(h)) L.frasquitos.push(h)
   titulos = ['#titulo', '#t-decant', '#t-nariz', '#t-final'].map((q) => calca($(q)))
-  puestos.fill(null)
+  quitaTitulos()
   marcasDe = ''
   const g = ancha() ? 250 : innerHeight < 700 ? 96 : 124
   if (g !== cifraDe) L.numeros(tiraDeCifras((cifraDe = g)))
   refrescaTodo()
 }
-export function olvida() { // la tarjeta perdió sus texturas
+/** Sin esto, un título se quedaba pintado cuando la página se volvía a medir lejos de él. */
+function quitaTitulos() {
   puestos.fill(null)
+  S.L.textos[0].w = S.L.textos[1].w = 0
+}
+export function olvida() { // la tarjeta perdió sus texturas
+  quitaTitulos()
   marcasDe = ''
   cifraDe = 0
   for (const [id] of fotos) fotos.delete(id)
@@ -343,7 +350,7 @@ function portada(dt, { y, p, W, H }) {
   const T = h.reloj
   const alto = altoDe(5)
   const medio = (alto + VIDRIO.tapa) / 2
-  const mmA = A ? H * 0.0072 : Math.min(H * 0.0036, W * 0.0082)
+  const mmA = A ? H * 0.0072 : tope((M.hueco.alto * 1.06) / 68, H * 0.0019, Math.min(H * 0.0036, W * 0.0082))
 
   // A · flota en la portada
   const u = A ? 0.8 : 0.7
@@ -353,7 +360,7 @@ function portada(dt, { y, p, W, H }) {
   h.vGiro += (0.42 * Math.sin(T * 0.5) - h.giro0) * 3 * dt - h.vGiro * 1.5 * dt || 0
   h.giro0 = (h.giro0 ?? 0) + h.vGiro * dt
   h.vPx += (-h.px * 130 - h.vPx * 2.6) * dt + h.vLadea * dt * 12
-  const flota = { x: W * u, y: H * (A ? 0.56 : 0.6) - ola * H * 0.7 - 7 * Math.sin(T * 0.9) - y, mm: mmA, ladea: h.ladea0, giro: h.giro0, asoma: 0.2 }
+  const flota = { x: W * u, y: (A ? H * 0.56 : M.hueco.y) - ola * H * 0.7 - 7 * Math.sin(T * 0.9) - y, mm: mmA, ladea: h.ladea0, giro: h.giro0, asoma: 0.2 }
   // al bajar, se clava dando vueltas
   const b = tramo(y, 0, M.decant.top * 0.92)
   flota.y += b * H * 0.62

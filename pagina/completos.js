@@ -67,7 +67,7 @@ function creaVaquita() {
     boton.disabled = cupo() < 5
   }
   caja.replaceChildren(el('h2', {}, 'Una vaquita.'), el('p', { clase: 'entrada' }, `Entre todos abrimos un ${p.nombre} de ${q.frasco_ml} ml. Si no se junta, nadie paga.`),
-    el('div', { clase: 'vaca' }, el('div', { clase: 'tanque' }, c, p.foto && foto(p, false), cuanto), el('div', {}, lee, el('div', { clase: 'cuanto', role: 'group', 'aria-label': 'Cuánto quieres' }, tams), boton, el('p', { clase: 'chico', estilo: 'margin-top:12px' }, `Cierra el ${new Date(q.cierra_en).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}. Lo pagas hasta que se junte.`), el('button', { clase: 'liga', type: 'button', onclick: invita }, 'Invitar a alguien'))))
+    el('div', { clase: 'vaca' }, el('div', { clase: 'tanque', role: 'img', 'aria-label': `${p.nombre}: van ${q.van_ml} de ${q.meta_ml} ml` }, c, cuanto), el('div', {}, lee, el('div', { clase: 'cuanto', role: 'group', 'aria-label': 'Cuánto quieres' }, tams), boton, el('p', { clase: 'chico', estilo: 'margin-top:12px' }, `Cierra el ${new Date(q.cierra_en).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}. Lo pagas hasta que se junte.`), el('button', { clase: 'liga', type: 'button', onclick: invita }, 'Invitar a alguien'))))
   pinta()
   async function invita() {
     const t = `Entre todos vamos a abrir un ${p.nombre}, faltan ${num(faltan())} ml. Échate unos:`
@@ -108,6 +108,8 @@ function creaVaquita() {
   let t0 = 0
   let ve = false
   const x = c.getContext('2d')
+  let img = null
+  if (p.foto) { img = new Image(); img.onerror = () => (img = null); img.src = p.foto.ga && !p.foto.g ? p.foto.ga : p.foto.g }
   const dibuja = (t) => {
     if (!ve) return
     const dt = Math.min(0.05, (t - t0) / 1000)
@@ -129,6 +131,20 @@ function creaVaquita() {
     x.lineTo(w, h)
     x.fillStyle = g
     x.fill()
+    // el frasco, metido en el perfume: lo de abajo se menea y se pinta de su color
+    if (img?.complete && img.naturalWidth) {
+      const k2 = Math.min((h * 0.7) / img.naturalHeight, (w * 0.66) / img.naturalWidth)
+      const [iw, ih] = [img.naturalWidth * k2, img.naturalHeight * k2]
+      const [ix, iy] = [(w - iw) / 2, h - 16 - ih]
+      for (let y = 0; y < ih; y += 3) x.drawImage(img, 0, y / k2, img.naturalWidth, 3.6 / k2, ix + (iy + y > y0 && !S.calma ? Math.sin(y * 0.075 + t * 0.0019) * 1.7 : 0), iy + y, iw, 3.6)
+      x.globalAlpha = 0.46
+      x.beginPath()
+      x.moveTo(0, h)
+      for (let i = 0; i <= w; i += 6) x.lineTo(i, s(i))
+      x.lineTo(w, h)
+      x.fill()
+      x.globalAlpha = 1
+    }
     x.beginPath()
     for (let i = 0; i <= w; i += 6) x.lineTo(i, s(i))
     x.strokeStyle = '#fff6df'

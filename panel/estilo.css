@@ -1,6 +1,7 @@
 /* Panel de Fragante · una mesa oscura con una sola luz arriba.
    Lo que se toca se levanta, lo que se llena va hundido y lo demás se queda plano. Cinco capas por pieza:
    superficie, borde de luz, filo, canto y sombra teñida. El líquido solo vive en los frascos. */
+@import '../compartido/frasco.css';
 @font-face { font-family: Ibarra; src: url(/fuentes/ibarra-real-nova-latin-wght-italic.woff2) format('woff2'); font-weight: 400 700; font-style: italic; font-display: swap; }
 @font-face { font-family: Jost; src: url(/fuentes/jost-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 
@@ -198,18 +199,6 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 .sin-red { background: #51230f; color: #ffe0d2; }
 
 /* ── Frascos ── */
-.frasco { --lleno: 0.5; position: relative; isolation: isolate; display: block; width: 100%; aspect-ratio: 0.74; }
-.frasco .vidrio { position: absolute; inset: 17% 0 0; border-radius: 15% / 12%; overflow: hidden; background: linear-gradient(90deg, rgb(255 245 225 / 0.17), rgb(255 245 225 / 0.03) 20%, rgb(255 245 225 / 0.02) 78%, rgb(255 245 225 / 0.13)); box-shadow: inset 0 0 0 1.5px rgb(255 240 212 / 0.2), inset 0 -7px 0 -2px rgb(255 240 212 / 0.1), 0 14px 18px -12px rgb(0 0 0 / 0.8); }
-.frasco .vidrio::after { content: ''; position: absolute; inset: 5% auto 9% 9%; width: 7%; border-radius: 99px; background: linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.1)); }
-.frasco .agua { position: absolute; left: 4%; right: 4%; bottom: 3.5%; height: 93%; border-radius: 0 0 13% 13% / 0 0 11% 11%; overflow: hidden; clip-path: inset(0 round 0 0 12% 12% / 0 0 10% 10%); }
-.frasco .liquido { position: absolute; inset: 0; translate: 0 calc((1 - var(--lleno)) * 100%); transition: translate 0.9s var(--sale); }
-.frasco.jala .liquido { transition: none; }
-.frasco .liquido::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--k0), var(--k1) 46%, var(--k2)); }
-.frasco .ola { position: absolute; z-index: 1; left: 0; bottom: calc(100% - 1px); width: 200%; height: 6%; min-height: 4px; fill: var(--k0); stroke: none; animation: ola 3.4s linear infinite; }
-.frasco .ola + .ola { opacity: 0.5; animation-duration: 5.3s; animation-direction: reverse; height: 8%; }
-@keyframes ola { to { translate: -50% 0; } }
-.frasco .tapa { position: absolute; left: 31%; right: 31%; top: 0; height: 12%; border-radius: 12% 12% 4% 4%; background: linear-gradient(90deg, #1c130b, #6d5535 22%, #2b1f13 48%, #493722 78%, #120b06); box-shadow: inset 0 1px 0 rgb(255 236 200 / 0.4); }
-.frasco .cuello { position: absolute; left: 38%; right: 38%; top: 12%; height: 6%; background: linear-gradient(90deg, #7d5420, #f0cf8c 40%, #9a6b2c); }
 .frasco.chico { width: 40px; flex: none; }
 .repisa { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 24px 16px; }
 .repisa > li { content-visibility: auto; contain-intrinsic-size: auto 220px; }
