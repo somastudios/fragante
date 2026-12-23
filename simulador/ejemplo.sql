@@ -2,8 +2,8 @@
 -- Nunca se corre en Supabase.
 create schema simulado;
 create table simulado.archivos (ruta text primary key, dato text not null);
-insert into auth.users (id, email) values ('00000000-0000-4000-8000-000000000001', 'equipo@ejemplo.mx');
-insert into public.equipo (id, nombre) values ('00000000-0000-4000-8000-000000000001', 'Equipo');
+insert into auth.users (id, email) values ('00000000-0000-4000-8000-000000000001', 'equipo@ejemplo.mx'), ('00000000-0000-4000-8000-000000000002', 'ayudante@ejemplo.mx');
+insert into public.equipo (id, nombre, rol) values ('00000000-0000-4000-8000-000000000001', 'Equipo', 'dueno'), ('00000000-0000-4000-8000-000000000002', 'Ayudante (ejemplo)', 'ayudante');
 
 -- costos y niveles, ya confirmados para que se vea la ganancia
 update public.frascos f set nivel_confirmado = true, abierto_en = now() - interval '50 days',

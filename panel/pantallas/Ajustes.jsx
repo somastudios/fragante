@@ -137,11 +137,10 @@ function MiClave({ cierra }) {
   return <Hoja titulo="Tu contraseña" bajo="La de antes deja de servir en cuanto guardes esta." cierra={cierra} pie={<>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} disabled={t.length < 8} onClick={async () => { if (await cambia()) { di('Tu contraseña cambió.'); cierra() } }}>Guardarla</Boton></>}><Campo t="Contraseña nueva" type="password" autoComplete="new-password" value={t} onChange={(e) => pon(e.target.value)} ayuda="8 letras o más." /></Hoja>
 }
 function OtraClave({ quien, cierra }) {
-  const di = usaAviso()
   const [liga, ponL] = useState(null)
   const [hace, va, error] = usaAccion(useCallback(() => rpc('renovar_acceso', { p_id: quien.id }), [quien.id]))
   if (liga) return <LigaLista liga={liga} bajo={`Con ella ${quien.nombre} escoge su contraseña nueva. Sirve una sola vez y vence mañana.`} cierra={cierra} />
-  return <Hoja titulo={`Contraseña de ${quien.nombre}`} bajo="Le mandas una liga y ahí escoge otra. Donde tenga abierto el panel, se le cierra." cierra={cierra} pie={<>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} onClick={async () => { const c = await hace(); if (c) { ponL(ligaDe(c)); di('Lista, mándasela.') } }}>Hacer la liga</Boton></>} />
+  return <Hoja titulo={`Contraseña de ${quien.nombre}`} bajo="Le mandas una liga y ahí escoge otra. Donde tenga abierto el panel, se le cierra." cierra={cierra} pie={<>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} onClick={async () => { const c = await hace(); if (c) ponL(ligaDe(c)) }}>Hacer la liga</Boton></>} />
 }
 const ligaDe = (c) => `${location.origin}${location.pathname}?invitacion=${c}`
 function LigaLista({ liga, bajo, cierra }) {
