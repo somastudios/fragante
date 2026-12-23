@@ -13,13 +13,13 @@ async function llama(clave: string, ruta: string, cuerpo?: unknown, llave?: stri
   let r: Response
   try {
     r = await mundo.pide(API + ruta, { method: cuerpo === undefined ? 'GET' : 'POST', signal: corta.signal, headers: { Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json', ...(llave ? { 'X-Idempotency-Key': llave } : {}) }, ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }) })
-  } catch { throw new Falla('Mercado Pago no contestó, inténtalo de nuevo.', 'P0502', 502) } finally { clearTimeout(t) }
+  } catch { throw new Falla('Mercado Pago no contestó, inténtalo de nuevo.', 'PT502', 502) } finally { clearTimeout(t) }
   const j = await r.json().catch(() => null)
   if (r.ok) return j
-  if (r.status === 401 || r.status === 403) throw new Falla('Mercado Pago no reconoció la clave.', 'P0401', 409)
+  if (r.status === 401 || r.status === 403) throw new Falla('Mercado Pago no reconoció la clave.', 'PT401', 409)
   const dice = j?.errors?.[0]?.message || j?.message || j?.error || r.status
   console.error(`Mercado Pago ${ruta.replace(/[A-Z0-9]{12,}/g, '…')}: ${r.status} ${String(dice).slice(0, 160)}`)
-  throw new Falla('Mercado Pago no aceptó el cobro, escríbenos y lo resolvemos.', 'P0502', 502)
+  throw new Falla('Mercado Pago no aceptó el cobro, escríbenos y lo resolvemos.', 'PT502', 502)
 }
 
 const ESTADOS: Record<string, Estado['estado']> = { processed: 'approved', refunded: 'refunded', charged_back: 'charged_back', canceled: 'cancelled', cancelled: 'cancelled', expired: 'cancelled', failed: 'cancelled' }
@@ -54,7 +54,7 @@ export const mercadopago = (clave: string): Proveedor => ({
         online: { success_url: c.regreso + '&pago=listo', pending_url: c.regreso + '&pago=pendiente', failure_url: c.regreso + '&pago=no', auto_return: 'approved', callback_url: `${mundo.url}/functions/v1/aviso-mercadopago` },
       },
     }, `abre-${c.intento}`)
-    if (!o?.checkout_url) throw new Falla('Mercado Pago no regresó la página de pago, inténtalo de nuevo.', 'P0502', 502)
+    if (!o?.checkout_url) throw new Falla('Mercado Pago no regresó la página de pago, inténtalo de nuevo.', 'PT502', 502)
     return { externo: String(o.id), liga: o.checkout_url }
   },
   async lee(id) { return traduce(await llama(clave, `/v1/orders/${encodeURIComponent(id)}`)) },
@@ -62,7 +62,7 @@ export const mercadopago = (clave: string): Proveedor => ({
     if (todo) return void (await llama(clave, `/v1/orders/${encodeURIComponent(id)}/refund`, {}, llave))
     const o = await llama(clave, `/v1/orders/${encodeURIComponent(id)}`)
     const p = (o?.transactions?.payments || []).find((x: any) => centavos(x.paid_amount ?? x.amount) - centavos(x.refunded_amount) >= cuanto)
-    if (!p) throw new Falla('Mercado Pago no encontró de qué pago devolver eso.', 'P0409', 409)
+    if (!p) throw new Falla('Mercado Pago no encontró de qué pago devolver eso.', 'PT409', 409)
     await llama(clave, `/v1/orders/${encodeURIComponent(id)}/refund`, { transactions: [{ id: p.id, amount: pesos(cuanto) }] }, llave)
   },
 })
@@ -70,7 +70,7 @@ export const mercadopago = (clave: string): Proveedor => ({
 /** Prueba una clave: de quién es, de qué país y si abre un cobro. El cobro de prueba se cancela enseguida. */
 export async function pruebaClave(clave: string): Promise<{ cuenta: string; de_prueba: boolean; dice: string }> {
   const yo = await llama(clave, '/users/me')
-  if (yo.site_id && yo.site_id !== 'MLM') throw new Falla('Esa clave es de una cuenta de otro país, tiene que ser de México.', 'P0409', 409)
+  if (yo.site_id && yo.site_id !== 'MLM') throw new Falla('Esa clave es de una cuenta de otro país, tiene que ser de México.', 'PT409', 409)
   const de_prueba = clave.startsWith('TEST-') || (yo.tags || []).includes('test_user')
   const ref = 'prueba-' + crypto.randomUUID()
   const o = await llama(clave, '/v1/orders', { type: 'online', processing_mode: 'manual', capture_mode: 'automatic_async', external_reference: ref, total_amount: '10.00', description: 'Prueba de Fragante', items: [{ title: 'Prueba de Fragante', quantity: 1, unit_price: '10.00' }] }, ref)

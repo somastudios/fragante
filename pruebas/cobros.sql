@@ -153,7 +153,7 @@ select string_agg(estado, ', ' order by creado_en, estado desc) from public.comp
 -- error: Manda una foto o un PDF
 select public.empieza_comprobante('30000000-0000-0000-0000-000000000005', 'text/html');
 -- falla: con la llave de otro pedido no se toca un comprobante
--- error: P0404
+-- error: PT404
 select public.listo_comprobante('30000000-0000-0000-0000-000000000001', (select id from public.comprobantes limit 1));
 -- como: dueno
 -- prueba: aprobarlo en un toque paga y aparta
@@ -198,7 +198,7 @@ select public.lee_clave('mp_clave');
 -- error: 42501
 select public.guarda_clave('mp_clave', 'x');
 -- falla: con la clave puesta pero sin probar, todavía no pasa a real
--- error: P0409
+-- error: PT409
 select public.modo_cobro(true);
 -- como: service
 select public.anota_prueba(true, 'Tu clave jala.');

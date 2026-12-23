@@ -29,8 +29,8 @@ export async function rpc(nombre, datos = {}, { espera = 12000 } = {}) {
   } finally { clearTimeout(t) }
   const j = await r.json().catch(() => null)
   if (r.ok) return j
-  // los errores que escribimos nosotros llevan código P0xxx y se pueden leer tal cual
-  throw new Falla(/^P0\d/.test(j?.code || '') ? j.message + '.' : 'Algo falló de nuestro lado, inténtalo de nuevo en un momento.', j?.code || String(r.status))
+  // los errores que escribimos nosotros llevan código PTxxx y se pueden leer tal cual
+  throw new Falla(/^PT\d/.test(j?.code || '') ? j.message + '.' : 'Algo falló de nuestro lado, inténtalo de nuevo en un momento.', j?.code || String(r.status))
 }
 /** Una función del servidor: cobros y comprobantes. */
 export async function funcion(nombre, datos) {

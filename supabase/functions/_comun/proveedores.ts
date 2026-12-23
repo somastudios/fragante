@@ -19,7 +19,7 @@ export interface Proveedor {
 export async function proveedor(nombre: string): Promise<Proveedor> {
   if (nombre === 'simulador') return simulador()
   const clave = await mundo.rpc('lee_clave', { p_nombre: 'mp_clave' })
-  if (!clave) throw new Falla('Falta poner la clave de Mercado Pago.', 'P0409', 409)
+  if (!clave) throw new Falla('Falta poner la clave de Mercado Pago.', 'PT409', 409)
   return mercadopago(clave)
 }
 

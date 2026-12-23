@@ -151,7 +151,7 @@ await prueba('nadie que no sea el dueño toca la clave', async () => {
   assert.equal((await manda(cobros, { que: 'devolver', pago: 1, centavos: 100 }, 'vecino')).estado, 401)
 })
 await prueba('una clave que no jala no se guarda', async () => {
-  assert.equal((await manda(cobros, { que: 'guardar', clave: 'hola' }, 'dueno')).codigo, 'P0422')
+  assert.equal((await manda(cobros, { que: 'guardar', clave: 'hola' }, 'dueno')).codigo, 'PT422')
   assert.match((await manda(cobros, { que: 'guardar', clave: 'APP_USR-99999999999999999999-mala' }, 'dueno')).error, /no reconoció la clave/)
   assert.equal(await rpc('lee_clave', { p_nombre: 'mp_clave' }, { role: 'service_role' }), null)
 })
@@ -236,7 +236,7 @@ await prueba('devolver una parte y luego lo demás, sin repetir por un doble toq
   const pago = (await db.query(`select g.id from public.pagos g join public.pedidos p on p.id = g.pedido_id where p.llave = $1`, [llave(6)])).rows[0].id
   assert.equal((await manda(cobros, { que: 'devolver', pago, centavos: 4000 }, 'dueno')).hecho, 'devuelto')
   assert.equal((await estado(6)).pagado, 10000)
-  assert.equal((await manda(cobros, { que: 'devolver', pago, centavos: 20000 }, 'dueno')).codigo, 'P0422')
+  assert.equal((await manda(cobros, { que: 'devolver', pago, centavos: 20000 }, 'dueno')).codigo, 'PT422')
   await manda(cobros, { que: 'devolver', pago, centavos: 10000 }, 'dueno')
   assert.equal((await estado(6)).pagado, 0)
 })
@@ -282,7 +282,7 @@ await prueba('una invitación crea la cuenta una sola vez', async () => {
   const codigo = await rpc('invitar', { p_nombre: 'Nuevo', p_rol: 'ayudante' }, SESIONES.dueno)
   assert.deepEqual(await manda(equipo, { que: 'ver', codigo }), { estado: 200, nombre: 'Nuevo', rol: 'ayudante' })
   assert.equal((await manda(equipo, { que: 'ver', codigo: 'AAAA-BBBB-CCCC' })).estado, 404)
-  assert.equal((await manda(equipo, { que: 'entrar', codigo, correo: 'nuevo@ejemplo.mx', clave: 'corta' })).codigo, 'P0422')
+  assert.equal((await manda(equipo, { que: 'entrar', codigo, correo: 'nuevo@ejemplo.mx', clave: 'corta' })).codigo, 'PT422')
   assert.equal((await manda(equipo, { que: 'entrar', codigo, correo: 'Nuevo@Ejemplo.mx', clave: 'una-larga-y-buena' })).listo, true)
   assert.equal((await manda(equipo, { que: 'entrar', codigo, correo: 'otro@ejemplo.mx', clave: 'una-larga-y-buena' })).estado, 404)
 })

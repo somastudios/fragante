@@ -48,7 +48,7 @@ for (const c of cosas) {
       }
     } catch (e) {
       const publica = PUBLICAS.test(c.nombre)
-      r = e.code === '42501' ? 'cerrado' : publica && /^P0|^22|^23/.test(e.code) ? `pública, revisa lo que le mandan` : `RARO [${e.code}] ${e.message.slice(0, 80)}`
+      r = e.code === '42501' ? 'cerrado' : publica && /^PT|^22|^23/.test(e.code) ? `pública, revisa lo que le mandan` : `RARO [${e.code}] ${e.message.slice(0, 80)}`
       if (r.startsWith('RARO')) mal++
       if (SECRETOS.test(e.message)) { r = 'EL ERROR DIJO UN SECRETO'; mal++ }
     }

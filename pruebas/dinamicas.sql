@@ -33,7 +33,7 @@ select public.guardar_codigo('{"codigo":"aguinaldo ","tipo":"pct","valor":10,"mi
 -- espera: PRIMERA|MUESTRA
 select public.guardar_codigo('{"codigo":"PRIMERA","tipo":"pesos","valor":3000,"solo_primera":true}') || '|' || public.guardar_codigo('{"codigo":"MUESTRA","tipo":"regalo","regalo":"una muestra de 1 ml"}');
 -- falla: 100 por ciento no se puede
--- error: P0422
+-- error: PT422
 select public.guardar_codigo('{"codigo":"GRATIS","tipo":"pct","valor":100}');
 
 -- como: anonimo
@@ -65,7 +65,7 @@ select descuento_centavos || '|' || total_centavos from public.pedir('10000000-0
 -- error: Ese código es para decants
 select * from public.pedir('10000000-0000-0000-0000-000000000006', 'Eva', '3410000005', '[{"completo":1}]', p_extra => '{"codigo":"PRIMERA"}');
 -- falla: ni abajo de su mínimo
--- error: P0422
+-- error: PT422
 select * from public.pedir('10000000-0000-0000-0000-000000000007', 'Eva', '3410000005', '[{"id":"roma","ml":3}]', p_extra => '{"codigo":"AGUINALDO"}');
 -- prueba: el de regalo no descuenta, agrega
 -- espera: 0|una muestra de 1 ml
@@ -98,7 +98,7 @@ select count(distinct v ->> 'codigo') from (select public.raspar(1, '3411234567'
 -- error: Se acabaron los premios
 select public.raspar(1, '3419999999');
 -- falla: sin teléfono no hay premio
--- error: P0422
+-- error: PT422
 select public.raspar(1, '341');
 -- como: admin
 insert into public.codigos (codigo, tipo, valor, usos_max, telefono, origen) values ('RASPA-PRUEBA', 'pct', 15, 1, '3411234567', 'raspadito');
@@ -122,7 +122,7 @@ select public.entrarle(1, '20000000-0000-0000-0000-000000000002', 'Beto', '34176
 -- error: Ya nada más quedan 45 ml
 select public.entrarle(1, '20000000-0000-0000-0000-000000000003', 'Caro', '3410000003', 50);
 -- falla: ni cantidades sueltas
--- error: P0422
+-- error: PT422
 select public.entrarle(1, '20000000-0000-0000-0000-000000000003', 'Caro', '3410000003', 7);
 -- prueba: con la tercera se junta
 -- espera: true
@@ -133,7 +133,7 @@ select public.entrarle(1, '20000000-0000-0000-0000-000000000003', 'Caro', '34100
 do $$ begin perform public.surtir_vaquita(1, 210000); end $$;
 select (select count(*) from public.pedidos where origen = 'vaquita' and estado = 'apartado') || '|' || (select sum(quedan_ml) from public.frascos where perfume_id = 'roma');
 -- falla: no se surte dos veces
--- error: P0409
+-- error: PT409
 select public.surtir_vaquita(1);
 -- como: anonimo
 -- prueba: quien entró puede ver su pedido con la llave que ya tenía

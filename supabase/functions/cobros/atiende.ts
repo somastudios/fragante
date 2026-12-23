@@ -25,7 +25,7 @@ export const atiende = puerta(async ({ datos, sesion }) => {
   }
   if (datos.que === 'probar') {
     const clave = await mundo.rpc('lee_clave', { p_nombre: 'mp_clave' })
-    if (!clave) throw new Falla('Todavía no pones tu clave.', 'P0409', 409)
+    if (!clave) throw new Falla('Todavía no pones tu clave.', 'PT409', 409)
     try {
       const r = await pruebaClave(clave)
       await mundo.rpc('anota_prueba', { p_bien: true, p_dice: r.dice })

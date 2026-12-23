@@ -36,7 +36,7 @@ export async function atiende(req: Request): Promise<Response> {
     const e = await (await proveedor(nombre)).lee(id)
     return contesta({ hecho: await apunta(nombre, e, typeof b.live_mode === 'boolean' ? b.live_mode : true) })
   } catch (e) {
-    if (e instanceof Falla && e.codigo === 'P0404') return contesta({ hecho: 'ajeno' })
+    if (e instanceof Falla && e.codigo === 'PT404') return contesta({ hecho: 'ajeno' })
     console.error(e instanceof Error ? e.message : e)
     return contesta({ error: 'Vuelve a mandarlo.' }, 500)
   }

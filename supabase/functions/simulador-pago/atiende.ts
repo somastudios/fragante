@@ -17,6 +17,6 @@ export const atiende = puerta(async ({ datos }) => {
   const cuanto = Number(datos.cuanto)
   if (!Number.isInteger(cuanto) || cuanto < 1) throw new Falla('Falta cuánto se paga.')
   const r = await (await avisa(await avisoFirmado(numero(que, cuanto, uuid(datos.intento))))).json()
-  if (r.error) throw new Falla('El aviso no pasó.', 'P0500', 500)
+  if (r.error) throw new Falla('El aviso no pasó.', 'PT500', 500)
   return r
 })

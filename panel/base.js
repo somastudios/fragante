@@ -74,7 +74,7 @@ export async function rpc(nombre, datos = {}) {
   const { r, j } = await llama(`/rest/v1/rpc/${nombre}`, datos)
   if (r.ok) return j
   if (r.status === 401) { pon(null); throw new Falla('Tu sesión expiró, vuelve a entrar.', '42501') }
-  throw new Falla(/^P0\d/.test(j?.code || '') ? j.message + '.' : j?.code === '42501' ? 'No tienes permiso para esto.' : 'Algo falló de nuestro lado, inténtalo de nuevo.', j?.code || String(r.status))
+  throw new Falla(/^PT\d/.test(j?.code || '') ? j.message + '.' : j?.code === '42501' ? 'No tienes permiso para esto.' : 'Algo falló de nuestro lado, inténtalo de nuevo.', j?.code || String(r.status))
 }
 export async function funcion(nombre, datos = {}) {
   if (SIMULADO) { const s = await simulador(); try { return await s.funcion(nombre, datos, true) } catch (e) { throw new Falla(e.message, e.codigo) } }

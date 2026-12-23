@@ -12,7 +12,7 @@ const llave = (nueva: string, vieja: string): string => {
 export class Falla extends Error {
   codigo: string
   estado: number
-  constructor(mensaje: string, codigo = 'P0422', estado = 400) { super(mensaje); this.codigo = codigo; this.estado = estado }
+  constructor(mensaje: string, codigo = 'PT422', estado = 400) { super(mensaje); this.codigo = codigo; this.estado = estado }
 }
 
 export const mundo = {
@@ -26,8 +26,8 @@ export const mundo = {
     const j = await r.json().catch(() => null)
     if (r.ok) return j
     const c = String(j?.code || r.status)
-    // lo que escribimos nosotros (P0xxx) se puede leer tal cual; lo demás se queda en los registros
-    if (/^P0\d/.test(c)) throw new Falla(j.message + '.', c, c === 'P0404' ? 404 : c === 'P0429' ? 429 : 409)
+    // lo que escribimos nosotros (PTxxx) se puede leer tal cual; lo demás se queda en los registros
+    if (/^PT\d/.test(c)) throw new Falla(j.message + '.', c, Number(c.slice(2)))
     if (c === '42501' || r.status === 401) throw new Falla('No tienes permiso para esto.', '42501', 403)
     throw new Error(`${nombre}: ${c} ${j?.message || ''}`)
   },
@@ -48,14 +48,14 @@ export const puerta = (f: (x: Llamada) => Promise<unknown>) => async (req: Reque
   if (req.method !== 'POST') return contesta({ error: 'Nada más se puede con POST.' }, 405)
   try {
     const t = await req.text()
-    if (t.length > 20000) throw new Falla('Eso es demasiado.', 'P0422', 413)
+    if (t.length > 20000) throw new Falla('Eso es demasiado.', 'PT422', 413)
     let datos: any
     try { datos = JSON.parse(t || '{}') } catch { throw new Falla('No se entendió lo que mandaste.') }
     return contesta(await f({ datos: datos || {}, sesion: (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''), req }) ?? {})
   } catch (e) {
     if (e instanceof Falla) return contesta({ error: e.message, codigo: e.codigo }, e.estado)
     console.error(e instanceof Error ? e.message : e) // sin datos de nadie: solo qué función de la base falló
-    return contesta({ error: 'Algo falló de nuestro lado, inténtalo de nuevo en un momento.', codigo: 'P0500' }, 500)
+    return contesta({ error: 'Algo falló de nuestro lado, inténtalo de nuevo en un momento.', codigo: 'PT500' }, 500)
   }
 }
 
@@ -67,7 +67,7 @@ export async function equipo(sesion: string, dueno = false): Promise<{ nombre: s
   return yo
 }
 export const uuid = (v: unknown): string => {
-  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(v))) throw new Falla('No encontramos ese pedido.', 'P0404', 404)
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(v))) throw new Falla('No encontramos ese pedido.', 'PT404', 404)
   return String(v)
 }
 /** Una dirección a la que regresar: de una página segura, o de esta misma computadora. */

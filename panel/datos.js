@@ -79,7 +79,7 @@ export function usaAccion(f) {
       return r || true
     } catch (err) {
       pon({ va: false, error: err.message })
-      if (err.codigo === 'P0409' || err.codigo === 'P0404') refresca() // alguien más ya lo movió
+      if (err.codigo === 'PT409' || err.codigo === 'PT404') refresca() // alguien más ya lo movió
       return false
     }
   }, [f])

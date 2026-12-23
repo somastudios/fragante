@@ -10,7 +10,7 @@ export const atiende = puerta(async ({ datos, sesion }) => {
   }
   const codigo = String(datos.codigo || '')
   const i = codigo.length >= 8 ? await mundo.rpc('ver_invitacion', { p_codigo: codigo }) : null
-  if (!i) throw new Falla('Esa invitación ya se usó o venció.', 'P0404', 404)
+  if (!i) throw new Falla('Esa invitación ya se usó o venció.', 'PT404', 404)
   if (datos.que === 'ver') return i
 
   const correo = String(datos.correo || '').trim().toLowerCase()
@@ -20,10 +20,10 @@ export const atiende = puerta(async ({ datos, sesion }) => {
   const r = await mundo.pide(`${mundo.url}/auth/v1/admin/users`, { method: 'POST', headers: { ...credencial(), 'Content-Type': 'application/json' }, body: JSON.stringify({ email: correo, password: clave, email_confirm: true }) })
   const u = await r.json().catch(() => null)
   if (!r.ok) {
-    if (/exist|registered/i.test(JSON.stringify(u))) throw new Falla('Ya hay una cuenta con ese correo, usa otro.', 'P0409', 409)
+    if (/exist|registered/i.test(JSON.stringify(u))) throw new Falla('Ya hay una cuenta con ese correo, usa otro.', 'PT409', 409)
     if (/weak|password/i.test(JSON.stringify(u))) throw new Falla('Esa contraseña es muy fácil, escoge otra.')
     console.error('Auth no creó la cuenta:', r.status)
-    throw new Falla('No se pudo crear tu cuenta, inténtalo de nuevo.', 'P0502', 502)
+    throw new Falla('No se pudo crear tu cuenta, inténtalo de nuevo.', 'PT502', 502)
   }
   try { await mundo.rpc('usar_invitacion', { p_codigo: codigo, p_usuario: u.id }) } catch (e) {
     // alguien más la usó en ese instante: no se queda una cuenta suelta

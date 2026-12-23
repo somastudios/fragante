@@ -11,7 +11,7 @@ export const simulador = (): Proveedor => ({
   async abre(c: Cobro) { return { externo: `SIM-${c.intento}`, liga: `${c.regreso}&simula=${c.intento}&cuanto=${c.centavos}` } },
   async lee(id) {
     const m = FORMA.exec(id)
-    if (!m) throw new Falla('Ese pago no existe.', 'P0404', 404)
+    if (!m) throw new Falla('Ese pago no existe.', 'PT404', 404)
     return { pago: m[4], intento: m[4], estado: m[1].toLowerCase() as Estado['estado'], centavos: +m[2], moneda: 'MXN', devuelto: +m[3], real: false }
   },
   async devuelve() {},

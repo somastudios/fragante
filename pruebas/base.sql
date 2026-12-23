@@ -38,16 +38,16 @@ select descuento_centavos || '|' || total_centavos || '|' || array_to_string(reg
 -- espera: 0|2
 select descuento_centavos || '|' || cardinality(regalos) from public.pedir('00000000-0000-0000-0000-000000000003', 'Caro', '3410000003', '[{"id":"roma","ml":10},{"id":"roma","ml":10},{"id":"elixir","ml":10}]');
 -- falla: no se puede pedir un perfume escondido
--- error: P0409
+-- error: PT409
 select * from public.pedir('00000000-0000-0000-0000-000000000004', 'Dani', '3410000004', '[{"id":"oculto","ml":5}]');
 -- falla: ni un tamaño que no existe
--- error: P0409
+-- error: PT409
 select * from public.pedir('00000000-0000-0000-0000-000000000005', 'Dani', '3410000004', '[{"id":"roma","ml":100}]');
 -- falla: ni una cajita vacía
--- error: P0422
+-- error: PT422
 select * from public.pedir('00000000-0000-0000-0000-000000000006', 'Dani', '3410000004', '[]');
 -- falla: ni con un teléfono a medias
--- error: P0422
+-- error: PT422
 select * from public.pedir('00000000-0000-0000-0000-000000000007', 'Dani', '341', '[{"id":"roma","ml":5}]');
 
 -- prueba: un completo y un decant en el mismo pedido, sin regalo porque el completo no cuenta
@@ -82,14 +82,14 @@ select quedan_ml from public.frascos where perfume_id = 'elixir';
 -- espera: 1.00, 38.00
 select string_agg(quedan_ml::text, ', ' order by quedan_ml) from public.frascos where perfume_id = 'roma';
 -- falla: no se aparta dos veces
--- error: P0409
+-- error: PT409
 select public.apartar(1);
 -- prueba: el segundo pedido se lleva 10 de lo que queda
 -- espera: 2.00
 do $$ begin perform public.apartar(2); end $$;
 select quedan_ml from public.frascos where perfume_id = 'elixir';
 -- falla: el tercero ya no alcanza
--- error: P0409
+-- error: PT409
 select public.apartar(3);
 -- prueba: y como no alcanzó, no se movió nada de lo demás
 -- espera: pedido|28.00
@@ -104,7 +104,7 @@ delete from public.movimientos;
 -- error: 42501
 update public.pedidos set estado = 'entregado' where id = 3;
 -- falla: un pedido sin apartar no se puede entregar
--- error: P0409
+-- error: PT409
 select public.entregar(3);
 -- falla: una merma más grande que lo que queda no entra
 -- error: 23514
@@ -114,14 +114,14 @@ insert into public.movimientos (frasco_id, tipo, ml) select id, 'merma', -3 from
 do $$ begin perform public.cancelar(2); end $$;
 select quedan_ml from public.frascos where perfume_id = 'elixir';
 -- falla: y no se cancela dos veces
--- error: P0409
+-- error: PT409
 select public.cancelar(2);
 -- prueba: el nivel siempre es lo que entró más todos sus movimientos
 -- espera: true
 select bool_and(f.quedan_ml = i.inicio + coalesce((select sum(ml) from public.movimientos m where m.frasco_id = f.id), 0))
 from public.frascos f join (values (1::bigint, 17), (2, 38), (3, 6), (4, 50)) i (id, inicio) on i.id = f.id;
 -- falla: un completo no se aparta sin su anticipo
--- error: P0402
+-- error: PT402
 select public.apartar(4);
 -- prueba: con el 50 % sí, y se acaba el frasco
 -- espera: 0|131700
@@ -172,5 +172,5 @@ update public.clientes set avisos = false where nombre = 'Ana';
 select count(*) from public.por_acabarse;
 -- como: anonimo
 -- falla: nadie puede llenar la bandeja con el mismo teléfono
--- error: P0429
+-- error: PT429
 do $$ begin for i in 1..7 loop perform public.pedir(gen_random_uuid(), 'Spam', '3419999999', '[{"id":"roma","ml":3}]'); end loop; end $$;

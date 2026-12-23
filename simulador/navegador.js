@@ -95,7 +95,7 @@ mundo.pide = async (u, o = {}) => {
 async function haz({ que, nombre, datos, sesion }) {
   if (que === 'rpc') {
     try { return await corre(nombre, datos, sesion ? { role: 'authenticated', sub: QUIEN } : { role: 'anon' }) } catch (e) {
-      throw falla(/^P0\d/.test(e.code || '') ? e.message + '.' : e.code === '42501' ? 'No tienes permiso para esto.' : e.codigo ? e.message : `Algo falló en el simulador: ${e.message}`, e.code || e.codigo)
+      throw falla(/^PT\d/.test(e.code || '') ? e.message + '.' : e.code === '42501' ? 'No tienes permiso para esto.' : e.codigo ? e.message : `Algo falló en el simulador: ${e.message}`, e.code || e.codigo)
     }
   }
   if (que === 'funcion') {

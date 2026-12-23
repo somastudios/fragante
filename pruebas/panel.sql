@@ -22,7 +22,7 @@ select public.guardar_perfume('{"id":"le-male-elixir","color":["rojo","#fff","#0
 do $$ begin perform public.guardar_perfume('{"id":"le-male-elixir","precios":{"3":9500,"10":27000}}'); end $$;
 select public.abrir_frasco('le-male-elixir', 125, 60, 250000) ->> 'id';
 -- falla: no le pueden quedar más de los que le caben
--- error: P0422
+-- error: PT422
 select public.abrir_frasco('le-male-elixir', 125, 130, 250000);
 
 -- como: ayudante
@@ -35,7 +35,7 @@ select concat_ws('|', p ->> 'estado', p ->> 'saldo', (select f ->> 'quedan' from
 do $$ begin perform public.venta_mostrador('40000000-0000-0000-0000-000000000001', '[{"id":"le-male-elixir","ml":5}]', 'efectivo'); end $$;
 select f ->> 'quedan' from jsonb_array_elements(public.panel_frascos()) f where f ->> 'perfume_id' = 'le-male-elixir';
 -- falla: para quedar a deber hacen falta sus datos
--- error: P0422
+-- error: PT422
 select public.venta_mostrador('40000000-0000-0000-0000-000000000002', '[{"id":"le-male-elixir","ml":5}]', 'debe');
 -- prueba: con nombre y teléfono sí, y queda el saldo
 -- espera: entregado|15000
@@ -49,7 +49,7 @@ select public.venta_mostrador('40000000-0000-0000-0000-000000000003', '[{"id":"l
 do $$ begin perform public.deshacer_venta(3); end $$;
 select concat_ws('|', p ->> 'estado', p ->> 'pagado', (select f ->> 'quedan' from jsonb_array_elements(public.panel_frascos()) f where f ->> 'perfume_id' = 'le-male-elixir')) from (select public.panel_pedido(3) p) x;
 -- falla: pero no dos veces
--- error: P0409
+-- error: PT409
 select public.deshacer_venta(3);
 -- prueba: y otra igual, para seguir
 -- espera: 14000
@@ -95,7 +95,7 @@ select public.cobrar_y_entregar(5);
 do $$ begin perform public.cobrar_y_entregar(5, 'efectivo'); end $$;
 select concat_ws('|', p ->> 'estado', p ->> 'saldo', p #>> '{cosas,0,ml}') from (select public.panel_pedido(5) p) x;
 -- falla: un pedido de la página ya entregado no se deshace
--- error: P0409
+-- error: PT409
 select public.deshacer_venta(5);
 -- prueba: buscar por nombre, por teléfono o por folio
 -- espera: 1 1 1 0
@@ -118,7 +118,7 @@ select public.sacar_de_frasco(1, 90, 'Se cayó');
 do $$ begin perform public.contar_frascos('[{"id":1,"ml":38.5}]'); end $$;
 select concat_ws('|', trim_scale((f ->> 'quedan')::numeric), f ->> 'confirmado', (public.panel_frasco(1) #>> '{0,tipo}') || ' ' || (public.panel_frasco(1) #>> '{0,ml}')) from jsonb_array_elements(public.panel_frascos()) f where f ->> 'id' = '1';
 -- falla: no le caben 200 ml a un frasco de 125
--- error: P0422
+-- error: PT422
 select public.contar_frascos('[{"id":1,"ml":200}]');
 
 -- como: dueno
@@ -144,7 +144,7 @@ select public.guardar_ajuste('whatsapp', '"341 123 4567"')::text;
 -- espera: "https://www.instagram.com/fragante_cdg/"
 select public.guardar_ajuste('instagram', '"@fragante_cdg"')::text;
 -- falla: un ajuste que no existe no se inventa
--- error: P0404
+-- error: PT404
 select public.guardar_ajuste('sal', '"x"');
 -- falla: un punto de entrega sin nombre no
 -- error: Cada punto de entrega lleva un nombre
@@ -180,7 +180,7 @@ select public.guardar_lote(1, 'A41', 'https://otro.mx/x.webp');
 select public.guardar_lote(1, 'A41', null);
 -- como: dueno
 -- falla: el aviso de privacidad no se puede quedar en nada
--- error: P0422
+-- error: PT422
 select public.guardar_ajuste('privacidad', '"Todo bien"');
 
 -- como: admin
