@@ -330,7 +330,7 @@ legend { padding: 0; font-size: 16px; font-weight: 500; }
 footer { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgb(244 234 212 / 0.28); display: grid; gap: 4px; width: 100%; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 18px; }
 footer #donde { display: block; }
-footer .liga { min-height: 44px; font-size: inherit; }
+footer .liga { min-height: 44px; font-size: inherit; font-weight: inherit; }
 .liga.corta { min-height: 0; padding: 4px 0; font-size: inherit; }
 .ultimo { margin: 14px 0 4px; font: italic 500 25px/1.1 var(--serif); }
 .tu-imagen img { display: block; width: auto; max-width: 100%; height: min(62svh, 560px); margin: 14px auto 0; -webkit-touch-callout: default; }
