@@ -7,9 +7,10 @@ import { tonos } from '../compartido/color.js'
 import base from '../datos/vitrina.json'
 import { guarda, lee } from './estado.js'
 
-const SIMULADO = import.meta.env.VITE_SIMULADO === '1' || new URLSearchParams(location.search).has('simulado')
-let simulador = null
-const elSimulador = () => (simulador ||= import('../simulador/navegador.js').then((m) => m.abre()))
+// El simulador pesa mucho: en la versión que se publica ni siquiera se incluye.
+const HAY_SIMULADOR = import.meta.env.DEV || import.meta.env.VITE_SIMULADO === '1'
+export const SIMULADO = HAY_SIMULADOR && (import.meta.env.VITE_SIMULADO === '1' || new URLSearchParams(location.search).has('simulado'))
+const elSimulador = () => (HAY_SIMULADOR ? import('../simulador/navegador.js').then((m) => m.abre()) : Promise.reject())
 
 export class Falla extends Error {
   constructor(m, codigo) { super(m); this.codigo = codigo }
@@ -43,7 +44,7 @@ export async function funcion(nombre, datos) {
   throw new Falla(j?.error || 'Algo falló de nuestro lado, inténtalo de nuevo en un momento.', j?.codigo)
 }
 export async function sube(liga, archivo) {
-  if (SIMULADO) return
+  if (SIMULADO) return (await elSimulador()).sube(liga, archivo)
   const r = await fetch(liga, { method: 'PUT', headers: { 'Content-Type': archivo.type }, body: archivo }).catch(() => null)
   if (!r?.ok) throw new Falla('No se pudo subir la foto, inténtalo de nuevo.')
 }

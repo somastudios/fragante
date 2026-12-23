@@ -44,6 +44,16 @@ select concat_ws('|', p ->> 'estado', p ->> 'saldo') from (select public.panel_p
 -- prueba: con rebaja
 -- espera: 14000
 select public.venta_mostrador('40000000-0000-0000-0000-000000000003', '[{"id":"le-male-elixir","ml":5}]', 'transferencia', p_rebaja => 1000) ->> 'total';
+-- prueba: una venta mal apuntada se deshace: regresan los ml y el dinero
+-- espera: cancelado|0|50.00
+do $$ begin perform public.deshacer_venta(3); end $$;
+select concat_ws('|', p ->> 'estado', p ->> 'pagado', (select f ->> 'quedan' from jsonb_array_elements(public.panel_frascos()) f where f ->> 'perfume_id' = 'le-male-elixir')) from (select public.panel_pedido(3) p) x;
+-- falla: pero no dos veces
+-- error: P0409
+select public.deshacer_venta(3);
+-- prueba: y otra igual, para seguir
+-- espera: 14000
+select public.venta_mostrador('40000000-0000-0000-0000-000000000005', '[{"id":"le-male-elixir","ml":5}]', 'transferencia', p_rebaja => 1000) ->> 'total';
 -- prueba: cobrar lo que debía
 -- espera: 0
 select public.registrar_pago(2, 15000, 'efectivo');
@@ -79,14 +89,17 @@ select total_centavos from public.pedir('40000000-0000-0000-0000-000000000004', 
 select concat_ws('|', p ->> 'nombre', (p #>> '{cosas,0,nombre}') || ' ' || (p #>> '{cosas,0,ml}'), p ->> 'saldo', p ->> 'pago') from jsonb_array_elements(public.panel_pedidos('pedido')) p;
 -- falla: entregar sin cobrar avisa cuánto falta
 -- error: Falta cobrar $95
-select public.cobrar_y_entregar(4);
+select public.cobrar_y_entregar(5);
 -- prueba: cobrar y entregar en un toque aparta, cobra y entrega
 -- espera: entregado|0|3
-do $$ begin perform public.cobrar_y_entregar(4, 'efectivo'); end $$;
-select concat_ws('|', p ->> 'estado', p ->> 'saldo', p #>> '{cosas,0,ml}') from (select public.panel_pedido(4) p) x;
+do $$ begin perform public.cobrar_y_entregar(5, 'efectivo'); end $$;
+select concat_ws('|', p ->> 'estado', p ->> 'saldo', p #>> '{cosas,0,ml}') from (select public.panel_pedido(5) p) x;
+-- falla: un pedido de la página ya entregado no se deshace
+-- error: P0409
+select public.deshacer_venta(5);
 -- prueba: buscar por nombre, por teléfono o por folio
 -- espera: 1 1 1 0
-select concat_ws(' ', jsonb_array_length(public.panel_pedidos('entregado', 'beto')), jsonb_array_length(public.panel_pedidos('entregado', '7654')), jsonb_array_length(public.panel_pedidos('entregado', '4')), jsonb_array_length(public.panel_pedidos('entregado', 'zz')));
+select concat_ws(' ', jsonb_array_length(public.panel_pedidos('entregado', 'beto')), jsonb_array_length(public.panel_pedidos('entregado', '7654')), jsonb_array_length(public.panel_pedidos('entregado', '5')), jsonb_array_length(public.panel_pedidos('entregado', 'zz')));
 -- prueba: los números de hoy cuadran con lo entregado: 150 + 150 + 140 + 95
 -- espera: 53500|4|0
 select concat_ws('|', h #>> '{dias,13,ventas}', h #>> '{dias,13,pedidos}', h ->> 'por_cobrar') from (select public.panel_hoy() h) x;
@@ -187,5 +200,5 @@ select public.guardar_suscripcion('{"endpoint":"https://169.254.169.254/latest",
 do $$ begin perform public.guardar_suscripcion('{"endpoint":"https://fcm.googleapis.com/fcm/send/abc","keys":{"p256dh":"BPcMbnWQL5GOYX/5LKZXT6sLmHiMsJSiEvIFvfcDvX7IZ9qqtq68onpTPEYmyxSQNiH7UD/98AUcQ12kBoxz/0s","auth":"CxVX6QsVToEGEcjfYPqXQw"}}'); end $$;
 -- como: service
 -- prueba: el pedido de la página dejó su aviso escrito, con lo que lleva
--- espera: Pedido 4 de Beto|Le Male Elixir 3 ml, $95.|1
+-- espera: Pedido 5 de Beto|Le Male Elixir 3 ml, $95.|1
 select concat_ws('|', v #>> '{avisos,0,titulo}', v #>> '{avisos,0,dice}', jsonb_array_length(v -> 'aparatos')) from (select public.toma_avisos() v) x;

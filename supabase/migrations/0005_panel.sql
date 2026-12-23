@@ -280,6 +280,39 @@ begin
   return (select jsonb_build_object('folio', o.id, 'total', o.total_centavos, 'descuento', o.descuento_centavos, 'regalos', o.regalos) from public.pedidos o where o.id = v_pedido);
 end $$;
 
+/* Una venta de mostrador mal apuntada se puede deshacer el mismo día: regresan los mililitros y el dinero. */
+create or replace function privado.cambio_valido() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.estado is distinct from old.estado and (old.estado, new.estado) not in (
+    ('pedido', 'apartado'), ('pedido', 'cancelado'), ('apartado', 'entregado'), ('apartado', 'cancelado')
+  ) and not (old.origen = 'mostrador' and old.estado = 'entregado' and new.estado = 'cancelado' and old.entregado_en > now() - interval '1 day') then
+    raise exception 'Un pedido en "%" no puede pasar a "%"', old.estado, new.estado using errcode = 'P0409';
+  end if;
+  if new.estado = 'apartado' and old.estado <> 'apartado' then new.apartado_en := now(); end if;
+  if new.estado = 'entregado' and old.estado <> 'entregado' then new.entregado_en := now(); end if;
+  if new.estado = 'cancelado' and old.estado <> 'cancelado' then new.cancelado_en := now(); end if;
+  return new;
+end $$;
+create function public.deshacer_venta(p_folio bigint) returns void
+language plpgsql security definer set search_path = '' as $$
+declare o public.pedidos;
+begin
+  perform privado.solo_equipo();
+  select * into o from public.pedidos p where p.id = p_folio for update;
+  if o.id is null or o.origen <> 'mostrador' or o.estado <> 'entregado' then raise exception 'Nada más se deshacen ventas de mostrador' using errcode = 'P0409'; end if;
+  if o.entregado_en < now() - interval '1 day' then raise exception 'Esa venta ya tiene más de un día' using errcode = 'P0409'; end if;
+  update public.pedidos set estado = 'cancelado' where id = p_folio;
+  insert into public.movimientos (frasco_id, partida_id, tipo, ml, nota)
+    select x.frasco_id, x.id, 'regresa', x.ml, 'Venta deshecha' from public.partidas x where x.pedido_id = p_folio and x.frasco_id is not null order by x.frasco_id;
+  update public.completos c set existencias = c.existencias + n.cuantos from (select x.completo_id, count(*)::int as cuantos from public.partidas x where x.pedido_id = p_folio and x.completo_id is not null group by 1) n
+    where c.id = n.completo_id and c.existencias is not null;
+  insert into public.pagos (pedido_id, centavos, forma, nota) select p_folio, -sum(g.centavos), g.forma, 'Venta deshecha' from public.pagos g where g.pedido_id = p_folio group by g.forma having sum(g.centavos) > 0;
+end $$;
+create function public.quitar_alerta(p_folio bigint) returns void
+language plpgsql security definer set search_path = '' as $$
+begin perform privado.solo_equipo(); update public.pedidos set alerta = null where id = p_folio; end $$;
+
 -- ── Hoy ─────────────────────────────────────────────────────────────────────────────────────
 create function public.panel_hoy() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
@@ -806,7 +839,7 @@ do $$ declare t text; f regprocedure; begin
   end loop;
   -- todo lo del panel: nadie sin sesión lo puede ni llamar
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('yo', 'panel_pulso', 'panel_pedidos', 'panel_pedido', 'anotar_pedido', 'registrar_pago', 'cobrar_y_entregar',
-    'cambiar_pago', 'revisar_comprobante', 'venta_mostrador', 'panel_hoy', 'panel_frascos', 'panel_frasco', 'abrir_frasco', 'sacar_de_frasco', 'contar_frascos', 'quitar_frasco', 'panel_catalogo', 'guardar_perfume', 'ordenar_perfumes', 'quitar_perfume',
+    'cambiar_pago', 'revisar_comprobante', 'venta_mostrador', 'deshacer_venta', 'quitar_alerta', 'panel_hoy', 'panel_frascos', 'panel_frasco', 'abrir_frasco', 'sacar_de_frasco', 'contar_frascos', 'quitar_frasco', 'panel_catalogo', 'guardar_perfume', 'ordenar_perfumes', 'quitar_perfume',
     'guardar_completo', 'panel_clientes', 'panel_cliente', 'guardar_cliente', 'olvidar_cliente', 'panel_escribir', 'ya_le_escribi', 'panel_ganancia', 'guardar_gasto', 'quitar_gasto', 'panel_dinamicas', 'guardar_codigo', 'guardar_raspadito', 'guardar_vaquita',
     'quitar_de_vaquita', 'cancelar_vaquita', 'surtir_vaquita', 'panel_cobros', 'guardar_cobro', 'modo_cobro', 'panel_ajustes', 'guardar_ajuste', 'guardar_promos') loop
     execute format('revoke execute on function %s from public, anon', f);

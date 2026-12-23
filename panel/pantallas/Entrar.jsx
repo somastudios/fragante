@@ -1,0 +1,59 @@
+/* Entrar · el mismo perfume de la página, tranquilo, atrás de una etiqueta. Con una invitación se crea la cuenta. */
+import { useEffect, useRef, useState } from 'react'
+import { creaLiquido } from '../../motor/liquido.js'
+import logo from '../../pagina/logo.svg?raw'
+import { entra, funcionPublica } from '../base.js'
+import { Boton, Campo } from '../piezas.jsx'
+
+function Fondo() {
+  const c = useRef(null)
+  useEffect(() => {
+    let L
+    try {
+      L = creaLiquido(c.current, { pixeles: 5e5 })
+      const tono = ['#ffc862', '#c26f05', '#2e0d02']
+      L.mezcla(tono, tono, 0, 1)
+      L.nivel(0.02, true)
+      L.nivel(0.7)
+      L.arranca()
+    } catch {}
+    const mueve = (e) => L?.toca(e.clientX, e.clientY, e.movementX * 50, e.movementY * 50)
+    const mide = () => L?.mide()
+    addEventListener('resize', mide)
+    addEventListener('pointermove', mueve, { passive: true })
+    return () => { removeEventListener('pointermove', mueve); removeEventListener('resize', mide); if (L) L.oculta = true }
+  }, [])
+  return <canvas ref={c} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', background: 'linear-gradient(#120d09 30%, #c26f05 31%, #2e0d02)' }} />
+}
+export function Entrar() {
+  const codigo = new URLSearchParams(location.search).get('invitacion')
+  const [i, ponI] = useState(null)
+  const [va, pon] = useState(false)
+  const [error, mal] = useState(null)
+  useEffect(() => { if (codigo) funcionPublica('equipo', { que: 'ver', codigo }).then(ponI, (e) => mal(e.message)) }, [])
+  const manda = async (e) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    pon(true)
+    mal(null)
+    try {
+      if (i) await funcionPublica('equipo', { que: 'entrar', codigo, correo: f.get('correo'), clave: f.get('clave') })
+      await entra(f.get('correo'), f.get('clave'))
+      if (codigo) history.replaceState(null, '', location.pathname + '#/pedidos')
+    } catch (x) { mal(x.message); pon(false) }
+  }
+  return (
+    <main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', padding: 20 }}>
+      <Fondo />
+      <form className="tarjeta" onSubmit={manda} style={{ position: 'relative', width: 'min(400px, 100%)', padding: '30px 26px 26px', display: 'grid', gap: 18 }}>
+        <span className="oro" role="img" aria-label="Fragante" style={{ width: 148 }}><style>{'form svg{fill:currentColor;stroke:none;width:100%;height:auto;overflow:visible}'}</style><span dangerouslySetInnerHTML={{ __html: logo }} /></span>
+        <h1 className="titulo" style={{ fontSize: 32 }}>{i ? `Hola, ${i.nombre}` : 'Entra a tu negocio'}</h1>
+        {i && <p className="nota">Te invitaron al equipo. Escoge con qué correo y contraseña vas a entrar.</p>}
+        <Campo t="Correo" name="correo" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" required />
+        <Campo t="Contraseña" name="clave" type="password" autoComplete={i ? 'new-password' : 'current-password'} minLength={i ? 8 : undefined} ayuda={i ? '8 letras o más.' : undefined} required />
+        {error && <p className="aviso mal" role="alert">{error}</p>}
+        <Boton tipo="pri todo" type="submit" va={va}>{va ? 'Entrando…' : i ? 'Crear mi cuenta' : 'Entrar'}</Boton>
+      </form>
+    </main>
+  )
+}
