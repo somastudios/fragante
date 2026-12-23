@@ -22,6 +22,7 @@ S.v = vitrinaDeAntes()
 $('.marca').innerHTML = LOGO
 S.L = creaLiquido($('#frasco'), { manual: S.manual, calma: S.calma, alCuadro, tapado })
 raiz.classList.toggle('vivo', !!S.L)
+raiz.classList.toggle('sin-motor', !S.L)
 if (!S.manual) prepara()
 // si la liga trae un perfume, la página abre con ese
 const pedidoEnLiga = () => { const id = decodeURIComponent(location.hash.slice(1)); return S.v.perfumes.findIndex((p) => p.id === id) }
@@ -204,6 +205,7 @@ const i0 = pedidoEnLiga()
 if (i0 >= 0) S.viendo = i0
 mideTodo()
 if (i0 >= 0) pasaA(i0, true)
+if (!S.L) import('./llano.js').then((m) => { m.monta(); S.decant = m.decant; pintaCajita() })
 if (S.L) {
   S.L.alVolver = () => { olvida(); mideTodo(); S.servidos.forEach((f) => (f.tEtiqueta = null)); pintaCajita() }
   S.L.nivel(S.calma || S.manual ? 0.895 : 0.02, true)

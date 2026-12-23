@@ -58,7 +58,7 @@ function quita(i, li) {
 export function ponFrasquitos() {
   const ver = S.cajita.filter((x) => !x.completo).slice(-5)
   const vacios = ver.length ? [] : [3, 10, 5] // vacía, la esperan tres frasquitos, uno de cada tamaño
-  $('#puestos').replaceChildren(...ver.map((x, i) => el('button', { type: 'button', 'aria-label': `Rociar ${delPerfume(x.id).nombre}`, onclick: () => rocia(i) })), ...vacios.map(() => el('i', { onclick: () => $('#regresa').click() })))
+  $('#puestos').replaceChildren(...ver.map((x, i) => el('button', { type: 'button', 'aria-label': `Rociar ${delPerfume(x.id).nombre}`, onclick: () => rocia(i) }, S.decant?.(delPerfume(x.id).color, x.ml / 10, delPerfume(x.id).nombre))), ...vacios.map(() => el('i', { onclick: () => $('#regresa').click() })))
   if (!S.L) return
   const antes = enCajita.splice(0)
   for (const ml of vacios) {

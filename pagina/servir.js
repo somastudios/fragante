@@ -63,14 +63,14 @@ export function empieza(f, hasta = null) {
   if (f.estado === 'tirando') terminaFinal(f)
   if (f.estado === 'lleno' || f.estado === 'cerrando') Object.assign(f, { ml: 0, etiqueta: 0 })
   if (hasta && f.ml >= hasta) return cierra(f, hasta)
-  if (!S.L) return sinVidrio(f, hasta || 5)
+  if (!S.L && !S.llano) return sinVidrio(f, hasta || 5)
   f.estado = 'sirviendo'
   f.hasta = hasta
   f.reloj = 0
   f.corona = false
   f.art.querySelector('.dice').textContent = hasta ? `Sirviendo ${hasta} ml.` : 'Suelta cuando quieras, se ajusta al tamaño más cercano.'
   document.documentElement.classList.toggle('suena', suena.encendido)
-  S.L.despierta()
+  S.L ? S.L.despierta() : S.llano.corre(f)
 }
 export function suelta(f) {
   if (f.estado !== 'sirviendo' || f.hasta) return
@@ -78,6 +78,7 @@ export function suelta(f) {
   if (t > f.ml) f.hasta = t // le falta poquito: termina de llegar
   else cierra(f, t)
 }
+export { cierra as cierraEn }
 function cierra(f, t) {
   f.estado = 'cerrando'
   f.de = { ml: f.ml, alto: f.alto, a: t }
@@ -91,7 +92,7 @@ export function vacia(f, cual) {
   f.hasta = null
   if (!S.L || S.calma) {
     f.estado = 'vacio'
-    if (!S.L) f.ml = 0
+    if (!S.L) { f.ml = 0; f.barra.style.setProperty('--v', '0%'); S.llano?.acomoda() }
     return refresca(f)
   }
   f.estado = 'tirando'
@@ -113,13 +114,15 @@ function guardaEnCajita(f) {
     guardaCajita()
     f.ml = 0
     f.estado = 'vacio'
+    f.barra.style.setProperty('--v', '0%')
     alGuardar(f)
+    S.llano?.acomoda()
     return refresca(f)
   }
   f.estado = 'guardando'
   f.reloj = 0
 }
-// Sin WebGL la tienda funciona igual, nada más no se ve servir.
+// Mientras llega la versión sin motor, tocar un tamaño lo sirve de una vez.
 function sinVidrio(f, ml) {
   f.ml = ajusta(ml, quedan(f.p))
   f.estado = 'lleno'
@@ -237,10 +240,12 @@ export function refrescaTodo() {
 export function dondeVa() {
   const n = S.v.perfumes.length
   $('#cual').textContent = `${S.viendo + 1} de ${n}`
+  $('#cual').setAttribute('aria-label', `${S.viendo + 1} de ${n}, ver todos los perfumes`)
   $$('[data-pasa]').forEach((b) => (b.disabled = !S.v.perfumes[S.viendo + +b.dataset.pasa]))
   // solo se tocan las dos que cambian: escribir el mismo valor en las 33 las recalcula todas
   S.servidos.forEach((f, i) => { const no = i !== S.viendo; if (f.art.inert !== no) f.art.inert = no })
   pinteColores()
+  S.llano?.acomoda()
 }
 /** Los detalles de la página (botones, casillas, el dibujo de las dudas) toman el color del perfume. Cambiarlo recalcula
     todo el documento, así que espera a que dejes de deslizar. El líquido lo pinta el motor y no pasa por aquí. */

@@ -461,7 +461,7 @@ header, #inicio { transition: opacity 0.9s; }
   .dichos { margin-top: 46svh; display: grid; gap: 14px; }
   .dichos li { position: static; opacity: 1; translate: none; }
 }
-:root:not(.vivo) .flotan, :root:not(.vivo) #decant .partes { display: none; }
+:root:not(.vivo) #decant .partes { display: none; }
 :root:not(.vivo) #decant { height: auto; }
 :root:not(.vivo) .fijo { position: relative; height: auto; padding-bottom: 60px; }
 :root:not(.vivo) .dichos { display: grid; gap: 12px; margin-top: 30px; }
