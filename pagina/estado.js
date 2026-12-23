@@ -8,7 +8,21 @@ export const suave = (t) => ((t = tope(t, 0, 1)), t * t * (3 - 2 * t))
 export const tramo = (t, a, b) => suave((t - a) / (b - a))
 export const num = (x, d = 0) => x.toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d })
 export const ancha = () => innerWidth >= 900
+/** Para lo que puede esperar a que el celular no esté ocupado. */
+export const enRato = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 6000 }) : setTimeout(f, 1500))
 export const aprox = (dt, k) => 1 - Math.exp(-dt * k) // cuánto se acerca algo a su lugar en dt segundos
+/** Abrir una hoja hace que el celular recalcule toda la página. Primero contesta oscureciendo la pantalla y luego la abre. */
+export function abreHoja(d, luego) {
+  if (d.open) return luego?.()
+  const { classList } = document.documentElement
+  classList.add('abre')
+  d.quiere = true
+  requestAnimationFrame(() => setTimeout(() => {
+    classList.remove('abre')
+    if (d.quiere && !d.open) { d.showModal(); luego?.() }
+  }))
+}
+export function cierraHoja(d) { d.quiere = false; if (d.open) d.close() }
 const q = new URLSearchParams(location.search)
 
 export const S = {

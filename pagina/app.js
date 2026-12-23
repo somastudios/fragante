@@ -1,5 +1,5 @@
 /* App · el arranque. Primero se ve la página con la última vitrina que conoce; lo de hoy llega después. */
-import { $, $$, S, tope, guarda, guardaCajita, leeCajita, delPerfume, ancha, dice } from './estado.js'
+import { $, $$, S, tope, guarda, guardaCajita, leeCajita, delPerfume, ancha, dice, enRato } from './estado.js'
 import { creaLiquido } from '../motor/liquido.js'
 import { SIMULADO, vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
 import { cuadra, mideTodo, olvida, medidas, tapado } from './escena.js'
@@ -7,7 +7,7 @@ import { creaServidos, refrescaTodo, pasaA, suelta, empieza, cuandoGuarde, cuand
 import { creaCajita, pintaCajita, llego } from './cajita.js'
 import { creaCompletos } from './completos.js'
 import { creaNariz, ve } from './nariz.js'
-import { abreRepisa, cuandoNoHalle } from './repisa.js'
+import { abreRepisa, preparaRepisa, cuandoNoHalle } from './repisa.js'
 import { pregunta, buscan, miDecant, privacidad } from './aparte.js'
 import { seguimiento } from './pedido.js'
 import { suena } from './sonido.js'
@@ -71,6 +71,7 @@ S.actualiza = async () => {
   pasaA(i, true)
   pintaCajita()
   $('#repisa').replaceChildren()
+  enRato(preparaRepisa)
 }
 
 // ── Cada cuadro ───────────────────────────────────────────────────────────────────────────────
@@ -233,6 +234,7 @@ else if (q.get('pedido')) {
 }
 else if (q.get('d')) miDecant(q.get('d'), (p, ml) => { ve(p); setTimeout(() => empieza(S.servidos[S.v.perfumes.indexOf(p)], ml), 900) })
 if (!S.manual) {
+  enRato(preparaRepisa)
   S.primera = S.actualiza()
   reintenta(llego)
   if ('serviceWorker' in navigator && import.meta.env.PROD && !SIMULADO) navigator.serviceWorker.register('./sw.js').catch(() => {})

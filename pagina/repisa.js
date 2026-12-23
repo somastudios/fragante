@@ -1,5 +1,5 @@
 /* La repisa · todos los frascos parados juntos, con buscador. */
-import { $, $$, S, el, foto, quedan, num } from './estado.js'
+import { $, $$, S, el, foto, quedan, num, abreHoja } from './estado.js'
 import { pesos } from '../compartido/cuentas.js'
 import { pasaA } from './servir.js'
 import { suena } from './sonido.js'
@@ -15,14 +15,23 @@ let d
 let alNoHallar = () => {}
 export const cuandoNoHalle = (x) => (alNoHallar = x)
 
-export function abreRepisa() {
+const niveles = () => S.v.perfumes.map(quedan).join()
+let pintados = ''
+/** Se arma en un rato libre, para que al tocar la lupa ya nada más se abra. */
+export function preparaRepisa() {
   d = $('#repisa')
+  if (d.firstChild && (d.open || pintados === niveles())) return
   if (!d.firstChild) arma()
   pinta()
-  d.showModal()
-  S.L && (S.L.oculta = true)
+}
+export function abreRepisa() {
+  d = $('#repisa')
   suena.toca(1250)
-  if (!S.conDedo) $('input', d).focus()
+  abreHoja(d, () => {
+    preparaRepisa()
+    S.L && (S.L.oculta = true)
+    if (!S.conDedo) $('input', d).focus()
+  })
 }
 function arma() {
   const cierra = () => d.close()
@@ -39,6 +48,7 @@ function arma() {
   d.addEventListener('close', () => S.L && (S.L.oculta = false, S.L.despierta()))
 }
 function pinta() {
+  pintados = niveles()
   for (const b of $$('.filtros button', d)) b.setAttribute('aria-pressed', String(f[b.dataset.g] === b.dataset.v))
   const palabras = liso(f.q).split(/\s+/).filter(Boolean)
   const lista = S.v.perfumes.map((p, i) => [p, i]).filter(([p]) => {

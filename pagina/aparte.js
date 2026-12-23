@@ -1,5 +1,5 @@
 /* Aparte · una etiqueta que se despega y se pone enfrente: preguntas, regalos y seguimiento. */
-import { $, S, el, delPerfume, dice, num } from './estado.js'
+import { $, S, el, delPerfume, dice, num, abreHoja, cierraHoja } from './estado.js'
 import { liga, soloDiez, pesos } from '../compartido/cuentas.js'
 import { rpc, Falla } from './tienda.js'
 import { suena } from './sonido.js'
@@ -12,9 +12,9 @@ export function abreAparte(titulo, cosas) {
   d.replaceChildren(el('div', { clase: 'etiqueta' }, el('button', { clase: 'cierra', type: 'button', 'aria-label': 'Cerrar', onclick: () => d.close() }, '×'), titulo && el('h2', {}, titulo), cosas))
   d.onclick = (e) => e.target === d && d.close()
   d.addEventListener('close', fin)
-  if (!d.open) d.showModal()
+  abreHoja(d)
   suena.papel()
-  return { cierra: () => d.close(), alCerrar: (f) => (alCerrar = f) }
+  return { cierra: () => cierraHoja(d), alCerrar: (f) => (alCerrar = f) }
 }
 const campo = (id, texto, at) => el('div', { clase: 'campo' }, el('label', { for: 'q-' + id }, texto), el('input', { id: 'q-' + id, name: id, ...at }))
 const wa = (t) => liga(S.v.negocio.whatsapp, t)

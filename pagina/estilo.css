@@ -346,6 +346,8 @@ footer .liga { min-height: 44px; font-size: inherit; font-weight: inherit; }
 
 /* ── La repisa ── */
 dialog { border: 0; padding: 0; color: inherit; }
+.abre::after { content: ''; position: fixed; z-index: 40; inset: 0; background: rgb(5 3 2 / 0.55); pointer-events: none; animation: apaga 0.12s; } /* lo primero que se ve al tocar */
+@keyframes apaga { from { opacity: 0; } }
 #repisa { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; background: radial-gradient(120% 60% at 50% 0, #2a1c0f, #0b0806 70%); overflow-y: auto; overscroll-behavior: contain; }
 #repisa::backdrop, #aparte::backdrop { background: rgb(5 3 2 / 0.72); }
 #repisa[open] { animation: baja 0.42s var(--salida); }
