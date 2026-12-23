@@ -1,0 +1,1672 @@
+[
+ {
+  "id": "odyssey-mega",
+  "nombre": "Odyssey Mega",
+  "casa": "Armaf",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "dia",
+  "familias": [
+   "fresco",
+   "citrico",
+   "aromatico"
+  ],
+  "notas": {
+   "salida": [
+    "jengibre",
+    "bergamota",
+    "naranja",
+    "limón"
+   ],
+   "corazon": [
+    "piña",
+    "salvia",
+    "enebro",
+    "geranio"
+   ],
+   "fondo": [
+    "almizcle",
+    "cedro",
+    "vetiver",
+    "haba tonka"
+   ]
+  },
+  "precios": {
+   "3": 50,
+   "5": 70,
+   "10": 100
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 64,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 675,
+   "h": 1040,
+   "mm": 107
+  },
+  "vivo": "#ffdb00",
+  "fuentes": [
+   "https://www.parfumo.com/Perfumes/Armaf/odyssey-mega",
+   "https://www.olfastory.com/en/perfume/armaf-odyssey-mega"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. La salida incluye además menta. El amarillo de la funda no dice nada del líquido."
+ },
+ {
+  "id": "odyssey-mandarin-sky",
+  "nombre": "Odyssey Mandarin Sky",
+  "casa": "Armaf",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "ambos",
+  "familias": [
+   "dulce",
+   "citrico",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "mandarina",
+    "naranja",
+    "azafrán",
+    "salvia"
+   ],
+   "corazon": [
+    "caramelo",
+    "haba tonka",
+    "cempasúchil"
+   ],
+   "fondo": [
+    "ambroxan",
+    "cedro",
+    "vetiver"
+   ]
+  },
+  "precios": {
+   "3": 50,
+   "5": 70,
+   "10": 100
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 58,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 686,
+   "h": 1040,
+   "mm": 105
+  },
+  "vivo": "#ff8f00",
+  "fuentes": [
+   "https://www.parfumo.com/Perfumes/Armaf/odyssey-mandarin-sky",
+   "https://www.olfastory.com/en/perfume/armaf-odyssey-mandarin-sky"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. Existen versiones Elixir y Vintage con otras notas; perfume.com publica una pirámide distinta."
+ },
+ {
+  "id": "club-de-nuit-urban-man-elixir",
+  "nombre": "Club de Nuit Urban Man Elixir",
+  "casa": "Armaf",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "ambos",
+  "familias": [
+   "aromatico",
+   "especiado",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "bergamota",
+    "pimienta rosa",
+    "jazmín",
+    "flor de azahar"
+   ],
+   "corazon": [
+    "lavanda",
+    "elemí",
+    "geranio",
+    "azafrán"
+   ],
+   "fondo": [
+    "ambroxan",
+    "ámbar",
+    "pachulí",
+    "cedro"
+   ]
+  },
+  "precios": {
+   "3": 50,
+   "5": 75,
+   "10": 120
+  },
+  "frasco_ml": 105,
+  "quedan_ml": 71,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 629,
+   "h": 1040,
+   "mm": 111
+  },
+  "vivo": "#5c5355",
+  "fuentes": [
+   "https://filledwithbarakah.com/products/club-de-nuit-urban-man-elixir-eau-de-parfum-30ml-by-armaf",
+   "https://www.parfumo.com/Perfumes/Armaf/club-de-nuit-urban-man-elixir",
+   "https://www.olfastory.com/en/perfume/armaf-club-de-nuit-urban-man-elixir/bottle"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. Una ficha de FragranceNet da notas distintas."
+ },
+ {
+  "id": "fakhar-black",
+  "nombre": "Fakhar Black",
+  "casa": "Lattafa",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "ambos",
+  "familias": [
+   "fresco",
+   "aromatico",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "manzana",
+    "bergamota",
+    "jengibre"
+   ],
+   "corazon": [
+    "lavanda",
+    "salvia",
+    "enebro",
+    "geranio"
+   ],
+   "fondo": [
+    "haba tonka",
+    "cedro",
+    "amberwood",
+    "vetiver"
+   ]
+  },
+  "precios": {
+   "3": 45,
+   "5": 65,
+   "10": 95
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 46,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 645,
+   "h": 1040,
+   "mm": 125
+  },
+  "vivo": "#5f5e68",
+  "fuentes": [
+   "https://www.lattafa-usa.com/products/fakhar-men",
+   "https://www.scento.com/perfumes/fakhar-black-lattafa",
+   "https://www.olfastory.com/en/perfume/lattafa-fakhar-black"
+  ],
+  "dudas": "El tono resultante de la mezcla de colorantes no está descrito; verificar con el frasco."
+ },
+ {
+  "id": "hawas-malibu",
+  "nombre": "Hawas Malibu",
+  "casa": "Rasasi",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "dia",
+  "familias": [
+   "frutal",
+   "dulce",
+   "fresco"
+  ],
+  "notas": {
+   "salida": [
+    "piña",
+    "naranja",
+    "toronja"
+   ],
+   "corazon": [
+    "ámbar",
+    "iris",
+    "lavanda"
+   ],
+   "fondo": [
+    "haba tonka",
+    "almizcle",
+    "pachulí",
+    "cashmeran"
+   ]
+  },
+  "precios": {
+   "3": 65,
+   "5": 90,
+   "10": 160
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 88,
+  "nivel": "ejemplo",
+  "muestra": "#58cdea",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 591,
+   "h": 1040,
+   "mm": 114
+  },
+  "vivo": "#155c62",
+  "fuentes": [
+   "https://www.parfumo.com/Perfumes/Rasasi/hawas-malibu",
+   "https://www.tjhughes.co.uk/collections/vendors/products/rasasi-hawas-malibu-eau-de-parfum-100ml"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. Algunas fichas lo venden como unisex y otras como de hombre."
+ },
+ {
+  "id": "hawas-ice",
+  "nombre": "Hawas Ice",
+  "casa": "Rasasi",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "dia",
+  "familias": [
+   "fresco",
+   "frutal",
+   "aromatico"
+  ],
+  "notas": {
+   "salida": [
+    "manzana",
+    "limón",
+    "bergamota",
+    "anís estrellado"
+   ],
+   "corazon": [
+    "ciruela",
+    "flor de azahar",
+    "cardamomo"
+   ],
+   "fondo": [
+    "musgo",
+    "madera de deriva",
+    "ámbar",
+    "almizcle"
+   ]
+  },
+  "precios": {
+   "3": 65,
+   "5": 90,
+   "10": 160
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 71,
+  "nivel": "foto",
+  "muestra": "#cac4fb",
+  "color_origen": "foto",
+  "foto": {
+   "w": 589,
+   "h": 1040,
+   "mm": 115
+  },
+  "vivo": "#41435d",
+  "fuentes": [
+   "https://www.parfumo.com/Perfumes/Rasasi/hawas-ice",
+   "https://www.olfastory.com/en/perfume/rasasi-hawas-ice"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. Algunos vendedores publican notas distintas."
+ },
+ {
+  "id": "legend-red",
+  "nombre": "Legend Red",
+  "casa": "Montblanc",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "ambos",
+  "familias": [
+   "amaderado",
+   "especiado",
+   "citrico"
+  ],
+  "notas": {
+   "salida": [
+    "naranja sanguina",
+    "toronja",
+    "cardamomo"
+   ],
+   "corazon": [
+    "cedro",
+    "salvia esclarea",
+    "bayas de enebro"
+   ],
+   "fondo": [
+    "cedro del Atlas",
+    "caoba",
+    "haba tonka"
+   ]
+  },
+  "precios": {
+   "3": 50,
+   "5": 75,
+   "10": 120
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 53,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 707,
+   "h": 1040,
+   "mm": 98
+  },
+  "vivo": "#ff0019",
+  "fuentes": [
+   "https://www.montblanc.com/en-us/legend.html",
+   "https://harrods.com/en-zw/p/montblanc-legend-red-eau-de-parfum-100ml-000000000007146718"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "boss-bottled-tonic",
+  "nombre": "Boss Bottled Tonic",
+  "casa": "Boss",
+  "concentracion": "Eau de Toilette",
+  "para": "caballero",
+  "momento": "dia",
+  "familias": [
+   "fresco",
+   "citrico",
+   "especiado"
+  ],
+  "notas": {
+   "salida": [
+    "manzana",
+    "toronja",
+    "naranja amarga",
+    "limón"
+   ],
+   "corazon": [
+    "jengibre",
+    "canela",
+    "clavo",
+    "geranio"
+   ],
+   "fondo": [
+    "vetiver",
+    "notas amaderadas"
+   ]
+  },
+  "precios": {
+   "3": 50,
+   "5": 75,
+   "10": 120
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 40,
+  "nivel": "foto",
+  "muestra": "#b6d3fb",
+  "color_origen": "foto",
+  "foto": {
+   "w": 413,
+   "h": 1040,
+   "mm": 135
+  },
+  "vivo": "#828584",
+  "fuentes": [
+   "https://www.macys.com/shop/product/hugo-boss-mens-boss-bottled-tonic-eau-de-toilette-spray-3.3-oz.?ID=4765079",
+   "https://www.escentual.com/bossbottled10/",
+   "https://www.olfastory.com/en/perfume/boss-bottled-tonic/composition"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. "
+ },
+ {
+  "id": "the-most-wanted-edt-intense",
+  "nombre": "The Most Wanted EDT Intense",
+  "casa": "Azzaro",
+  "concentracion": "Eau de Toilette Intense",
+  "para": "caballero",
+  "momento": "ambos",
+  "familias": [
+   "aromatico",
+   "fresco",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "bergamota"
+   ],
+   "corazon": [
+    "lavanda"
+   ],
+   "fondo": [
+    "musgo",
+    "acorde de licor"
+   ]
+  },
+  "precios": {
+   "3": 70,
+   "5": 100,
+   "10": 150
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 62,
+  "nivel": "ejemplo",
+  "muestra": "#fbf5d1",
+  "color_origen": "foto",
+  "foto": {
+   "w": 545,
+   "h": 1040,
+   "mm": 108
+  },
+  "vivo": "#454344",
+  "fuentes": [
+   "https://www.azzaro.com/en/fragrances/azzaro-the-most-wanted-eau-de-toilette-intense",
+   "https://theperfumeshop.com/azzaro/the-most-wanted-intense/eau-de-toilette/p/66864EDTJU"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "212-vip-black",
+  "nombre": "212 VIP Black",
+  "casa": "Carolina Herrera",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "noche",
+  "familias": [
+   "aromatico",
+   "dulce",
+   "cuero"
+  ],
+  "notas": {
+   "salida": [
+    "ajenjo"
+   ],
+   "corazon": [
+    "lavanda",
+    "cuero negro"
+   ],
+   "fondo": [
+    "vainilla",
+    "almizcle"
+   ]
+  },
+  "precios": {
+   "3": 80,
+   "5": 120,
+   "10": 210
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 61,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 443,
+   "h": 1040,
+   "mm": 143
+  },
+  "vivo": "#797575",
+  "fuentes": [
+   "https://www.carolinaherrera.com/ww/en/p-fragrance/212-vip-black",
+   "https://www.boots.com/carolina-herrera-212-vip-black-edp-50ml-10269775"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "212-nyc",
+  "nombre": "212 NYC",
+  "casa": "Carolina Herrera",
+  "concentracion": "Eau de Toilette",
+  "para": "dama",
+  "momento": "dia",
+  "familias": [
+   "floral",
+   "fresco",
+   "almizcle"
+  ],
+  "notas": {
+   "salida": [
+    "tallos de flores",
+    "bergamota"
+   ],
+   "corazon": [
+    "gardenia",
+    "jazmín"
+   ],
+   "fondo": [
+    "sándalo",
+    "almizcle"
+   ]
+  },
+  "precios": {
+   "3": 100,
+   "5": 155,
+   "10": 290
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 47,
+  "nivel": "ejemplo",
+  "muestra": "#fbf1d6",
+  "color_origen": "foto",
+  "foto": {
+   "w": 489,
+   "h": 1040,
+   "mm": 121
+  },
+  "vivo": "#d0bd98",
+  "fuentes": [
+   "https://www.carolinaherrera.com/us/en/p-fragrance/212-nyc"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "the-one-gold",
+  "nombre": "The One Gold",
+  "casa": "Dolce & Gabbana",
+  "concentracion": "Eau de Parfum Intense",
+  "para": "dama",
+  "momento": "noche",
+  "familias": [
+   "floral",
+   "frutal",
+   "oriental"
+  ],
+  "notas": {
+   "salida": [
+    "ciruela",
+    "mandarina",
+    "pimienta rosa"
+   ],
+   "corazon": [
+    "rosa",
+    "jazmín",
+    "lirio de los valles"
+   ],
+   "fondo": [
+    "vainilla",
+    "pachulí",
+    "almizcle blanco"
+   ]
+  },
+  "precios": {
+   "3": 100,
+   "5": 155,
+   "10": 300
+  },
+  "frasco_ml": 75,
+  "quedan_ml": 39,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 895,
+   "h": 935,
+   "mm": 76
+  },
+  "vivo": "#d0af5b",
+  "fuentes": [
+   "https://dolcegabbana.com/en-gb/beauty/perfumes-for-her/the-one/the-one-gold-eau-de-parfum-intense---VT00LWVT0009V000.html",
+   "https://www.myer.com.au/p/dolce-gabbana-fragrance-the-one-gold-edp-intense-75ml",
+   "https://www.olfastory.com/parfum/one-gold/composition"
+  ],
+  "dudas": "La marca solo destaca ciruela, rosa y jazmín; la pirámide ampliada es de Myer/Olfastory."
+ },
+ {
+  "id": "club-de-nuit-woman",
+  "nombre": "Club de Nuit Woman",
+  "casa": "Armaf",
+  "concentracion": "Eau de Parfum",
+  "para": "dama",
+  "momento": "ambos",
+  "familias": [
+   "floral",
+   "frutal"
+  ],
+  "notas": {
+   "salida": [
+    "bergamota",
+    "toronja",
+    "durazno",
+    "naranja"
+   ],
+   "corazon": [
+    "rosa",
+    "jazmín",
+    "geranio",
+    "lichi"
+   ],
+   "fondo": [
+    "pachulí",
+    "almizcle",
+    "vainilla",
+    "vetiver"
+   ]
+  },
+  "precios": {
+   "3": 40,
+   "5": 60,
+   "10": 100
+  },
+  "frasco_ml": 105,
+  "quedan_ml": 74,
+  "nivel": "foto",
+  "muestra": "#fbc79e",
+  "color_origen": "foto",
+  "foto": {
+   "w": 619,
+   "h": 1040,
+   "mm": 113
+  },
+  "vivo": "#c49968",
+  "fuentes": [
+   "https://www.scento.com/perfumes/club-de-nuit-woman-armaf.md"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. No confundir con Club de Nuit Intense Woman."
+ },
+ {
+  "id": "yara",
+  "nombre": "Yara",
+  "casa": "Lattafa",
+  "concentracion": "Eau de Parfum",
+  "para": "dama",
+  "momento": "ambos",
+  "familias": [
+   "dulce",
+   "frutal",
+   "floral"
+  ],
+  "notas": {
+   "salida": [
+    "orquídea",
+    "heliotropo",
+    "mandarina"
+   ],
+   "corazon": [
+    "acorde gourmand",
+    "frutas tropicales"
+   ],
+   "fondo": [
+    "vainilla",
+    "almizcle",
+    "sándalo"
+   ]
+  },
+  "precios": {
+   "3": 50,
+   "5": 70,
+   "10": 100
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 55,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 450,
+   "h": 1040,
+   "mm": 133
+  },
+  "vivo": "#eabac8",
+  "fuentes": [
+   "https://www.lattafa-usa.com/products/yara",
+   "https://www.olfastory.com/en/perfume/yara"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "yara-moi",
+  "nombre": "Yara Moi",
+  "casa": "Lattafa",
+  "concentracion": "Eau de Parfum",
+  "para": "dama",
+  "momento": "ambos",
+  "familias": [
+   "dulce",
+   "floral",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "jazmín",
+    "durazno"
+   ],
+   "corazon": [
+    "caramelo",
+    "ámbar"
+   ],
+   "fondo": [
+    "pachulí",
+    "sándalo"
+   ]
+  },
+  "precios": {
+   "3": 50,
+   "5": 70,
+   "10": 100
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 82,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 448,
+   "h": 1040,
+   "mm": 137
+  },
+  "vivo": "#8b7344",
+  "fuentes": [
+   "https://www.fragrancex.com/products/lattafa/lattafa-yara-moi-perfume",
+   "https://www.scento.com/perfumes/yara-moi-lattafa"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. Looliacloset y Olfastory publican una salida distinta (pera, pimienta rosa, grosella negra); revisar contra la caja."
+ },
+ {
+  "id": "9pm-night-out",
+  "nombre": "9PM Night Out",
+  "casa": "Afnan",
+  "concentracion": "Extrait de Parfum",
+  "para": "unisex",
+  "momento": "noche",
+  "familias": [
+   "dulce",
+   "frutal",
+   "especiado"
+  ],
+  "notas": {
+   "salida": [
+    "pitahaya",
+    "bergamota",
+    "coñac",
+    "lavanda"
+   ],
+   "corazon": [
+    "cardamomo",
+    "gamuza",
+    "toffee",
+    "cedro"
+   ],
+   "fondo": [
+    "haba tonka",
+    "akigalawood",
+    "ambrofix",
+    "pachulí"
+   ]
+  },
+  "precios": {
+   "3": 70,
+   "5": 110,
+   "10": 180
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 90,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 459,
+   "h": 1040,
+   "mm": 143
+  },
+  "vivo": "#716359",
+  "fuentes": [
+   "https://afnan.com/products/9pm-night-out",
+   "https://www.fragrantica.com/perfume/Afnan/9-PM-Night-Out-123313.html",
+   "https://www.olfastory.com/en/perfume/afnan-9pm-night-out/bottle"
+  ],
+  "dudas": "La salida oficial incluye además manzana."
+ },
+ {
+  "id": "9pm",
+  "nombre": "9PM",
+  "casa": "Afnan",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "noche",
+  "familias": [
+   "dulce",
+   "especiado",
+   "oriental"
+  ],
+  "notas": {
+   "salida": [
+    "manzana",
+    "canela",
+    "lavanda",
+    "bergamota"
+   ],
+   "corazon": [
+    "flor de azahar",
+    "lirio de los valles"
+   ],
+   "fondo": [
+    "vainilla",
+    "haba tonka",
+    "ámbar",
+    "pachulí"
+   ]
+  },
+  "precios": {
+   "3": 50,
+   "5": 70,
+   "10": 100
+  },
+  "frasco_ml": 150,
+  "quedan_ml": 141,
+  "nivel": "foto",
+  "muestra": "#f9fbe8",
+  "color_origen": "foto",
+  "foto": {
+   "w": 426,
+   "h": 1040,
+   "mm": 165
+  },
+  "vivo": "#d6cab0",
+  "fuentes": [
+   "https://afnan.com/products/9-pm"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "9am-dive",
+  "nombre": "9AM Dive",
+  "casa": "Afnan",
+  "concentracion": "Eau de Parfum",
+  "para": "unisex",
+  "momento": "dia",
+  "familias": [
+   "fresco",
+   "citrico",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "limón",
+    "menta",
+    "pimienta rosa",
+    "grosella negra"
+   ],
+   "corazon": [
+    "manzana",
+    "incienso",
+    "cedro"
+   ],
+   "fondo": [
+    "pachulí",
+    "jazmín",
+    "jengibre",
+    "sándalo"
+   ]
+  },
+  "precios": {
+   "3": 50,
+   "5": 70,
+   "10": 100
+  },
+  "frasco_ml": 150,
+  "quedan_ml": 143,
+  "nivel": "foto",
+  "muestra": "#5efbf7",
+  "color_origen": "foto",
+  "foto": {
+   "w": 422,
+   "h": 1040,
+   "mm": 148
+  },
+  "vivo": "#25b3c1",
+  "fuentes": [
+   "https://uk.afnan.com/products/9-am-dive"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "9am-pour-femme",
+  "nombre": "9AM Pour Femme",
+  "casa": "Afnan",
+  "concentracion": "Eau de Parfum",
+  "para": "dama",
+  "momento": "dia",
+  "familias": [
+   "frutal",
+   "citrico",
+   "almizcle"
+  ],
+  "notas": {
+   "salida": [
+    "mandarina",
+    "bergamota",
+    "toronja"
+   ],
+   "corazon": [
+    "grosella negra",
+    "frambuesa"
+   ],
+   "fondo": [
+    "almizcle",
+    "ámbar",
+    "naranja"
+   ]
+  },
+  "precios": {
+   "3": 45,
+   "5": 60,
+   "10": 100
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 93,
+  "nivel": "foto",
+  "muestra": "#fbedd6",
+  "color_origen": "foto",
+  "foto": {
+   "w": 501,
+   "h": 1040,
+   "mm": 124
+  },
+  "vivo": "#fe566f",
+  "fuentes": [
+   "https://us.afnan.com/products/9-am-pour-femme",
+   "https://www.afnaneurope.com/products/9-am-pour-femme"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "212-men",
+  "nombre": "212 Men",
+  "casa": "Carolina Herrera",
+  "concentracion": "Eau de Toilette",
+  "para": "caballero",
+  "momento": "dia",
+  "familias": [
+   "fresco",
+   "aromatico",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "hojas cítricas",
+    "césped recién cortado"
+   ],
+   "corazon": [
+    "gardenia",
+    "lavanda"
+   ],
+   "fondo": [
+    "sándalo",
+    "almizcle"
+   ]
+  },
+  "precios": {
+   "3": 75,
+   "5": 110,
+   "10": 200
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 36,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 421,
+   "h": 1040,
+   "mm": 121
+  },
+  "vivo": "#787e94",
+  "fuentes": [
+   "https://www.carolinaherrera.com/br/en/p-fragrance/212-nyc-men",
+   "https://www.fragrantica.com/perfume/Carolina-Herrera/212-Men-297.html"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "9pm-pour-femme",
+  "nombre": "9PM Pour Femme",
+  "casa": "Afnan",
+  "concentracion": "Eau de Parfum",
+  "para": "dama",
+  "momento": "noche",
+  "familias": [
+   "frutal",
+   "floral",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "manzana",
+    "naranja",
+    "frambuesa",
+    "violeta"
+   ],
+   "corazon": [
+    "rosa",
+    "iris",
+    "jazmín",
+    "peonía"
+   ],
+   "fondo": [
+    "ciprés",
+    "pino",
+    "cedro",
+    "ámbar"
+   ]
+  },
+  "precios": {
+   "3": 45,
+   "5": 60,
+   "10": 100
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 92,
+  "nivel": "foto",
+  "muestra": "#fbe9b4",
+  "color_origen": "foto",
+  "foto": {
+   "w": 506,
+   "h": 1040,
+   "mm": 131
+  },
+  "vivo": "#998264",
+  "fuentes": [
+   "https://www.perfume.com/afnan/afnan-9pm-pour-femme/women-perfume",
+   "https://www.parfumo.com/Perfumes/Afnan_Perfumes/9pm-pour-femme"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. Xpressions publica otra pirámide."
+ },
+ {
+  "id": "born-in-roma-intense",
+  "nombre": "Born in Roma Intense",
+  "casa": "Valentino",
+  "concentracion": "Eau de Parfum Intense",
+  "para": "caballero",
+  "momento": "noche",
+  "familias": [
+   "dulce",
+   "aromatico",
+   "oriental"
+  ],
+  "notas": {
+   "salida": [
+    "vainilla"
+   ],
+   "corazon": [
+    "lavandín"
+   ],
+   "fondo": [
+    "vetiver ahumado"
+   ]
+  },
+  "precios": {
+   "3": 150,
+   "5": 230,
+   "10": 400
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 38,
+  "nivel": "ejemplo",
+  "muestra": "#fb8982",
+  "color_origen": "foto",
+  "foto": {
+   "w": 597,
+   "h": 1040,
+   "mm": 108
+  },
+  "vivo": "#6f5457",
+  "fuentes": [
+   "https://johnlewis.com/valentino-born-in-roma-uomo-eau-de-parfum-intense/p110031243",
+   "https://www.olfastory.com/en/perfume/born-rome-intense-uomo/ingredients"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. Sephora UK invierte corazón y fondo. El color se leyó en el resumen de búsqueda de la reseña, no abriendo la página."
+ },
+ {
+  "id": "le-beau-le-parfum",
+  "nombre": "Le Beau Le Parfum",
+  "casa": "Jean Paul Gaultier",
+  "concentracion": "Eau de Parfum Intense",
+  "para": "caballero",
+  "momento": "ambos",
+  "familias": [
+   "dulce",
+   "frutal",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "piña",
+    "jengibre",
+    "madera de coco"
+   ],
+   "corazon": [
+    "haba tonka"
+   ],
+   "fondo": [
+    "sándalo",
+    "ámbar gris"
+   ]
+  },
+  "precios": {
+   "3": 110,
+   "5": 160,
+   "10": 310
+  },
+  "frasco_ml": 125,
+  "quedan_ml": 57,
+  "nivel": "ejemplo",
+  "muestra": "#a9e3bd",
+  "color_origen": "fuente",
+  "foto": {
+   "w": 475,
+   "h": 1040,
+   "mm": 137
+  },
+  "vivo": "#47594e",
+  "fuentes": [
+   "https://www.jeanpaulgaultier.com/ww/en/fragrances/range-le-beau/le-beau-le-parfum-eau-de-parfum-intense",
+   "https://www.olfastory.com/en/perfume/le-beau-le-parfum/ingredients"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "eros-flame",
+  "nombre": "Eros Flame",
+  "casa": "Versace",
+  "concentracion": "Eau de Parfum",
+  "para": "caballero",
+  "momento": "ambos",
+  "familias": [
+   "citrico",
+   "especiado",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "chinotto",
+    "pimienta negra",
+    "mandarina",
+    "limón"
+   ],
+   "corazon": [
+    "madera de pimienta",
+    "geranio",
+    "rosa"
+   ],
+   "fondo": [
+    "haba tonka",
+    "vainilla",
+    "sándalo",
+    "cedro de Texas"
+   ]
+  },
+  "precios": {
+   "3": 90,
+   "5": 130,
+   "10": 230
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 49,
+  "nivel": "ejemplo",
+  "muestra": "#ecdca0",
+  "color_origen": "fuente",
+  "foto": {
+   "w": 759,
+   "h": 1040,
+   "mm": 96
+  },
+  "vivo": "#7d252a",
+  "fuentes": [
+   "https://www.johnlewis.com/versace-eros-flame-eau-de-parfum/p3933448",
+   "https://www.lookfantastic.com/p/versace-eros-flame-eau-de-parfum-100ml/12038632/"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. El fondo completo suma pachulí, vetiver y musgo de roble."
+ },
+ {
+  "id": "good-girl-blush",
+  "nombre": "Good Girl Blush",
+  "casa": "Carolina Herrera",
+  "concentracion": "Eau de Parfum",
+  "para": "dama",
+  "momento": "ambos",
+  "familias": [
+   "floral",
+   "dulce",
+   "oriental"
+  ],
+  "notas": {
+   "salida": [
+    "bergamota",
+    "almendra amarga"
+   ],
+   "corazon": [
+    "ylang-ylang",
+    "peonía"
+   ],
+   "fondo": [
+    "vainilla",
+    "haba tonka"
+   ]
+  },
+  "precios": {
+   "3": 120,
+   "5": 180,
+   "10": 300
+  },
+  "frasco_ml": 80,
+  "quedan_ml": 31,
+  "nivel": "ejemplo",
+  "muestra": "#f2c4cc",
+  "color_origen": "fuente",
+  "foto": {
+   "w": 533,
+   "h": 1040,
+   "mm": 122
+  },
+  "vivo": "#df96a2",
+  "fuentes": [
+   "https://www.carolinaherrera.com/ww/it/editorial/fragrances-goodgirl-blush",
+   "https://www.parfumo.com/Perfumes/Carolina_Herrera/good-girl-blush-eau-de-parfum"
+  ],
+  "dudas": null
+ },
+ {
+  "id": "bad-boy-cobalt",
+  "nombre": "Bad Boy Cobalt",
+  "casa": "Carolina Herrera",
+  "concentracion": "Eau de Parfum Électrique",
+  "para": "caballero",
+  "momento": "noche",
+  "familias": [
+   "aromatico",
+   "especiado",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "pimienta rosa",
+    "lavanda"
+   ],
+   "corazon": [
+    "geranio",
+    "ciruela negra"
+   ],
+   "fondo": [
+    "acorde de trufa",
+    "vetiver"
+   ]
+  },
+  "precios": {
+   "3": 90,
+   "5": 140,
+   "10": 240
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 66,
+  "nivel": "ejemplo",
+  "muestra": "#e3e8fb",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 488,
+   "h": 1040,
+   "mm": 150
+  },
+  "vivo": "#3b496b",
+  "fuentes": [
+   "https://www.carolinaherrera.com/de/en/p-fragrance/badboy-cobalt",
+   "https://www.ulta.com/p/bad-boy-cobalt-eau-de-parfum-pimprod2031339"
+  ],
+  "dudas": "La única lista de ingredientes hallada es del Cobalt Elixir (otro producto)."
+ },
+ {
+  "id": "light-blue",
+  "nombre": "Light Blue",
+  "casa": "Dolce & Gabbana",
+  "concentracion": "Eau de Toilette",
+  "para": "dama",
+  "momento": "dia",
+  "familias": [
+   "fresco",
+   "citrico",
+   "floral"
+  ],
+  "notas": {
+   "salida": [
+    "limón de Sicilia",
+    "manzana Granny Smith",
+    "campanilla"
+   ],
+   "corazon": [
+    "bambú",
+    "jazmín",
+    "rosa blanca"
+   ],
+   "fondo": [
+    "cedro",
+    "ámbar",
+    "musgo blanco"
+   ]
+  },
+  "precios": {
+   "3": 90,
+   "5": 140,
+   "10": 190
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 52,
+  "nivel": "ejemplo",
+  "muestra": "#f9fbf8",
+  "color_origen": "foto",
+  "foto": {
+   "w": 434,
+   "h": 1040,
+   "mm": 137
+  },
+  "vivo": "#5d75a0",
+  "fuentes": [
+   "https://us.dolcegabbana.com/en/beauty/perfumes-for-her/light-blue/light-blue-eau-de-toilette---VP1772VP1059V000.html",
+   "https://www.olfastory.com/en/perfume/light-blue/composition"
+  ],
+  "dudas": "Otras bases dan almizcle en el fondo. La lista de ingredientes puede no ser exactamente la de la EDT."
+ },
+ {
+  "id": "yellow-diamond",
+  "nombre": "Yellow Diamond",
+  "casa": "Versace",
+  "concentracion": "Eau de Toilette",
+  "para": "dama",
+  "momento": "dia",
+  "familias": [
+   "citrico",
+   "floral",
+   "fresco"
+  ],
+  "notas": {
+   "salida": [
+    "cidra",
+    "pera",
+    "bergamota",
+    "neroli"
+   ],
+   "corazon": [
+    "ninfea",
+    "fresia",
+    "flor de azahar",
+    "mimosa"
+   ],
+   "fondo": [
+    "madera ámbar",
+    "palo santo",
+    "almizcle"
+   ]
+  },
+  "precios": {
+   "3": 80,
+   "5": 120,
+   "10": 190
+  },
+  "frasco_ml": 90,
+  "quedan_ml": 79,
+  "nivel": "foto",
+  "muestra": "#fbef81",
+  "color_origen": "foto",
+  "foto": {
+   "w": 935,
+   "h": 1024,
+   "mm": 83
+  },
+  "vivo": "#c3ae52",
+  "fuentes": [
+   "https://sephora.com/product/yellow-diamond-P307002",
+   "https://www.lookfantastic.com/p/versace-yellow-diamond-30ml-eau-de-toilette/10597224",
+   "https://www.olfastory.com/parfum/yellow-diamond/ingredients"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. "
+ },
+ {
+  "id": "cloud",
+  "nombre": "Cloud",
+  "casa": "Ariana Grande",
+  "concentracion": "Eau de Parfum",
+  "para": "dama",
+  "momento": "ambos",
+  "familias": [
+   "dulce",
+   "frutal",
+   "almizcle"
+  ],
+  "notas": {
+   "salida": [
+    "lavanda",
+    "pera",
+    "bergamota"
+   ],
+   "corazon": [
+    "crema de coco",
+    "praliné",
+    "orquídea de vainilla"
+   ],
+   "fondo": [
+    "almizcle",
+    "maderas cremosas"
+   ]
+  },
+  "precios": {
+   "3": 70,
+   "5": 100,
+   "10": 170
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 44,
+  "nivel": "ejemplo",
+  "muestra": "#91affb",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 948,
+   "h": 1040,
+   "mm": 97
+  },
+  "vivo": "#939097",
+  "fuentes": [
+   "https://www.ulta.com/p/cloud-eau-de-parfum-spray-pimprod2000100?sku=2536712",
+   "https://www.olfastory.com/en/perfume/cloud"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. Fuentes contradictorias sobre el color."
+ },
+ {
+  "id": "invictus-parfum",
+  "nombre": "Invictus Parfum",
+  "casa": "Rabanne",
+  "concentracion": "Parfum",
+  "para": "caballero",
+  "momento": "ambos",
+  "familias": [
+   "marino",
+   "aromatico",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "lavanda",
+    "pimienta rosa",
+    "acorde marino"
+   ],
+   "corazon": [
+    "jabón negro",
+    "mirto",
+    "hoja de violeta"
+   ],
+   "fondo": [
+    "sándalo",
+    "cashmeran",
+    "almizcle"
+   ]
+  },
+  "precios": {
+   "3": 90,
+   "5": 140,
+   "10": 240
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 68,
+  "nivel": "ejemplo",
+  "muestra": "#d4e1fb",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 593,
+   "h": 1040,
+   "mm": 128
+  },
+  "vivo": "#c19d71",
+  "fuentes": [
+   "https://www.rabanne.com/uk/en_GB/fragrance/p/invictus-parfum--000000000065199570",
+   "https://theperfumeshop.com/rabanne/invictus-parfum/parfum-spray/p/75880PRFJU",
+   "https://www.woolworths.co.za/prod/A-508183298"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. "
+ },
+ {
+  "id": "the-most-wanted-edp-intense",
+  "nombre": "The Most Wanted EDP Intense",
+  "casa": "Azzaro",
+  "concentracion": "Eau de Parfum Intense",
+  "para": "caballero",
+  "momento": "noche",
+  "familias": [
+   "dulce",
+   "especiado",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "cardamomo"
+   ],
+   "corazon": [
+    "acorde de toffee"
+   ],
+   "fondo": [
+    "maderas ambaradas"
+   ]
+  },
+  "precios": {
+   "3": 80,
+   "5": 110,
+   "10": 180
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 59,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 549,
+   "h": 1040,
+   "mm": 127
+  },
+  "vivo": "#3f3e46",
+  "fuentes": [
+   "https://www.azzaro.com/en/fragrances/azzaro-the-most-wanted/eau-de-parfum-intense",
+   "https://www.sephora.com/product/the-most-wanted-eau-de-parfum-intense-P503817",
+   "https://www.olfastory.com/en/perfume/most-wanted"
+  ],
+  "dudas": "El id dice 'parfum' pero la botella descrita es la EDP Intense; The Most Wanted Parfum es otro producto (con colorantes). Confirmar cuál tiene la tienda."
+ },
+ {
+  "id": "le-male-elixir",
+  "nombre": "Le Male Elixir",
+  "casa": "Jean Paul Gaultier",
+  "concentracion": "Parfum",
+  "para": "caballero",
+  "momento": "noche",
+  "familias": [
+   "dulce",
+   "aromatico",
+   "oriental"
+  ],
+  "notas": {
+   "salida": [
+    "lavanda",
+    "menta"
+   ],
+   "corazon": [
+    "vainilla",
+    "benjuí"
+   ],
+   "fondo": [
+    "haba tonka",
+    "miel",
+    "tabaco"
+   ]
+  },
+  "precios": {
+   "3": 110,
+   "5": 160,
+   "10": 300
+  },
+  "frasco_ml": 125,
+  "quedan_ml": 17,
+  "nivel": "ejemplo",
+  "muestra": "#f0c878",
+  "color_origen": "por_confirmar",
+  "foto": {
+   "w": 446,
+   "h": 1040,
+   "mm": 135
+  },
+  "vivo": "#ae7950",
+  "fuentes": [
+   "https://www.jeanpaulgaultier.com/us/en/fragrances/range-le-male/le-male-elixir-parfum",
+   "https://www.adorebeauty.com.au/p/jean-paul-gaultier/jean-paul-gaultier-le-male-elixir-125ml.html"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. La marca y las tiendas reparten las notas en niveles distintos. La URL exacta de la frase 'ámbar oscuro' no quedó identificada."
+ },
+ {
+  "id": "acqua-di-gio-profondo-parfum",
+  "nombre": "Acqua di Giò Profondo Parfum",
+  "casa": "Giorgio Armani",
+  "concentracion": "Parfum",
+  "para": "caballero",
+  "momento": "ambos",
+  "familias": [
+   "marino",
+   "aromatico",
+   "amaderado"
+  ],
+  "notas": {
+   "salida": [
+    "notas marinas",
+    "mandarina verde",
+    "bergamota"
+   ],
+   "corazon": [
+    "siempreviva",
+    "mimosa"
+   ],
+   "fondo": [
+    "cistus",
+    "pachulí",
+    "notas minerales"
+   ]
+  },
+  "precios": {
+   "3": 100,
+   "5": 150,
+   "10": 270
+  },
+  "frasco_ml": 100,
+  "quedan_ml": 73,
+  "nivel": "ejemplo",
+  "muestra": "#b5b8fb",
+  "color_origen": "foto",
+  "foto": {
+   "w": 526,
+   "h": 1040,
+   "mm": 118
+  },
+  "vivo": "#273052",
+  "fuentes": [
+   "https://www.fragrantica.com/perfume/Giorgio-Armani/Acqua-di-Gio-Profondo-Parfum-90451.html",
+   "https://escentual.com/blogs/editorial/armani-acqua-di-gio-profondo-parfum-review"
+  ],
+  "dudas": "Notas tomadas de tiendas/bases de datos, no de la marca. Las fuentes difieren bastante en el corazón."
+ }
+]
