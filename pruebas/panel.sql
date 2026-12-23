@@ -193,6 +193,7 @@ select concat_ws('|', (select count(*) from public.clientes c where c.nombre = '
 -- prueba: se fueron sus notas pero no su compra
 -- espera: 1000|
 select total_centavos || '|' || coalesce(nota, '') from public.pedidos where llave = '50000000-0000-0000-0000-000000000001';
+-- como: admin
 delete from public.pedidos where llave::text like '50000000%';
 delete from public.clientes where telefono in ('3419990002', '3419990003');
 
