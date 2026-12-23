@@ -176,6 +176,7 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 .marca.oro { background: rgb(201 151 74 / 0.22); color: var(--oro-c); }
 .marca.bien { background: rgb(127 207 155 / 0.15); color: var(--bien); }
 .marca.mal { background: rgb(255 156 134 / 0.16); color: var(--mal); }
+.gotas { display: grid; gap: 5px; flex: none; }
 .gota { flex: none; width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(160deg, var(--k0), var(--k1) 60%, var(--k2)); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); }
 .vacio { padding: 40px 22px; text-align: center; display: grid; justify-items: center; gap: 14px; color: var(--tinta-2); }
 .vacio p { max-width: 30ch; }

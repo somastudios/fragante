@@ -94,7 +94,7 @@ function Pendientes({ h }) {
     h.comprobantes > 0 && [null, 'cobros', plural(h.comprobantes, 'comprobante por revisar', 'comprobantes por revisar')],
     h.alertas > 0 && [null, 'alerta', plural(h.alertas, 'pedido por revisar', 'pedidos por revisar')],
     h.vaquitas_juntas > 0 && ['#/dinamicas', 'dinamicas', 'Ya se juntó una vaquita'],
-    h.llego + h.acabando > 0 && ['#/clientes', 'whatsapp', `${plural(h.llego + h.acabando, 'persona', 'personas')} a quien escribirle`],
+    h.escribir > 0 && ['#/clientes', 'whatsapp', `${plural(h.escribir, 'persona', 'personas')} a quien escribirle`],
     h.por_cobrar > 0 && [null, 'cobros', `${p$(h.por_cobrar)} por cobrar`],
     h.poco.length > 0 && ['#/frascos', 'frascos', h.poco.length === 1 ? `A ${h.poco[0].nombre} le quedan ${ml(h.poco[0].quedan)} ml` : `${h.poco.length} frascos por acabarse`],
   ].filter(Boolean)

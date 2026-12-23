@@ -232,3 +232,30 @@ do $$ begin perform public.guardar_suscripcion('{"endpoint":"https://fcm.googlea
 -- prueba: el pedido de la página dejó su aviso escrito, con lo que lleva
 -- espera: Pedido 5 de Beto|Le Male Elixir 3 ml, $95.|1
 select concat_ws('|', v #>> '{avisos,0,titulo}', v #>> '{avisos,0,dice}', jsonb_array_length(v -> 'aparatos')) from (select public.toma_avisos() v) x;
+
+-- ── A quién escribirle: una vez por persona (0009) ──────────────────────────────────────────
+-- como: dueno
+do $$ begin
+  perform public.guardar_perfume('{"nombre":"Prueba Uno","casa":"X","precios":{"3":5000}}');
+  perform public.guardar_perfume('{"nombre":"Prueba Dos","casa":"X","precios":{"3":5000}}');
+  perform public.abrir_frasco('prueba-uno', 100, 90, 0);
+  perform public.abrir_frasco('prueba-dos', 100, 90, 0);
+  perform public.venta_mostrador('40000000-0000-0000-0000-0000000000d2', '[{"id":"prueba-uno","ml":3},{"id":"prueba-dos","ml":3}]', 'efectivo', 'Lleva Dos', '341 999 0002', true);
+end $$;
+-- como: admin
+create temp table antes as select (select count(distinct cliente_id) from public.por_acabarse) as n;
+grant select on antes to authenticated;
+alter table public.pedidos disable trigger cambio_valido;
+update public.pedidos set entregado_en = now() - interval '7 days' where llave = '40000000-0000-0000-0000-0000000000d2';
+alter table public.pedidos enable trigger cambio_valido;
+-- como: dueno
+-- prueba: a quien se le acaban dos perfumes cuenta como una persona, y salen los dos para un solo mensaje
+-- espera: 1|2
+select concat_ws('|', (public.panel_hoy() ->> 'escribir')::int - (select n from antes), (select count(*) from jsonb_array_elements(public.panel_escribir() -> 'acabando') x where x ->> 'nombre' = 'Lleva Dos'));
+-- prueba: después de escribirle ya no sale
+-- espera: 0
+do $$ declare c bigint; begin
+  select (x ->> 'cliente_id')::bigint into c from jsonb_array_elements(public.panel_escribir() -> 'acabando') x where x ->> 'nombre' = 'Lleva Dos' limit 1;
+  perform public.ya_le_escribi(c, 'acabando', 'prueba-uno'); perform public.ya_le_escribi(c, 'acabando', 'prueba-dos');
+end $$;
+select (public.panel_hoy() ->> 'escribir')::int - (select n from antes);
