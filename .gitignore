@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.soma/
+.vite/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Privado: este repositorio es público
+INSTRUCCIONES_DE_ALEX.md
+PROMPT.md
+fotos/
+
+# Lo que sale de las pruebas
+pruebas/salida/
