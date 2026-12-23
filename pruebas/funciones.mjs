@@ -50,7 +50,7 @@ const SESIONES = { dueno: { role: 'authenticated', sub: DUENO }, vecino: { role:
 
 // ── La red de mentiras: PostgREST, Storage, Auth, el servicio de avisos y Mercado Pago ──────────
 const mp = { ordenes: new Map(), pedidos: [], llaves: new Map(), clave: 'APP_USR-1234567890123456-de-verdad', pais: 'MLM', caido: false }
-const red = { subidos: new Set(), usuarios: new Map(), empujados: [] }
+const red = { subidos: new Set(), usuarios: new Map(), empujados: [], claves: [] }
 const j = (x, estado = 200) => new Response(JSON.stringify(x), { status: estado })
 mundo.url = 'https://prueba.supabase.co'
 mundo.secreta = 'sb_secret_prueba'
@@ -66,6 +66,12 @@ mundo.pide = async (u, o = {}) => {
   if (url.pathname.startsWith('/storage/v1/object/upload/sign/')) return h.get('apikey') === mundo.secreta ? j({ url: url.pathname.replace('/storage/v1', '') + '?token=t' }) : j({}, 403)
   if (o.method === 'DELETE' && url.pathname === '/storage/v1/object/comprobantes') { if (h.get('apikey') !== mundo.secreta) return j({}, 403); for (const r of JSON.parse(o.body).prefixes) red.subidos.delete(r); return j([]) }
   if (url.pathname.startsWith('/storage/v1/object/info/')) return red.subidos.has(url.pathname.split('/comprobantes/')[1]) ? j({}) : j({}, 404)
+  if (url.pathname.startsWith('/auth/v1/admin/users/')) {
+    if (h.get('apikey') !== mundo.secreta) return j({}, 403)
+    if (o.method === 'PUT' && JSON.parse(o.body).password === '12345678') return j({ error_code: 'weak_password' }, 422)
+    red.claves.push([url.pathname.split('/').pop(), o.method, o.body && JSON.parse(o.body)])
+    return j({})
+  }
   if (url.pathname === '/auth/v1/admin/users') {
     const b = JSON.parse(o.body)
     if (red.usuarios.has(b.email)) return j({ error_code: 'email_exists' }, 422)
@@ -280,11 +286,24 @@ await prueba('al año se borra un comprobante con todo y su archivo, y nada más
 })
 await prueba('una invitación crea la cuenta una sola vez', async () => {
   const codigo = await rpc('invitar', { p_nombre: 'Nuevo', p_rol: 'ayudante' }, SESIONES.dueno)
-  assert.deepEqual(await manda(equipo, { que: 'ver', codigo }), { estado: 200, nombre: 'Nuevo', rol: 'ayudante' })
+  assert.deepEqual(await manda(equipo, { que: 'ver', codigo }), { estado: 200, nombre: 'Nuevo', rol: 'ayudante', renueva: false })
   assert.equal((await manda(equipo, { que: 'ver', codigo: 'AAAA-BBBB-CCCC' })).estado, 404)
   assert.equal((await manda(equipo, { que: 'entrar', codigo, correo: 'nuevo@ejemplo.mx', clave: 'corta' })).codigo, 'PT422')
   assert.equal((await manda(equipo, { que: 'entrar', codigo, correo: 'Nuevo@Ejemplo.mx', clave: 'una-larga-y-buena' })).listo, true)
   assert.equal((await manda(equipo, { que: 'entrar', codigo, correo: 'otro@ejemplo.mx', clave: 'una-larga-y-buena' })).estado, 404)
+})
+
+await prueba('la contraseña olvidada se cambia con una liga de un solo uso, y solo la de esa cuenta', async () => {
+  const id = red.usuarios.get('nuevo@ejemplo.mx')
+  const codigo = await rpc('renovar_acceso', { p_id: id }, SESIONES.dueno)
+  assert.equal((await manda(equipo, { que: 'ver', codigo })).renueva, true)
+  assert.equal((await manda(equipo, { que: 'entrar', codigo, clave: '12345678' })).error, 'Esa contraseña es muy fácil, escoge otra.')
+  assert.equal((await manda(equipo, { que: 'ver', codigo })).estado, 200, 'la que no se pudo cambiar deja viva la liga')
+  // aunque mande otro correo, la que cambia es la de la liga
+  const r = await manda(equipo, { que: 'entrar', codigo, correo: 'dueno@ejemplo.mx', clave: 'otra-larga-y-buena' })
+  assert.equal(r.correo, 'nuevo@ejemplo.mx')
+  assert.deepEqual(red.claves.at(-1), [id, 'PUT', { password: 'otra-larga-y-buena' }])
+  assert.equal((await manda(equipo, { que: 'entrar', codigo, clave: 'una-mas-larga-aun' })).estado, 404, 'no sirve dos veces')
 })
 
 await prueba('el cifrado de los avisos da exactamente lo del ejemplo de la norma (RFC 8291)', async () => {

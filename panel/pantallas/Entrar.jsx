@@ -1,4 +1,5 @@
-/* Entrar · el mismo perfume de la página, tranquilo, atrás de una etiqueta. Con una invitación se crea la cuenta. */
+/* Entrar · el mismo perfume de la página, tranquilo, atrás de una etiqueta. Con una invitación se crea la cuenta, y con una
+   liga de contraseña se escoge otra. */
 import { useEffect, useRef, useState } from 'react'
 import { creaLiquido } from '../../motor/liquido.js'
 import logo from '../../pagina/logo.svg?raw'
@@ -30,6 +31,7 @@ export function Entrar() {
   const [i, ponI] = useState(null)
   const [va, pon] = useState(false)
   const [error, mal] = useState(null)
+  const [olvido, ponO] = useState(false)
   useEffect(() => { if (codigo) funcionPublica('equipo', { que: 'ver', codigo }).then(ponI, (e) => mal(e.message)) }, [])
   const manda = async (e) => {
     e.preventDefault()
@@ -37,8 +39,8 @@ export function Entrar() {
     pon(true)
     mal(null)
     try {
-      if (i) await funcionPublica('equipo', { que: 'entrar', codigo, correo: f.get('correo'), clave: f.get('clave') })
-      await entra(f.get('correo'), f.get('clave'))
+      const r = i && await funcionPublica('equipo', { que: 'entrar', codigo, correo: f.get('correo') || undefined, clave: f.get('clave') })
+      await entra(r?.correo || f.get('correo'), f.get('clave'))
       if (codigo) history.replaceState(null, '', location.pathname + '#/pedidos')
     } catch (x) { mal(x.message); pon(false) }
   }
@@ -48,11 +50,12 @@ export function Entrar() {
       <form className="tarjeta" onSubmit={manda} style={{ position: 'relative', width: 'min(400px, 100%)', padding: '30px 26px 26px', display: 'grid', gap: 18 }}>
         <span className="oro" role="img" aria-label="Fragante" style={{ width: 148 }}><style>{'form svg{fill:currentColor;stroke:none;width:100%;height:auto;overflow:visible}'}</style><span dangerouslySetInnerHTML={{ __html: logo }} /></span>
         <h1 className="titulo" style={{ fontSize: 32 }}>{i ? `Hola, ${i.nombre}` : 'Entra a tu negocio'}</h1>
-        {i && <p className="nota">Te invitaron al equipo. Escoge con qué correo y contraseña vas a entrar.</p>}
-        <Campo t="Correo" name="correo" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" required />
-        <Campo t="Contraseña" name="clave" type="password" autoComplete={i ? 'new-password' : 'current-password'} minLength={i ? 8 : undefined} ayuda={i ? '8 letras o más.' : undefined} required />
+        {i && <p className="nota">{i.renueva ? 'Escoge tu contraseña nueva. La de antes deja de servir.' : 'Te invitaron al equipo. Escoge con qué correo y contraseña vas a entrar.'}</p>}
+        {!i?.renueva && <Campo t="Correo" name="correo" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" required />}
+        <Campo t={i?.renueva ? 'Contraseña nueva' : 'Contraseña'} name="clave" type="password" autoComplete={i ? 'new-password' : 'current-password'} minLength={i ? 8 : undefined} ayuda={i ? '8 letras o más.' : undefined} required />
         {error && <p className="aviso mal" role="alert">{error}</p>}
-        <Boton tipo="pri todo" type="submit" va={va}>{va ? 'Entrando…' : i ? 'Crear mi cuenta' : 'Entrar'}</Boton>
+        <Boton tipo="pri todo" type="submit" va={va}>{va ? 'Entrando…' : i?.renueva ? 'Guardarla y entrar' : i ? 'Crear mi cuenta' : 'Entrar'}</Boton>
+        {!codigo && (olvido ? <p className="nota" role="status">Pídele una liga nueva a quien te invitó. Si el negocio es tuyo, escríbele a SOMA y te la mandamos.</p> : <button type="button" className="liga" onClick={() => ponO(true)}>Olvidé mi contraseña</button>)}
       </form>
     </main>
   )

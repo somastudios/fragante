@@ -1,6 +1,6 @@
 /* Ajustes · lo que cambia sin tocar código: contacto, entregas, dudas, mensajes, avisos y equipo. */
 import { useCallback, useEffect, useState } from 'react'
-import { rpc, funcion, miCorreo, sale, SIMULADO } from '../base.js'
+import { rpc, funcion, miCorreo, sale, cambiaClave, SIMULADO } from '../base.js'
 import { usa, usaAccion, falta, llena, refresca } from '../datos.js'
 import { Boton, Campo, Carga, Error1, Hoja, Icono, Interruptor, Pregunta, Selector, copia, usaAviso } from '../piezas.jsx'
 import { usaDueno, usaYo } from '../yo.js'
@@ -120,22 +120,41 @@ function Equipo() {
   const di = usaAviso()
   const [invita, abre] = useState(false)
   const [quita, ponQ] = useState(null)
+  const [clave, ponC] = useState(null)
   return (
     <section className="pila"><div className="fila parte"><h2 className="subtitulo">Equipo</h2><button type="button" className="liga" onClick={() => abre(true)}>Invitar a alguien</button></div>
-      {!e.v ? <Carga n={1} alto={66} /> : <ul className="tarjeta lista">{e.v.equipo.map((x) => <li key={x.id} className="renglon"><span className="sello">{x.nombre[0]}</span><span className="crece"><b>{x.nombre}{x.soy_yo ? ' (tú)' : ''}</b><span className="chico corta">{x.rol === 'dueno' ? 'Dueño' : 'Ayudante'}, {x.correo}</span></span>{!x.soy_yo && <Boton tipo="redondo" aria-label={`Quitar a ${x.nombre}`} onClick={() => ponQ(x)}><Icono n="basura" /></Boton>}</li>)}{e.v.invitaciones.map((x) => <li key={'i' + x.id} className="renglon"><span className="sello"><Icono n="reloj" /></span><span className="crece"><b>{x.nombre}</b><span className="chico">Invitación pendiente, vence {falta(x.vence_en)}</span></span><Boton tipo="redondo" aria-label={`Quitar la invitación de ${x.nombre}`} onClick={async () => { await rpc('quitar_invitacion', { p_id: x.id }); refresca() }}><Icono n="cierra" /></Boton></li>)}</ul>}
+      {!e.v ? <Carga n={1} alto={66} /> : <ul className="tarjeta lista">{e.v.equipo.map((x) => <li key={x.id} className="renglon"><span className="sello">{x.nombre[0]}</span><span className="crece"><b>{x.nombre}{x.soy_yo ? ' (tú)' : ''}</b><span className="chico corta">{x.rol === 'dueno' ? 'Dueño' : 'Ayudante'}, {x.correo}</span></span><Boton tipo="redondo" aria-label={x.soy_yo ? 'Cambiar tu contraseña' : `Hacerle una contraseña nueva a ${x.nombre}`} onClick={() => ponC(x)}><Icono n="llave" /></Boton>{!x.soy_yo && <Boton tipo="redondo" aria-label={`Quitar a ${x.nombre}`} onClick={() => ponQ(x)}><Icono n="basura" /></Boton>}</li>)}{e.v.invitaciones.map((x) => <li key={'i' + x.id} className="renglon"><span className="sello"><Icono n="reloj" /></span><span className="crece"><b>{x.nombre}</b><span className="chico">Invitación pendiente, vence {falta(x.vence_en)}</span></span><Boton tipo="redondo" aria-label={`Quitar la invitación de ${x.nombre}`} onClick={async () => { await rpc('quitar_invitacion', { p_id: x.id }); refresca() }}><Icono n="cierra" /></Boton></li>)}</ul>}
       {invita && <Invita cierra={() => abre(false)} />}
+      {clave && (clave.soy_yo ? <MiClave cierra={() => ponC(null)} /> : <OtraClave quien={clave} cierra={() => ponC(null)} />)}
       {quita && <Pregunta titulo={`¿Quitar a ${quita.nombre}?`} peligro si="Sí, quitarlo del equipo" cierra={() => ponQ(null)} dice="Deja de poder entrar al panel en este momento. Lo que hizo se queda en el historial." haz={async () => { await rpc('quitar_del_equipo', { p_id: quita.id }); refresca(); di('Ya no puede entrar.') }} />}
     </section>
   )
 }
-function Invita({ cierra }) {
+function MiClave({ cierra }) {
   const di = usaAviso()
+  const [t, pon] = useState('')
+  const [cambia, va, error] = usaAccion(useCallback(async () => { await cambiaClave(t); return true }, [t]))
+  return <Hoja titulo="Tu contraseña" bajo="La de antes deja de servir en cuanto guardes esta." cierra={cierra} pie={<>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} disabled={t.length < 8} onClick={async () => { if (await cambia()) { di('Tu contraseña cambió.'); cierra() } }}>Guardarla</Boton></>}><Campo t="Contraseña nueva" type="password" autoComplete="new-password" value={t} onChange={(e) => pon(e.target.value)} ayuda="8 letras o más." /></Hoja>
+}
+function OtraClave({ quien, cierra }) {
+  const di = usaAviso()
+  const [liga, ponL] = useState(null)
+  const [hace, va, error] = usaAccion(useCallback(() => rpc('renovar_acceso', { p_id: quien.id }), [quien.id]))
+  if (liga) return <LigaLista liga={liga} bajo={`Con ella ${quien.nombre} escoge su contraseña nueva. Sirve una sola vez y vence mañana.`} cierra={cierra} />
+  return <Hoja titulo={`Contraseña de ${quien.nombre}`} bajo="Le mandas una liga y ahí escoge otra. Donde tenga abierto el panel, se le cierra." cierra={cierra} pie={<>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} onClick={async () => { const c = await hace(); if (c) { ponL(ligaDe(c)); di('Lista, mándasela.') } }}>Hacer la liga</Boton></>} />
+}
+const ligaDe = (c) => `${location.origin}${location.pathname}?invitacion=${c}`
+function LigaLista({ liga, bajo, cierra }) {
+  const di = usaAviso()
+  return <Hoja titulo="Mándale esta liga" bajo={bajo} cierra={cierra} pie={<Boton tipo="pri todo" icono="copia" onClick={() => copia(liga, di)}>Copiar la liga</Boton>}><Campo aria-label="Liga" readOnly value={liga} onFocus={(e) => e.target.select()} /></Hoja>
+}
+function Invita({ cierra }) {
   const [d, pon] = useState({ nombre: '', rol: 'ayudante' })
   const [liga, ponL] = useState(null)
   const [invita, va, error] = usaAccion(useCallback(() => rpc('invitar', { p_nombre: d.nombre, p_rol: d.rol }), [d]))
-  if (liga) return <Hoja titulo="Mándale esta liga" bajo="Sirve una sola vez y vence en 7 días. No la vas a poder ver de nuevo." cierra={cierra} pie={<Boton tipo="pri todo" icono="copia" onClick={() => copia(liga, di)}>Copiar la liga</Boton>}><Campo aria-label="Liga de invitación" readOnly value={liga} onFocus={(e) => e.target.select()} /></Hoja>
+  if (liga) return <LigaLista liga={liga} bajo="Sirve una sola vez y vence en 7 días. No la vas a poder ver de nuevo." cierra={cierra} />
   return (
-    <Hoja titulo="Invitar a alguien" cierra={cierra} pie={<>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} disabled={d.nombre.trim().length < 2} onClick={async () => { const c = await invita(); if (c) ponL(`${location.origin}${location.pathname}?invitacion=${c}`) }}>Crear la invitación</Boton></>}>
+    <Hoja titulo="Invitar a alguien" cierra={cierra} pie={<>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} disabled={d.nombre.trim().length < 2} onClick={async () => { const c = await invita(); if (c) ponL(ligaDe(c)) }}>Crear la invitación</Boton></>}>
       <Campo t="Cómo se llama" value={d.nombre} maxLength={60} onChange={(e) => pon({ ...d, nombre: e.target.value })} />
       <Selector t="Qué puede hacer" valor={d.rol} cambia={(r) => pon({ ...d, rol: r })} opciones={[['ayudante', 'Ayudante'], ['dueno', 'Dueño']]} />
       <p className="nota">{d.rol === 'ayudante' ? 'Puede vender, entregar, contar frascos y escribirle a los clientes. No ve lo que costó, lo que ganas ni cómo cobras.' : 'Puede ver y cambiar todo, también tus cobros.'}</p>

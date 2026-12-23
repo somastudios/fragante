@@ -259,3 +259,38 @@ do $$ declare c bigint; begin
   perform public.ya_le_escribi(c, 'acabando', 'prueba-uno'); perform public.ya_le_escribi(c, 'acabando', 'prueba-dos');
 end $$;
 select (public.panel_hoy() ->> 'escribir')::int - (select n from antes);
+
+-- ── Contraseña nueva (0010) ─────────────────────────────────────────────────────────────────
+-- como: admin
+create temp table acceso (codigo text, otra text);
+insert into acceso default values;
+grant select, update on acceso to authenticated, service_role;
+-- como: ayudante
+-- falla: un ayudante no le cambia la contraseña a nadie
+-- error: 42501
+select public.renovar_acceso(soma.id('dueno'));
+-- como: dueno
+-- prueba: el dueño hace la liga, y hacer otra apaga la anterior
+-- espera: 1
+do $$ begin update acceso set otra = public.renovar_acceso(soma.id('ayudante')); update acceso set codigo = public.renovar_acceso(soma.id('ayudante')); end $$;
+select count(*) from acceso where codigo <> otra;
+-- prueba: no sale entre las invitaciones pendientes
+-- espera: 0
+select count(*) from jsonb_array_elements(public.panel_equipo() -> 'invitaciones') i where i ->> 'nombre' = 'Ayudante';
+-- como: service
+-- prueba: la anterior ya no sirve; la buena dice de quién es y que renueva
+-- espera: t|Ayudante|true
+select concat_ws('|', public.ver_invitacion((select otra from acceso)) is null, v ->> 'nombre', v ->> 'renueva') from (select public.ver_invitacion((select codigo from acceso)) v) x;
+-- falla: con esa liga no se puede crear otra cuenta
+-- error: Esa invitación ya se usó o venció
+select public.usar_invitacion((select codigo from acceso), soma.id('vecino'));
+-- prueba: al tomarla dice qué cuenta es
+-- espera: ayudante@ejemplo.mx
+select public.tomar_acceso((select codigo from acceso)) ->> 'correo';
+-- falla: y no sirve dos veces
+-- error: Esa liga ya se usó o venció
+select public.tomar_acceso((select codigo from acceso));
+-- prueba: si la contraseña no se pudo cambiar, se suelta y vuelve a servir
+-- espera: Ayudante
+do $$ begin perform public.soltar_acceso((select codigo from acceso)); end $$;
+select public.ver_invitacion((select codigo from acceso)) ->> 'nombre';

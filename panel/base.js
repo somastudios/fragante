@@ -36,6 +36,16 @@ async function auth(ruta, cuerpo) {
 }
 const deAuth = (j) => ({ a: j.access_token, r: j.refresh_token, vence: Date.now() + (j.expires_in - 60) * 1000, correo: j.user?.email })
 export async function entra(correo, clave) { pon(deAuth(await auth('token?grant_type=password', { email: correo.trim().toLowerCase(), password: clave }))) }
+/** Cambia la contraseña de quien ya está dentro. */
+export async function cambiaClave(clave) {
+  if (SIMULADO) return
+  const a = await ficha()
+  let r
+  try { r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { method: 'PUT', headers: { apikey: SUPABASE_LLAVE, Authorization: `Bearer ${a}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ password: clave }) }) } catch { throw new Falla('No hay conexión, inténtalo cuando vuelva.', SIN_RED) }
+  if (r.ok) return
+  const j = JSON.stringify(await r.json().catch(() => null))
+  throw new Falla(/same_password|different/i.test(j) ? 'Es la misma que ya tenías, escoge otra.' : /weak/i.test(j) ? 'Esa contraseña es muy fácil, escoge otra.' : 'No se pudo cambiar, sal y vuelve a entrar antes de intentarlo.', String(r.status))
+}
 export function sale() {
   if (sesion?.a && !SIMULADO) fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: SUPABASE_LLAVE, Authorization: `Bearer ${sesion.a}` } }).catch(() => {})
   pon(null)

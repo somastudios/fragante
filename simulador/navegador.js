@@ -91,6 +91,7 @@ mundo.pide = async (u, o = {}) => {
   }
   if (pathname.includes('/object/upload/sign/')) return j({ url: pathname.replace('/storage/v1', '') })
   if (pathname.includes('/object/info/')) return j({})
+  if (pathname.startsWith('/auth/v1/admin/users/')) return j({}) // aquí nadie entra con contraseña de verdad
   if (pathname === '/auth/v1/admin/users') {
     const id = crypto.randomUUID()
     try { await db.query('insert into auth.users (id, email) values ($1, $2)', [id, JSON.parse(o.body).email]) } catch { return j({ error_code: 'email_exists' }, 422) }
