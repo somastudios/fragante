@@ -105,7 +105,7 @@ uniform vec4 uRe0,uRe1,uRe2;      // dónde va cada letrero
 uniform vec4 uNu,uDi;             // el contador: x, y, ancho y alto de una cifra; las tres cifras y cuántas se ven
 uniform vec4 uCh,uCh2;            // chorro: x, medio ancho, de dónde a dónde; fuerza y giro
 uniform vec4 uGo[24]; uniform int uNg; uniform vec4 uGc;   // gotas y la caja donde andan
-uniform vec4 uIn;                 // intro: fuerza, proporción de la película
+uniform vec4 uIn;                 // intro: fuerza, proporción de la película, qué tanto se ve el letrero en el aire
 out vec4 sale;
 float letra(sampler2D t,vec4 r,vec2 q){
   if(r.z<=0.) return 0.; vec2 p=(q-r.xy)/r.zw;
@@ -166,7 +166,7 @@ void main(){
   vec2 w=hl*(vec2(.0065,-.002)+(r.xy-.5)*vec2(.026,.016)*smoothstep(0.,.05,d)-cor*1.05+vec2(-pend*.045,-abs(pend)*.01)*exp(-max(d,0.)*7.));
   float ab=hl*(.0009+min(.0035,length(cor)*.016));
   vec3 a; for(int i=0;i<3;i++){ vec2 z=q+w+vec2(float(i-1)*ab,0.); a[i]=max(max(letra(uTx0,uRe0,z),letra(uTx1,uRe1,z)),max(letra(uTx2,uRe2,q+w*.4),cifras(z))); }
-  a*=max(hl,1.-uIn.x); // mientras corre la película, el letrero nada más se ve adentro del perfume
+  a*=max(hl,uIn.z); // mientras corre la película, el letrero nada más se ve adentro del perfume
   vec3 seca=vec3(1.36,1.18,.86),hondo=c2*.30;
   res=mix(res,mix(seca,hondo,hl),a*mix(1.,.985,hl));
   // un filito de luz abajo de cada letra, como si tuviera canto

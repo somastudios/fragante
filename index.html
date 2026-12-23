@@ -17,6 +17,16 @@
 <link rel="manifest" href="./marca/fragante.webmanifest">
 <link rel="preload" href="./fuentes/ibarra-real-nova-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>html{background:#0b0806}body{margin:0}</style>
+<script>
+// la primera visita abre en negro, sin que la página se asome antes de que caiga la gota; app.js decide lo demás
+try {
+  const r = document.documentElement, q = location.search, c = navigator.connection
+  if ('VideoDecoder' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]quieto/.test(q) && (/[?&]intro/.test(q) || (!localStorage.getItem('fragante-visto') && !location.hash && !/[?&](regalo|pedido|d|simula)=/.test(q) && !(c && (c.saveData || /2g/.test(c.effectiveType)))))) {
+    r.classList.add('en-intro')
+    setTimeout(() => r.classList.contains('lista') || r.classList.remove('en-intro'), 6000) // si algo falló, que se vea la página
+  }
+} catch {}
+</script>
 <link rel="stylesheet" href="/pagina/estilo.css">
 </head>
 <body>

@@ -34,7 +34,13 @@ function botonPagar(x, t = 'Pagar ahora') {
     error.textContent = ''
     try {
       const r = await funcion('cobrar', { llave: x.llave, regreso: location.origin + location.pathname })
-      location.href = r.liga + (S.query.has('simulado') ? '&simulado' : '')
+      const u = new URL(r.liga)
+      // el pago de práctica regresa a esta misma página: se abre aquí, sin recargar
+      if (u.searchParams.has('simula') && u.origin + u.pathname === location.origin + location.pathname) {
+        const { pagoDePractica } = await import('./practica.js')
+        return pagoDePractica({ intento: u.searchParams.get('simula'), cuanto: Number(u.searchParams.get('cuanto')) }, () => seguimiento(x.llave))
+      }
+      location.href = r.liga
     } catch (e) { error.textContent = e.message; b.classList.remove('va'); b.textContent = t }
   } }, t)
   return el('div', {}, el('p', {}, 'Ya está guardado. Págalo aquí con tarjeta, en OXXO o por SPEI.'), S.v.pago.prueba ? el('p', { clase: 'chico' }, 'El pago en línea está en modo de prueba, no se cobra nada.') : null, b, error)
@@ -86,6 +92,7 @@ export async function seguimiento(llave, vuelve) {
   const cierra = abreAparte('Tu pedido', dentro)
   let vivo = true
   let reloj
+  let pintado = ''
   cierra.alCerrar(() => { vivo = false; clearTimeout(reloj) })
   const pinta = async () => {
     let d
@@ -96,7 +103,9 @@ export async function seguimiento(llave, vuelve) {
     const paso = (ya, t, s) => el('li', { clase: ya ? 'ya' : '' }, el('b', {}, t), s ? [el('br'), s] : null)
     const cancelado = d.estado === 'cancelado'
     if (pagado && vuelve !== 'visto') { if (vuelve === 'listo') suena.listo(); vuelve = 'visto' }
-    dentro.replaceChildren(
+    // si nada cambió no se vuelve a pintar: así no se pierde dónde ibas
+    const va = JSON.stringify([d, vuelve])
+    if (va !== pintado) dentro.replaceChildren(...[
       vuelve === 'no' && !pagado ? el('p', { clase: 'mal' }, 'Tu pago no pasó y no se cobró nada. Inténtalo de nuevo o escríbenos.') : vuelve === 'listo' && !pagado ? el('p', { role: 'status' }, 'Estamos confirmando tu pago, tarda unos segundos.') : null,
       el('p', { clase: 'folio' }, String(d.folio)),
       el('ul', { estilo: 'margin:12px 0 4px' }, d.partidas.map((x) => el('li', {}, `${x.nombre}, ${x.completo ? 'frasco completo de ' : ''}${x.ml} ml`))),
@@ -106,10 +115,11 @@ export async function seguimiento(llave, vuelve) {
         paso(true, 'Lo recibimos'),
         paso(pagado || d.pago === 'efectivo' || d.pago === 'whatsapp', pagado ? 'Pagado' : d.pago === 'efectivo' || d.pago === 'whatsapp' ? 'Lo pagas al recibirlo' : d.en_espera ? 'Esperando tu pago en OXXO o SPEI' : d.pagado_centavos > 0 ? 'Falta el resto' : 'Falta tu pago', pagado ? '' : p$(d.por_pagar_centavos)),
         paso(d.estado === 'apartado' || d.estado === 'entregado', 'Apartado para ti'),
-        paso(d.estado === 'entregado', 'Entregado', d.entrega)),
+        paso(d.estado === 'entregado', 'Entregado', d.entrega && (S.v.negocio.entregas || []).find((e) => e.id === d.entrega)?.nombre)),
       !cancelado && !pagado && d.estado !== 'entregado' && d.pago === 'mercadopago' ? botonPagar({ llave }) : null,
       !cancelado && !pagado && d.pago === 'transferencia' ? transferencia(d, llave) : null,
-      el('a', { clase: 'liga', target: '_blank', rel: 'noopener', href: liga(S.v.negocio.whatsapp, `Hola, Fragante. Les escribo por mi pedido ${d.folio}.`) }, 'Escribirles'))
+      el('a', { clase: 'liga', target: '_blank', rel: 'noopener', href: liga(S.v.negocio.whatsapp, `Hola, Fragante. Les escribo por mi pedido ${d.folio}.`) }, 'Escribirles')].filter(Boolean))
+    pintado = va
     if (!cancelado && d.estado !== 'entregado') reloj = setTimeout(pinta, pagado ? 30000 : 7000)
   }
   pinta()

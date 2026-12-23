@@ -32,7 +32,7 @@ async function abre() {
     if (r?.supported) { codec = [ext, c]; break }
   }
   if (!codec) return null
-  const r = await fetch(`./intro/gota-${deLado ? 'h' : 'v'}.${codec[0]}`, { priority: 'high' })
+  const r = await fetch(`./intro/gota-${deLado ? 'h' : 'v'}-${codec[0]}.bin`, { priority: 'high' })
   if (!r.ok) return null
   const P = { prop: w / h, listos: [], abiertos: 0, ultimo: -1, mal: false, cola: [] }
   const d = new VideoDecoder({ output: (f) => { if (P.fin) f.close(); else P.listos.push(f) }, error: () => (P.mal = true) })
@@ -80,7 +80,7 @@ const toca = () => {
 }
 // se empieza a bajar desde que abre la página, antes que nada
 let viene = null
-export const prepara = () => { if (toca()) { raiz.classList.add('en-intro'); viene = abre().catch(() => null) } }
+export const prepara = () => { const si = toca(); raiz.classList.toggle('en-intro', !!si); if (si) viene = abre().catch(() => null) }
 
 /** Lo que se ve en cada instante. Sin reloj propio, así se puede revisar cuadro por cuadro. */
 export function guion(P) {
@@ -103,7 +103,7 @@ export function guion(P) {
       L.mece(0.5)
       L.empuja(0.5, 0.16)
     }
-    S.telon = tope((t - (g.saltada ?? DURA - 0.35)) / 0.6, 0, 1)
+    S.telon = L.intro.letra = tope((t - (g.saltada ?? DURA - 0.35)) / 0.6, 0, 1)
     return g.saltada !== null ? t > g.saltada + 0.6 : t > DURA + 0.3
   }
   return g
@@ -112,9 +112,9 @@ export async function intro() {
   if (!viene) return false
   const { L } = S
   S.llenando = true
-  S.telon = 0
+  S.telon = S.L.intro.letra = 0
   L.nivel(-0.2, true)
-  const fin = () => { S.llenando = false; S.telon = 1; L.intro.ver = 0; raiz.classList.remove('en-intro'); $('#intro').hidden = true; guarda(VISTO, 1) }
+  const fin = () => { S.llenando = false; S.telon = L.intro.letra = 1; L.intro.ver = 0; raiz.classList.remove('en-intro'); $('#intro').hidden = true; guarda(VISTO, 1) }
   // con la tercera parte ya se puede empezar: lo demás llega mientras cae
   const P = await Promise.race([viene.then((p) => alcanza(p, 26)), espera(2.4)])
   if (!P) { viene.then((p) => p?.cierra()); fin(); L.nivel(0.02, true); return true }
@@ -127,15 +127,18 @@ export async function intro() {
   addEventListener('keydown', tecla)
   addEventListener('wheel', salta, { passive: true, once: true })
   await new Promise((listo) => {
-    let antes = 0
+    // el reloj es el del motor: si el celular va lento, la película y el líquido se atrasan juntos y no se ve la unión
+    let antes = L.tiempo
     let t = 0
-    const va = (ahora) => {
-      const dt = antes ? Math.min(0.05, (ahora - antes) / 1000) : 0
-      antes = ahora
+    const empezo = performance.now()
+    const va = () => {
+      const dt = L.tiempo - antes
+      antes = L.tiempo
+      if (performance.now() - empezo > 7500) salta() // a nadie se le hace esperar de más
       // si la red se quedó corta, la gota espera en el aire en vez de brincarse
       if (P.entera || P.llegaron > cuadroEn(t) + 4) t += dt
       if (P.mal || g.paso(t)) return listo()
-      if (t > DURA - 0.55 && g.saltada === null) raiz.classList.remove('en-intro')
+      if (t > DURA - 0.55 && g.saltada === null) { raiz.classList.remove('en-intro'); caja.hidden = true }
       requestAnimationFrame(va)
     }
     requestAnimationFrame(va)
@@ -150,7 +153,7 @@ export async function ensaya() {
   const P = await abre()
   while (!P.entera) await espera(0.05)
   S.llenando = true
-  S.telon = 0
+  S.telon = S.L.intro.letra = 0
   const g = guion(P)
   return { ...g, async paso(t) { const i = Math.floor(cuadroEn(t)); while (P.listos.length && P.listos.at(-1).timestamp / 1000 < i && (P.cola.length || P.listos.length < 2)) { const x = P.listos.shift(); if (P.listos.length) x.close(); else { P.listos.unshift(x); await espera(0.01) } P.abre() } while (!P.listos.some((f) => f.timestamp / 1000 >= i) && P.cola.length) { P.abre(); await espera(0.01) } return g.paso(t) } }
 }

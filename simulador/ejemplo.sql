@@ -42,7 +42,7 @@ begin
     select jsonb_agg(jsonb_build_object('id', ids[1 + floor(power(random(), 1.8) * array_length(ids, 1))::int], 'ml', tams[1 + floor(random() * 6)::int])) into v_cosas from generate_series(1, n);
     v_pago := (array['efectivo', 'efectivo', 'transferencia', 'mercadopago'])[1 + floor(random() * 4)::int];
     begin
-      select folio into v_id from public.pedir(gen_random_uuid(), nombres[k] || ' (ejemplo)', '33000000' || lpad(k::text, 2, '0'), v_cosas, k % 2 = 0, null, jsonb_build_object('pago', v_pago, 'entrega', 'acuerdo'));
+      select folio into v_id from public.pedir(gen_random_uuid(), nombres[k] || ' (ejemplo)', '33000000' || lpad(k::text, 2, '0'), v_cosas, k % 2 = 0, null, jsonb_build_object('pago', v_pago, 'entrega', (array['acuerdo', 'jardin', 'tec'])[1 + k % 3]));
       if i > 36 then
         update public.pedidos set creado_en = now() - make_interval(hours => (i - 36) * 9) where id = v_id;
         update public.historial set creado_en = now() - make_interval(hours => (i - 36) * 9) where pedido_id = v_id;
@@ -81,3 +81,5 @@ alter table public.movimientos enable trigger no_se_corrige;
 update public.frascos set quedan_ml = 61 where perfume_id = 'born-in-roma-intense';
 delete from privado.bandeja;
 delete from net.llamadas;
+-- tres puntos de entrega, para ver cómo se escogen y cómo llegan al panel
+update public.ajustes set valor = '[{"id":"acuerdo","nombre":"Nos ponemos de acuerdo","detalle":"Te escribimos para decirte dónde y a qué hora."},{"id":"jardin","nombre":"Jardín principal (ejemplo)","detalle":"Martes y jueves, de 6 a 8 de la tarde."},{"id":"tec","nombre":"Entrada del TEC (ejemplo)","detalle":"Lunes a viernes, a la 1."}]' where clave = 'entregas';

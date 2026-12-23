@@ -1,7 +1,7 @@
 /* App · el arranque. Primero se ve la página con la última vitrina que conoce; lo de hoy llega después. */
 import { $, $$, S, tope, guarda, guardaCajita, leeCajita, delPerfume, ancha, dice } from './estado.js'
 import { creaLiquido } from '../motor/liquido.js'
-import { vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
+import { SIMULADO, vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
 import { cuadra, mideTodo, olvida, medidas, tapado } from './escena.js'
 import { creaServidos, refrescaTodo, pasaA, suelta, empieza, cuandoGuarde, cuandoPregunte } from './servir.js'
 import { creaCajita, pintaCajita, llego } from './cajita.js'
@@ -24,6 +24,7 @@ S.L = creaLiquido($('#frasco'), { manual: S.manual, calma: S.calma, alCuadro, ta
 raiz.classList.toggle('vivo', !!S.L)
 raiz.classList.toggle('sin-motor', !S.L)
 if (!S.manual) prepara()
+else raiz.classList.remove('en-intro')
 // si la liga trae un perfume, la página abre con ese
 const pedidoEnLiga = () => { const id = decodeURIComponent(location.hash.slice(1)); return S.v.perfumes.findIndex((p) => p.id === id) }
 const arma = () => {
@@ -231,6 +232,6 @@ else if (q.get('d')) miDecant(q.get('d'), (p, ml) => { ve(p); setTimeout(() => e
 if (!S.manual) {
   S.actualiza()
   reintenta(llego)
-  if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(() => {})
+  if ('serviceWorker' in navigator && import.meta.env.PROD && !SIMULADO) navigator.serviceWorker.register('./sw.js').catch(() => {})
 }
 if (S.manual || import.meta.env.DEV) window.F = { S, cuadra, mideTodo, pasaA, empieza, ve, ensaya }

@@ -1,7 +1,7 @@
 /* Un pedido · qué pidió, cuánto debe y qué sigue. Abajo siempre está el siguiente paso, y nada más uno. */
 import { useCallback, useEffect, useState } from 'react'
 import { rpc, funcion, verComprobante } from '../base.js'
-import { usa, usaAccion, p$, hace, hora, fecha, une, cosas, deEjemplo, llena, falta, refresca } from '../datos.js'
+import { usa, usaAccion, usaPuntos, p$, hace, hora, fecha, une, cosas, deEjemplo, llena, falta, refresca } from '../datos.js'
 import { Boton, Campo, Carga, Chip, Error1, Gota, Hoja, Icono, Pesos, Pregunta, usaAviso } from '../piezas.jsx'
 import { Escribir, pagina, usaMensajes } from '../escribir.jsx'
 import { imprime } from '../etiquetas.jsx'
@@ -54,6 +54,7 @@ function Devolver({ g, p, cierra }) {
 }
 export function Pedido({ folio, cierra }) {
   const { v: p, error, refresca: otra } = usa('panel_pedido', { p_folio: folio })
+  const { punto } = usaPuntos()
   const di = usaAviso()
   const dueno = usaDueno()
   const m = usaMensajes()
@@ -104,6 +105,7 @@ export function Pedido({ folio, cierra }) {
         {p.regalos.length > 0 && <p className="aviso" style={{ marginTop: 12 }}>Agrégale de regalo: {une(p.regalos)}.</p>}
       </section>
       {p.regalo && <section className="tarjeta dentro pila junta"><b className="subtitulo">Es un regalo para {p.regalo.para}</b>{p.regalo.de && <p className="nota">De parte de {p.regalo.de}.</p>}{p.regalo.mensaje && <p style={{ font: 'italic 500 20px/1.25 var(--serif)' }}>«{p.regalo.mensaje}»</p>}</section>}
+      {p.origen !== 'mostrador' && punto(p.entrega) && <section className="tarjeta dentro"><p className="etiq">Dónde lo recibe</p><p>{punto(p.entrega).nombre}</p>{punto(p.entrega).detalle && <p className="chico">{punto(p.entrega).detalle}</p>}</section>}
       {p.nota && <section className="tarjeta dentro"><p className="etiq">Lo que escribió</p><p>{p.nota}</p></section>}
       {p.vence_en && <p className="nota">Si no lo paga, se suelta solo {falta(p.vence_en)}.</p>}
 

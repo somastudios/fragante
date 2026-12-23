@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Fragante, vista previa</title>
+<meta name="claude:search" content="Vista previa de la tienda de decants Fragante y del panel del negocio, uno junto al otro en dos teléfonos. La página es un frasco lleno de perfume: te sirves un decant manteniendo un botón, lo pides y lo pagas de práctica; el pedido cae en el panel en ese momento. Todo es de ejemplo, no cobra ni manda mensajes. Tienda de perfumes, CRM, punto de venta, demo interactiva.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+@font-face { font-family: Jost; src: url(sitio/fuentes/jost-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+:root { color-scheme: dark; --tinta: #f4ead4; --oro: #e6c586; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); background: radial-gradient(90% 70% at 50% 0, #3a1c12, #0b0806 72%); color: var(--tinta); font: 400 16px/1.35 Jost, system-ui, sans-serif; overflow: hidden; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 6px 20px; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
+header p { margin: 0; color: rgb(244 234 212 / 0.78); font-size: 15px; }
+header b { color: var(--tinta); font-weight: 600; }
+#cual { display: flex; flex: none; gap: 4px; padding: 4px; border-radius: 99px; background: rgb(0 0 0 / 0.45); box-shadow: inset 0 1.5px 4px rgb(0 0 0 / 0.7), inset 0 -1px 0 rgb(255 240 212 / 0.12); }
+#cual button { min-height: 44px; padding: 0 17px; border: 0; border-radius: 99px; background: none; color: rgb(244 234 212 / 0.78); font: 600 16px/1 Jost, system-ui, sans-serif; cursor: pointer; }
+#cual button[aria-pressed='true'] { background: linear-gradient(#fbf4e2, #e2d3b2); color: #1a110a; box-shadow: 0 2px 5px rgb(0 0 0 / 0.5); }
+#cual button:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+main { position: relative; display: grid; }
+figure { display: none; margin: 0; }
+figcaption { display: none; }
+iframe { display: block; width: 100%; height: 100%; border: 0; background: #0b0806; }
+body[data-ve='pagina'] .pagina, body[data-ve='panel'] .panel { display: block; }
+@media (max-width: 519px) { header p span { display: none; } }
+/* con espacio, los dos juntos */
+@media (min-width: 900px) and (min-height: 560px) {
+  body[data-ve='juntos'] main { grid-template-columns: auto auto; justify-content: center; align-content: center; gap: clamp(30px, 7vw, 110px); padding: 6px 20px 22px; }
+  body[data-ve='juntos'] figure { display: grid; justify-items: center; gap: 10px; }
+  body[data-ve='juntos'] figcaption { display: block; order: -1; font-size: 17px; font-weight: 600; }
+  body[data-ve='juntos'] .marco { height: min(calc(100vh - 134px), 844px); aspect-ratio: 390 / 844; border-radius: 44px; padding: 10px; background: linear-gradient(160deg, #4a3a2a, #15100c 30%, #0c0907 70%, #3a2d20); box-shadow: 0 0 0 1.5px rgb(255 236 206 / 0.24), 0 40px 70px -24px #000; }
+  body[data-ve='juntos'] iframe { border-radius: 35px; }
+}
+.marco { width: 100%; height: 100%; }
+</style>
+</head>
+<body data-ve="pagina">
+<header>
+  <p><b>Es de práctica.</b> <span>No cobra, no manda mensajes y nada le llega al negocio.</span></p>
+  <div id="cual" role="group" aria-label="Qué ver"><button type="button" data-v="juntos" hidden>Los dos</button><button type="button" data-v="pagina">Página</button><button type="button" data-v="panel">Panel</button></div>
+</header>
+<main>
+  <figure class="pagina"><figcaption>Lo que ven los clientes</figcaption><div class="marco"><iframe title="La página de Fragante" data-src="sitio/index.html" allow="autoplay; clipboard-write"></iframe></div></figure>
+  <figure class="panel"><figcaption>Lo que ve el negocio</figcaption><div class="marco"><iframe title="El panel del negocio" data-src="sitio/panel/index.html" allow="clipboard-write"></iframe></div></figure>
+</main>
+<script>
+{
+  const caben = matchMedia('(min-width: 900px) and (min-height: 560px)')
+  const botones = [...document.querySelectorAll('#cual button')]
+  const carga = (q) => { const f = document.querySelector(q + ' iframe'); if (!f.src) f.src = f.dataset.src }
+  let ve = ''
+  const pon = (v) => {
+    if (v === 'juntos' && !caben.matches) v = 'pagina'
+    ve = document.body.dataset.ve = v
+    botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)))
+    if (v !== 'panel') carga('.pagina')
+    // el panel espera a que la página abra la base de práctica: es la misma para los dos
+    if (v === 'panel') carga('.panel')
+    if (v === 'juntos') setTimeout(() => carga('.panel'), 2500)
+  }
+  botones.forEach((b) => { b.onclick = () => pon(b.dataset.v) })
+  const mide = () => { botones[0].hidden = !caben.matches; if (!ve || (ve === 'juntos' && !caben.matches)) pon(caben.matches ? 'juntos' : 'pagina') }
+  caben.addEventListener('change', mide)
+  mide()
+}
+</script>
+</body>
+</html>

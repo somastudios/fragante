@@ -9,7 +9,7 @@ async function carga() {
   const [ort, wasm] = await Promise.all([import('onnxruntime-web/wasm'), import('onnxruntime-web/ort-wasm-simd-threaded.wasm?url')])
   ort.env.wasm.numThreads = 1
   ort.env.wasm.wasmPaths = { wasm: wasm.default }
-  const b = await fetch(new URL('../panel/recorta.onnx', location.href)).then((r) => { if (!r.ok) throw new Error('sin modelo'); return r.arrayBuffer() })
+  const b = await fetch(new URL('../panel/recorta.onnx.bin', location.href)).then((r) => { if (!r.ok) throw new Error('sin modelo'); return r.arrayBuffer() })
   return { ort, s: await ort.InferenceSession.create(b, { executionProviders: ['wasm'] }) }
 }
 const lienzo = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h) })

@@ -1,9 +1,9 @@
 /* Lo que hace que la página y el panel abran sin internet, y que un pedido llegue al celular.
    Lo que trae su huella en el nombre no cambia nunca: se guarda y ya. Las fotos y letras se enseñan de lo
    guardado y se renuevan atrás. La página siempre se pide primero a la red. A la base no se le guarda nada. */
-const CAJON = 'fragante-1'
+const CAJON = 'fragante-2'
 const FIJO = /\/assets\/|\/fuentes\//
-const RENUEVA = /\/(frascos|aromas|intro|marca|texturas)\//
+const RENUEVA = /\/(frascos|aromas|cajita|intro|marca|texturas)\//
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil((async () => {

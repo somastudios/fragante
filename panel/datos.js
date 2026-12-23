@@ -24,6 +24,12 @@ export function usa(n, a, prende = true) {
   useEffect(() => { if (prende) trae(c) }, [c, prende])
   return { ...s, refresca: () => trae(c) }
 }
+/** Dónde recibe un cliente: el nombre del punto que escogió, y si hay más de uno para escoger. */
+export function usaPuntos() {
+  const { v } = usa('panel_ajustes')
+  const l = v?.entregas || []
+  return { varios: l.length > 1, punto: (id) => l.find((e) => e.id === id) }
+}
 /** Vuelve a leer lo que está en pantalla. Sin nombres, todo. */
 export function refresca(...nombres) {
   return Promise.all([...cache.values()].map((c) => {

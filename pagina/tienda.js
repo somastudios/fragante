@@ -63,7 +63,7 @@ function acomoda(v) {
       frasco: Number(p.frasco_ml || 100),
       color: p.color?.length === 3 ? p.color : tonos(p.muestra || '#f0c878'),
       foto: p.foto && { ...p.foto, ...(p.foto.local
-        ? { g: `./frascos/${p.foto.local}.webp`, ga: `./frascos/${p.foto.local}.avif`, c: `./frascos/${p.foto.local}-c.webp`, ca: `./frascos/${p.foto.local}-c.avif` }
+        ? { g: `./frascos/${p.foto.local}.webp`, c: `./frascos/${p.foto.local}-c.webp`, ...(import.meta.env.VITE_SIMULADO === '1' ? {} : { ga: `./frascos/${p.foto.local}.avif`, ca: `./frascos/${p.foto.local}-c.avif` }) }
         : { g: publica(p.foto.g), c: publica(p.foto.c || p.foto.g) }) },
     })),
     completos: (v.completos || []).map((c) => ({ ...c, precio: c.centavos && p$(c.centavos), anticipo: c.anticipo_centavos && p$(c.anticipo_centavos) })),

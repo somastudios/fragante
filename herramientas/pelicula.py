@@ -2,7 +2,7 @@
 
     python herramientas/pelicula.py carpeta/v publico/intro/gota-v
 
-Salen dos: .vp9 y .h264 (para Safari). Los dos usan la misma caja (IVF): 32 bytes de encabezado y, por cada
+Salen dos: -vp9.bin y -h264.bin (para Safari). Los dos usan la misma caja (IVF): 32 bytes de encabezado y, por cada
 cuadro, su tamaño, su número y sus datos. Los cuadros van en grises: el color lo pone la página."""
 import struct
 import subprocess
@@ -16,7 +16,7 @@ patron = str(carpeta / (carpeta.name + '%03d.png'))
 # un poco de grano antes de comprimir: sin él, los negros suaves salen en escalones
 base = ['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', patron, '-vf', 'format=gray,noise=alls=2:allf=t,format=yuv420p', '-an']
 
-vp9 = salida.with_suffix('.vp9')
+vp9 = salida.with_name(salida.name + '-vp9.bin')
 for paso in ('1', '2'):
     subprocess.run(base + ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', crf, '-g', '120', '-row-mt', '1', '-tile-columns', '1', '-deadline', 'good', '-cpu-used', '1' if paso == '2' else '4', '-pass', paso, '-passlogfile', str(salida.parent / '.paso'), '-f', 'ivf', str(vp9)], check=True)
 for f in salida.parent.glob('.paso*'):
@@ -32,5 +32,5 @@ w, h = struct.unpack('<HH', vp9.read_bytes()[12:16])
 caja = b'DKIF' + struct.pack('<HH4sHHIIII', 0, 32, b'H264', w, h, 30, 1, len(partes), 0)
 for i, p in enumerate(partes):
     caja += struct.pack('<IQ', len(p), i) + p
-salida.with_suffix('.h264').write_bytes(caja)
+salida.with_name(salida.name + '-h264.bin').write_bytes(caja)
 print(salida.name, len(partes), 'cuadros', f'{w}x{h}', f'vp9 {vp9.stat().st_size/1024:.0f} KB', f'h264 {len(caja)/1024:.0f} KB')

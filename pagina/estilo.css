@@ -5,9 +5,9 @@
 @font-face { font-family: Ibarra; src: url(/fuentes/ibarra-real-nova-latin-wght-italic.woff2) format('woff2'); font-weight: 400 700; font-style: italic; font-display: swap; }
 @font-face { font-family: Jost; src: url(/fuentes/jost-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Ibarra respaldo'; src: local('Georgia Italic'); size-adjust: 88%; ascent-override: 96%; }
-@property --c0 { syntax: '<color>'; inherits: true; initial-value: #f8c248; }
-@property --c1 { syntax: '<color>'; inherits: true; initial-value: #ba6a00; }
-@property --c2 { syntax: '<color>'; inherits: true; initial-value: #310b00; }
+@property --c0 { syntax: '<color>'; inherits: true; initial-value: #ffb167; } /* los del primer perfume, para que nada cambie de color al abrir */
+@property --c1 { syntax: '<color>'; inherits: true; initial-value: #ca3f5b; }
+@property --c2 { syntax: '<color>'; inherits: true; initial-value: #2b0027; }
 @property --luz { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
 
 :root {
@@ -101,6 +101,7 @@ header nav { display: flex; align-items: center; gap: 2px; margin-right: -4px; }
 /* ── Portada ── */
 #inicio, #final { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: calc(24px + 17svh) var(--margen) calc(34px + env(safe-area-inset-bottom, 0px)); }
 h1, #t-final, #t-decant, #t-nariz { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-spacing: -0.02em; max-width: 6.4em; margin-left: -0.03em; }
+#titulo { color: color-mix(in oklab, var(--c2) 88%, #000); } /* adentro del perfume las letras son oscuras */
 .vivo #titulo, .vivo #t-final, .vivo #t-decant, .vivo #t-nariz { color: transparent; } /* las pinta el shader, dentro del perfume */
 .abajo { display: grid; gap: 20px; justify-items: start; max-width: 27em; }
 .abajo > p { font-size: 21px; line-height: 1.35; }
@@ -394,6 +395,7 @@ dialog { border: 0; padding: 0; color: inherit; }
 #intro button { position: absolute; right: var(--margen); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); min-height: 44px; padding: 0 4px; border: 0; background: none; font-weight: 500; color: rgb(244 234 212 / 0.8); opacity: 0; animation: ve 0.5s 0.9s forwards; }
 @keyframes ve { to { opacity: 1; } }
 .en-intro { overflow: hidden; }
+.en-intro #frasco { background: none; }
 .en-intro header, .en-intro main { opacity: 0; }
 header, #inicio { transition: opacity 0.9s; }
 

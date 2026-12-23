@@ -66,7 +66,7 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
   const escurren = [] // gotas en el vidrio de enfrente
   const vaho = { vivo: 0, pend: [], seca: 0.24 }
   const grieta = { x: 0, y: 0, tam: 0.2, ver: 0, sem: 1 }
-  const intro = { ver: 0, prop: 9 / 16 }
+  const intro = { ver: 0, prop: 9 / 16, letra: 1 }
   const mira = { x: 0, y: 0, mx: 0, my: 0 } // hacia dónde se ve: ratón o celular ladeado
 
   let W = 1
@@ -175,7 +175,7 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
     gl.uniform1i(u.uNg, olas.gotas.length)
     gl.uniform4fv(u.uGo, goteo)
     gl.uniform4f(u.uGc, x0, y0, x1, y1)
-    gl.uniform4f(u.uIn, intro.ver, intro.prop, 0, 0)
+    gl.uniform4f(u.uIn, intro.ver, intro.prop, intro.letra, 0)
     if (intro.ver > 0) k.pega(7, tPel)
     k.pinta()
     // ── las fotos, adentro del perfume

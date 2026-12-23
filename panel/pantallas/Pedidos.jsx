@@ -1,7 +1,7 @@
 /* Pedidos · la primera pantalla. Lo que falta por confirmar, lo que falta por entregar y a quién escribirle. */
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { rpc } from '../base.js'
-import { usa, p$, hace, falta, plural, deEjemplo, cosas, ml } from '../datos.js'
+import { usa, usaPuntos, p$, hace, falta, plural, deEjemplo, cosas, ml } from '../datos.js'
 import { Carga, Cifra, Error1, Gota, Icono, Selector, Vacio } from '../piezas.jsx'
 import { Pedido } from './Pedido.jsx'
 
@@ -22,6 +22,7 @@ export function Dias({ dias }) {
   )
 }
 function Renglon({ p, abre }) {
+  const { varios, punto } = usaPuntos()
   const olvidado = p.estado === 'pedido' && Date.now() - new Date(p.creado_en) > 1728e5
   const l = cosas(p.cosas)
   return (
@@ -38,6 +39,7 @@ function Renglon({ p, abre }) {
             {p.estado !== 'cancelado' && p.saldo <= 0 && <span className="marca bien">{p.de_prueba ? 'Pagado de prueba' : 'Pagado'}</span>}
             {p.en_espera && <span className="marca">Esperando a OXXO o SPEI</span>}
             {p.no_alcanza && !p.alerta && <span className="marca mal">No alcanza {p.no_alcanza}</span>}
+            {varios && p.estado === 'apartado' && punto(p.entrega) && <span className="marca">{punto(p.entrega).nombre}</span>}
             {p.regalo && <span className="marca">Es regalo</span>}
             {p.vence_en && <span className="marca">Se suelta {falta(p.vence_en)}</span>}
             <span className={'marca' + (olvidado ? ' mal' : '')} style={olvidado ? undefined : { background: 'none', padding: '3px 0', color: 'var(--tinta-2)', fontWeight: 500 }}>{hace(p.entregado_en || p.cancelado_en || p.apartado_en || p.creado_en)}</span>

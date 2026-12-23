@@ -5,7 +5,7 @@ import './estilo.css'
 import logo from '../pagina/logo.svg?raw'
 import { SIMULADO, simulador, haySesion, alCambiarSesion, rpc, sale } from './base.js'
 import { late, usaPulso, usaRed, usaCola, mandaCola, olvida, refresca, plural } from './datos.js'
-import { Boton, ConAvisos, Icono, usaAviso, Vacio } from './piezas.jsx'
+import { Boton, ConAvisos, Frasco, Icono, usaAviso, Vacio } from './piezas.jsx'
 import { Entrar } from './pantallas/Entrar.jsx'
 import { Pedidos } from './pantallas/Pedidos.jsx'
 import { Vender } from './pantallas/Vender.jsx'
@@ -111,7 +111,7 @@ function Panel() {
   }
   useEffect(() => { pregunta(); return alCambiarSesion(() => { olvida(); pregunta() }) }, [])
   if (error) return <div className="arranca"><Vacio><p>{error.message}</p><Boton onClick={pregunta}>Reintentar</Boton></Vacio></div>
-  if (yo === undefined) return <p className="arranca">{SIMULADO ? 'Preparando la versión de práctica, tarda unos segundos…' : 'Abriendo el panel…'}</p>
+  if (yo === undefined) return <div className="arranca" role="status"><span className="llenando"><Frasco color={['#ffd98a', '#c9974a', '#5a3410']} quedan={86} capacidad={100} /></span><p>{SIMULADO ? 'Preparando la versión de práctica, tarda unos segundos…' : 'Abriendo el panel…'}</p></div>
   if (!yo) return <Entrar />
   if (yo === 'nadie') return <div className="arranca"><Vacio><p>Tu cuenta ya no es parte del equipo. Pídele una invitación al dueño.</p><Boton onClick={sale}>Salir</Boton></Vacio></div>
   return <Armazon yo={yo} />
