@@ -22,4 +22,4 @@ WebGL2 sin librerías, 22 KB comprimido. Un solo lienzo pinta el perfume, los fr
 
 ## La intro
 
-La gota y la corona se hicieron en Blender (`herramientas/blender/corona.py`) y se guardan como película en VP9 y H.264. Se abren cuadro por cuadro con WebCodecs y la sombra las pinta del color del perfume, por eso el último cuadro y la página son el mismo líquido. `?intro` la repite.
+La gota y la corona se hicieron en Blender (`herramientas/blender/corona.py`) y se guardan como película en VP9 y H.264. Se abren cuadro por cuadro con WebCodecs y la sombra las pinta del color del perfume, por eso el último cuadro y la página son el mismo líquido: el perfume en vivo sube por la misma pantalla y se la traga. En cámara lenta se mezclan dos cuadros vecinos para que no dé tironcitos. El reloj es el del motor: si el teléfono se atrasa, los dos se atrasan juntos. `?intro` la repite y `pruebas/union.mjs` mide que no haya corte.

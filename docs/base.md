@@ -37,8 +37,19 @@ flowchart LR
 | `simulador-pago` | El pago de práctica | Cualquiera, y solo mueve cobros de práctica |
 | `cobros` | Guarda y prueba la clave, devuelve pagos | El dueño |
 | `comprobante` | Da la liga para subir un comprobante y borra los viejos | Quien tenga la llave de su pedido; la base |
-| `equipo` | Entrar con una invitación, prender avisos | Quien tenga una invitación; el equipo |
+| `equipo` | Entrar con una invitación, cambiar la contraseña con una liga, prender avisos | Quien tenga una invitación o una liga; el equipo |
 | `avisar` | Manda los avisos al celular | La base |
+
+## Cuentas del panel
+
+Todas se crean con una invitación. Se hacen desde Ajustes, y la primera desde el SQL de Supabase:
+
+```sql
+select privado.nueva_invitacion('Nombre', 'dueno');                                          -- dura 7 días
+select privado.nueva_clave((select id from public.equipo where rol = 'dueno' limit 1));      -- contraseña nueva, dura un día
+```
+
+Las dos regresan un código. La liga es `https://el-dominio/panel/?invitacion=CÓDIGO` y sirve una vez.
 
 ## Agregar otra forma de cobro
 

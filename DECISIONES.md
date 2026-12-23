@@ -4,6 +4,16 @@ Lo que se decidió sin preguntar, con su porqué. Lo más nuevo va arriba.
 
 | Fecha | Decisión | Por qué | Lo que se descartó |
 |---|---|---|---|
+| 2026-12-23 | El dueño baja una copia de todo en Excel | El plan gratis de Supabase no trae respaldos, y las cuentas son del negocio. El archivo se arma en el teléfono, sin librerías | Un respaldo automático a otro servicio, que cuesta |
+| 2026-12-23 | La contraseña olvidada se cambia con una liga de un solo uso que hace el dueño | Los correos de Supabase sin servidor propio casi no salen, y en este negocio todo se manda por WhatsApp | El correo de recuperación |
+| 2026-12-23 | A quien se le acaban varios perfumes le toca un solo mensaje | Dos mensajes el mismo día se sienten como acoso | Un renglón por perfume |
+| 2026-12-23 | La gota se suelta con un hilo que se rompe, y en cámara lenta la página mezcla un cuadro con el que sigue | El cuello desaparecía de un cuadro al otro, justo en el mejor momento. Mezclar en la sombra no pesa ni un KB más | Renderizar el doble de cuadros |
+| 2026-12-23 | Al tocar la lupa la pantalla contesta oscureciéndose y en el cuadro que sigue se abre la hoja | Abrir una hoja obliga al navegador a recalcular toda la página: 147 ms en un celular lento | Dejarlo así |
+| 2026-12-23 | En «¿A qué quieres oler?» el perfume sube cuando le echas algo, y la respuesta queda pegada abajo | Con la tarjeta debajo de los ingredientes había que subir y bajar para ver qué salía | Una lista de resultados aparte |
+| 2026-12-23 | Con mala señal se espera hasta cinco segundos lo de hoy antes de enseñar cómo pagar | Si no, a quien va rápido no le salía pagar en línea | Enseñar lo último que se sabía |
+| 2026-12-23 | La versión sin WebGL es la misma página con puro CSS | Quien trae un teléfono viejo también compra | Un aviso de «tu navegador no sirve» |
+| 2026-12-23 | Dentro de Instagram la imagen para historias se enseña para dejarla presionada | Su navegador no deja compartir ni bajar archivos, y de ahí llega la mayoría | Mandar a la persona a otro navegador |
+| 2026-12-23 | La vista previa son dos teléfonos, el del cliente y el del negocio | Lo que convence es ver caer el pedido del otro lado | Dos ligas sueltas |
 | 2026-12-23 | Los avisos normales («ya no alcanza») contestan 409, no 500 | Con 500 los registros no distinguen una falla de verdad. Salió al probar en vivo | Dejarlo, porque la página ya lo entendía |
 | 2026-12-23 | Las funciones del servidor se despliegan importando su código de este repositorio en un commit fijo | Lo que corre es idéntico a lo que está en git | Copiar y pegar archivos |
 | 2026-12-23 | Los datos de quien lleva dos años sin pedir se borran solos; los comprobantes, al año | Un nombre y un teléfono de hace dos años ya no sirven para nada. El aviso de privacidad lo dice | Guardarlos para siempre |
