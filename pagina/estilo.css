@@ -108,13 +108,17 @@ h1, #t-final, #t-decant, #t-nariz { font-size: clamp(56px, 18.2vw, 172px); line-
 #decant { height: 460svh; }
 .fijo { position: sticky; top: 0; height: 100svh; overflow: clip; padding: calc(24px + 11svh) var(--margen) 0; }
 #t-decant { font-size: clamp(52px, 16vw, 150px); max-width: 5em; }
-.dichos li { position: absolute; left: var(--margen); right: var(--margen); bottom: calc(44px + env(safe-area-inset-bottom, 0px)); max-width: 17em; font-size: 24px; line-height: 1.28; opacity: 0; translate: 0 18px; transition: opacity 0.5s, translate 0.7s var(--salida); }
-.dichos li.ve { opacity: 1; translate: 0; }
-.partes li { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; opacity: 0; transition: opacity 0.35s; will-change: transform; }
-.partes li::before { content: ''; width: var(--l, 34px); height: 1px; background: var(--oro-vivo); }
+.dichos li { position: absolute; left: var(--margen); right: var(--margen); bottom: calc(44px + env(safe-area-inset-bottom, 0px)); max-width: 17em; font-size: 24px; line-height: 1.28; opacity: 0; translate: 0 18px; transition: opacity 0.14s, translate 0s 0.16s; }
+.dichos li.ve { opacity: 1; translate: 0; transition: opacity 0.5s 0.15s, translate 0.75s var(--salida) 0.15s; }
+/* letreritos de papel con su hilo: el hilo sale del frasquito y la etiqueta se desdobla */
+.partes li { position: absolute; left: 0; top: 0; display: flex; align-items: center; white-space: nowrap; will-change: transform; }
+.partes li::before { content: ''; flex: none; width: var(--l, 26px); height: 1.5px; background: var(--marfil); box-shadow: 0 1px 2px rgb(0 0 0 / 0.5); scale: 0 1; transform-origin: 0 50%; transition: scale 0.2s; }
+.partes .al-reves::before { transform-origin: 100% 50%; }
+.partes .ve::before { scale: 1; transition: scale 0.34s var(--salida) var(--t, 0s); }
 .partes li.al-reves { flex-direction: row-reverse; }
-.partes b { max-width: 104px; font-weight: 500; font-size: 17px; line-height: 1.16; white-space: normal; text-wrap: balance; }
-.partes .al-reves b { text-align: right; }
+.partes b { max-width: 112px; padding: 5px 11px 7px; background: var(--marfil); color: var(--tinta); font-weight: 500; font-size: 16px; line-height: 1.14; white-space: normal; text-wrap: balance; box-shadow: 0 5px 12px -4px rgb(0 0 0 / 0.5); opacity: 0; clip-path: inset(-20px 100% -20px 0); transition: opacity 0.16s, clip-path 0.2s; }
+.partes .al-reves b { clip-path: inset(-20px 0 -20px 100%); }
+.partes .ve b { opacity: 1; clip-path: inset(-20px); transition: opacity 0.1s calc(var(--t, 0s) + 0.16s), clip-path 0.42s var(--salida) calc(var(--t, 0s) + 0.16s); }
 
 /* ── ¿A qué quieres oler? ── */
 #nariz { position: relative; min-height: 118svh; display: flex; flex-direction: column; padding: calc(24px + 13svh) var(--margen) 40px; }
@@ -142,7 +146,8 @@ h1, #t-final, #t-decant, #t-nariz { font-size: clamp(56px, 18.2vw, 172px); line-
 #sirvete .aire { position: relative; flex: 1 0 300px; touch-action: pan-y; cursor: grab; }
 #sirvete .aire:active { cursor: grabbing; }
 #puesto { position: absolute; bottom: 9px; left: 74%; width: 0; height: 0; }
-#quedan { position: absolute; left: 0; top: 0; padding: 3px 9px 5px 11px; background: var(--marfil); color: var(--tinta); font-size: 15px; font-weight: 500; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%); transition: opacity 0.25s; will-change: transform; }
+#quedan { position: absolute; left: 0; top: 0; padding: 3px 9px 11px; background: var(--marfil); color: var(--tinta); font-size: 16px; font-weight: 600; line-height: 1.12; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(50% + 7px) calc(100% - 7px), 50% 100%, calc(50% - 7px) calc(100% - 7px), 0 calc(100% - 7px)); transition: opacity 0.25s; will-change: transform; }
+#quedan span { display: block; font-size: 13px; font-weight: 500; }
 #carril { display: flex; gap: 12px; padding: 0 var(--margen); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 #carril::-webkit-scrollbar { display: none; }
 .vuelta { flex: 0 0 calc(100% - 12px); scroll-snap-align: center; scroll-snap-stop: always; display: grid; perspective: 1100px; }
@@ -193,7 +198,7 @@ h1, #t-final, #t-decant, #t-nariz { font-size: clamp(56px, 18.2vw, 172px); line-
 /* ── Cajita ── */
 #cajita { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 90px var(--margen) 40px; }
 .puestos { position: relative; z-index: 2; flex: 1 0 min(330px, 44svh); display: flex; justify-content: center; align-items: flex-end; }
-.puestos button { flex: 0 1 92px; align-self: stretch; padding: 0; border: 0; background: none; }
+.puestos button, .puestos i { flex: 0 1 92px; align-self: stretch; padding: 0; border: 0; background: none; }
 #cajita .etiqueta { z-index: 1; width: 100%; max-width: 560px; margin: 0 auto; }
 #cajita h2, #cajita h3 { font-size: clamp(38px, 10.6vw, 52px); margin-bottom: 8px; }
 .hoja { animation: hoja 0.5s var(--salida) both; }
@@ -403,13 +408,15 @@ header, #inicio { transition: opacity 0.9s; }
   h1, #t-final { font-size: clamp(84px, min(13vw, 21svh), 210px); }
   #t-decant, #t-nariz { font-size: clamp(90px, 10vw, 168px); }
   .dichos li { font-size: 32px; bottom: 74px; right: auto; }
-  .partes b { max-width: 200px; font-size: 19px; }
+  .partes b { max-width: 210px; padding: 7px 15px 9px; font-size: 19px; }
   .partes li { --l: 70px; }
   .flotan button { width: 150px; margin: -75px 0 0 -75px; }
   .flotan img { width: 150px; height: 150px; }
   #sirvete { justify-content: flex-end; align-items: flex-end; padding: 100px var(--margen) 34px; }
   #sirvete .aire { position: absolute; inset: 0; }
   #puesto { left: 51%; bottom: 74px; }
+  #quedan { padding: 3px 9px 5px 11px; font-size: 15px; font-weight: 500; line-height: 1.2; clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%); }
+  #quedan span { display: inline; font-size: inherit; }
   .mesa { position: relative; width: 456px; }
   #carril { padding: 0; gap: 30px; }
   .vuelta { flex-basis: 100%; }
@@ -418,7 +425,7 @@ header, #inicio { transition: opacity 0.9s; }
   .escala { margin-top: 18px; }
   .pasa { padding-bottom: 0; }
   #cajita { padding-bottom: 60px; }
-  .puestos button { flex-basis: 150px; }
+  .puestos button, .puestos i { flex-basis: 150px; }
   .etiqueta { padding: 30px 32px 28px; }
   .dudas { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px 60px; }
   .dudas h2 { grid-column: 1 / -1; }

@@ -57,9 +57,17 @@ function quita(i, li) {
 /** Sus frasquitos, parados sobre la etiqueta. Se tocan y rocían. */
 export function ponFrasquitos() {
   const ver = S.cajita.filter((x) => !x.completo).slice(-5)
-  $('#puestos').replaceChildren(...ver.map((x, i) => el('button', { type: 'button', 'aria-label': `Rociar ${delPerfume(x.id).nombre}`, onclick: () => rocia(i) })))
+  const vacios = ver.length ? [] : [3, 10, 5] // vacía, la esperan tres frasquitos, uno de cada tamaño
+  $('#puestos').replaceChildren(...ver.map((x, i) => el('button', { type: 'button', 'aria-label': `Rociar ${delPerfume(x.id).nombre}`, onclick: () => rocia(i) })), ...vacios.map(() => el('i', { onclick: () => $('#regresa').click() })))
   if (!S.L) return
   const antes = enCajita.splice(0)
+  for (const ml of vacios) {
+    const i = antes.findIndex((f) => f.llave === 'vacio' + ml)
+    if (i >= 0) { enCajita.push(antes.splice(i, 1)[0]); continue }
+    const f = { llave: 'vacio' + ml, alto: altoDe(ml), nivel: nivelDe(0), tapa: 200, etiqueta: 0, franja: franjaDe(ml), marcas: 1, opaco: 0, maximo: 0.62, x: 0, y: 0, mm: 2, giro: 0, ladea: 0, px: 0, vPx: 0, pz: 0, reloj: ml, entra: 0, presiona: 0, brillo: 1, color: S.L.color(S.v.perfumes[S.viendo || 0].color) }
+    enCajita.push(f)
+    S.L.frasquitos.push(f)
+  }
   for (const x of ver) {
     const p = delPerfume(x.id)
     const llave = x.id + x.ml

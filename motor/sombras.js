@@ -114,13 +114,13 @@ float letra(sampler2D t,vec4 r,vec2 q){
 }
 /** El contador que rueda: una tira con las cifras del 0 al 9, una encima de la otra. */
 float cifras(vec2 q){
-  if(uDi.w<=0.) return 0.; vec2 p=(q-uNu.xy)/uNu.zw;
-  if(p.y<0.||p.y>1.||p.x<-.35||p.x>uDi.w+.35) return 0.;
+  float van=floor(uDi.w),calla=fract(uDi.w)*10.; if(van<=0.) return 0.; vec2 p=(q-uNu.xy)/uNu.zw; // calla: en cuántas de adelante el cero no se pinta
+  if(p.y<0.||p.y>1.||p.x<-.35||p.x>van+.35) return 0.;
   float a=0.;
   for(int i=0;i<3;i++){
-    if(float(i)>=uDi.w) break; float v=i==0?uDi.x:i==1?uDi.y:uDi.z; float x=(p.x-float(i))*.625+.5-.3125; // la celda es más ancha que el paso, por las itálicas
+    if(float(i)>=van) break; float v=i==0?uDi.x:i==1?uDi.y:uDi.z; float x=(p.x-float(i))*.625+.5-.3125; // la celda es más ancha que el paso, por las itálicas
     if(x<0.||x>1.) continue;
-    float f=mod(v+p.y,10.); a=max(a,texture(uNum,vec2(x,f/10.)).a*smoothstep(0.,.10,p.y)*smoothstep(1.,.90,p.y));
+    float f=mod(v+p.y,10.); if(float(i)+.5<calla&&f<1.) continue; a=max(a,texture(uNum,vec2(x,f/10.)).a*smoothstep(0.,.10,p.y)*smoothstep(1.,.90,p.y));
   }
   return a;
 }
@@ -208,7 +208,7 @@ export const FOTO = CABEZA + `
 uniform sampler2D uFt,uHo,uLiq;      // la foto recortada, su volumen, el perfume
 uniform vec4 uFq;                     // dónde va, en alturas: x, y, ancho, alto
 uniform vec4 uFm;                     // giro (x, y), opacidad, qué tan adentro del perfume está
-uniform vec4 uFl;                     // por dónde va la luz, fuerza del barrido, sombra, tamaño del texel del volumen
+uniform vec4 uFl;                     // por dónde va la luz, fuerza del barrido, sombra, margen a lo ancho
 out vec4 sale;
 void main(){
   float asp=uR.x/uR.y; vec2 q=uFq.xy+vP*uFq.zw; vec2 uvp=q/vec2(asp,1.);
@@ -218,17 +218,17 @@ void main(){
   float hun=smoothstep(0.,.0035,d);
   vec4 r=texture(uRui,q*1.1+vec2(uT*.012,uT*.016));
   // bajo la superficie se corre, como un popote en un vaso, y se menea con la corriente
-  vec2 w=hun*(vec2(.012+pend*.05*exp(-d*6.),0.)+(r.xy-.5)*vec2(.020,.010)*smoothstep(0.,.06,d)-cor*.95);
-  vec2 p=(vP-.5)*1.16+.5+w/uFq.zw*1.16;
-  // el volumen: lo que está más cerca se mueve más
-  vec2 v=uFm.xy; float h=0.; vec2 z=p;
-  for(int i=0;i<3;i++){ h=texture(uHo,z).r; z=p-v*(h-.42)*vec2(uFq.w/uFq.z,1.)*.11; }
-  vec4 f=textureGrad(uFt,z,dFdx(vP)*1.16,dFdy(vP)*1.16);
+  vec2 w=hun*(vec2(.012+pend*.05*exp(-d*6.),0.)+(r.xy-.5)*vec2(.018,.009)*smoothstep(0.,.06,d)-cor*.95/(1.+length(cor)*62.)); // con tope: la etiqueta siempre se lee
+  vec2 ef=vec2(uFl.w,1.16),tam=uFq.zw/ef,p=(vP-.5)*ef+.5+w/tam;
+  // el volumen: al girar, la silueta se queda y lo de en medio se corre, como en un frasco de verdad
+  vec2 v=uFm.xy; vec2 z=p;
+  for(int i=0;i<4;i++){ float h=texture(uHo,z).r; z=p-v*h*h*vec2(tam.y/tam.x,1.)*.062; }
+  vec4 f=textureGrad(uFt,z,dFdx(vP)*ef,dFdy(vP)*ef);
   if(z.x<0.||z.y<0.||z.x>1.||z.y>1.) f=vec4(0.);
   if(f.a<.004) discard;
   vec3 c=pow(f.rgb/f.a,vec3(2.2));
   // una luz que barre el frasco según lo mueves
-  vec2 e=vec2(uFl.w); float hx=texture(uHo,z+vec2(e.x,0.)).r-texture(uHo,z-vec2(e.x,0.)).r,hy=texture(uHo,z+vec2(0.,e.y)).r-texture(uHo,z-vec2(0.,e.y)).r;
+  vec2 e=vec2(1./48.); float hx=texture(uHo,z+vec2(e.x,0.)).r-texture(uHo,z-vec2(e.x,0.)).r,hy=texture(uHo,z+vec2(0.,e.y)).r-texture(uHo,z-vec2(0.,e.y)).r;
   vec3 n=normalize(vec3(-hx*2.4,-hy*1.4,1.));
   float lz=dot(n,normalize(vec3(uFl.x,.45,.8))); float bar=pow(max(0.,lz),26.);
   c*=.84+.34*smoothstep(.45,.98,lz);

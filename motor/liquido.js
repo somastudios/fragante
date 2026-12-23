@@ -186,13 +186,14 @@ export function creaLiquido(lienzo, { manual = false, calma = false, pixeles = 2
       u = comunes(P.foto, Es)
       for (const f of van) {
         const [x_, y_, w_, h_] = aQ(f)
-        const [x, y, w, h] = [x_ - w_ * 0.08, y_ - h_ * 0.08, w_ * 1.16, h_ * 1.16] // con margen, porque bajo el agua se corre
+        const mx = Math.max(w_ * 0.08, 0.045) // con margen, porque bajo el agua se corre
+        const [x, y, w, h] = [x_ - mx, y_ - h_ * 0.08, w_ + mx * 2, h_ * 1.16]
         k.pega(10, f.t)
         k.pega(11, f.tHondo)
         gl.uniform4f(u.uCaja, x / asp, y, (x + w) / asp, y + h)
         gl.uniform4f(u.uFq, x, y, w, h)
         gl.uniform4f(u.uFm, f.vx || 0, f.vy || 0, f.opaco, f.hunde ?? 1)
-        gl.uniform4f(u.uFl, f.luz ?? -0.4, f.barre ?? 0.5, f.sombra || 0, 1 / 48)
+        gl.uniform4f(u.uFl, f.luz ?? -0.4, f.barre ?? 0.5, f.sombra || 0, w / w_)
         k.pinta()
       }
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)

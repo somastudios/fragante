@@ -1,6 +1,6 @@
 /* Escena · dónde va cada cosa en cada cuadro. La página se recorre como un frasco que se vacía:
    el nivel baja con el scroll y todo lo demás flota, se hunde o se para según dónde esté la superficie. */
-import { $, S, tope, mix, suave, tramo, aprox, ancha, num, quedan } from './estado.js'
+import { $, S, el, tope, mix, suave, tramo, aprox, ancha, num, quedan } from './estado.js'
 import { pesos, vaCosta } from '../compartido/cuentas.js'
 import { VIDRIO, altoDe, nivelDe } from '../motor/medidas.js'
 import { volumen } from '../motor/ruido.js'
@@ -18,6 +18,7 @@ const puestos = [null, null] // qué título está en cada letrero
 let marcasDe = ''
 let marcasImg = null
 let cifraDe = 0
+let celdas = 0 // cuántas cifras tenía el número al empezar a servir
 let paginaAntes = 0
 let vPagina = 0
 let yAntes = scrollY
@@ -250,7 +251,9 @@ function sirvete(dt, { s, seVe, pagina, actual, k, j, av, W, H, cae }) {
   const v = Math.max(0, seVen(fa))
   if (seVe && atras > 0.02) {
     const g = cifraDe
-    const cuantas = v >= 100 ? 3 : v >= 10 ? 2 : 1
+    // las casillas no cambian mientras se sirve: de 10 a 9 el uno se va rodando y el nueve no se mueve de su lugar
+    celdas = Math.max(celdas, v >= 100 ? 3 : v >= 10 ? 2 : 1)
+    const cuantas = celdas
     const u = v % 10
     const d = (v / 10) % 10
     const rueda = (x, abajo) => Math.floor(x) + Math.max(0, abajo - 9) // la decena solo se mueve cuando la unidad da la vuelta
@@ -258,14 +261,14 @@ function sirvete(dt, { s, seVe, pagina, actual, k, j, av, W, H, cae }) {
     const cen = rueda(v / 100, d >= 9 ? d + Math.max(0, u - 9) : 0)
     const c = [cen, dec, u].slice(3 - cuantas)
     C.cifras = [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0]
-    C.ver = cuantas
+    C.ver = cuantas + (cuantas === 3 ? (cen > 0 || dec > 1 ? 1 : 2) : cuantas - 1) * 0.1
     C.w = g * 0.5
     C.h = g
     C.x = ancha() ? W * 0.052 : W * 0.045
     const sup = s.top + yDe(fa)
     C.y = Math.min(sup, s.top + M.cero - g * 0.46) - g * 0.52 + (1 - suave(atras)) * g * 0.9
     if (Math.abs(pagina - actual) > 0.3) C.ver = 0
-  } else C.ver = 0
+  } else C.ver = celdas = 0
 
   // las marcas de la orilla
   if (seVe) {
@@ -273,12 +276,21 @@ function sirvete(dt, { s, seVe, pagina, actual, k, j, av, W, H, cae }) {
     const llave = fa.p.frasco + ' ' + Math.round(alto)
     if (llave !== marcasDe) L.texto(2, (marcasImg = dibujaMarcas(fa.p.frasco, alto)).c), (marcasDe = llave)
     Object.assign(L.textos[2], { x: W - marcasImg.w, y: s.top + M.lleno - 12, w: marcasImg.w, h: marcasImg.h })
-    const yq = (1 - L.enU(ancha() ? 0.955 : 0.885)) * H
     const r = elQuedan.parentElement.getBoundingClientRect()
-    elQuedan.style.transform = `translate(${W - marcasImg.w - r.left - elQuedan.offsetWidth - (ancha() ? 8 : -26)}px, ${tope(yq, s.top + M.lleno - 10, s.top + M.cero - 30) - r.top - elQuedan.offsetHeight / 2}px)`
+    const [aq, al] = [elQuedan.offsetWidth, elQuedan.offsetHeight]
+    let [xq, yq] = [W - marcasImg.w - aq - 8, 0]
+    if (ancha()) yq = tope((1 - L.enU(0.955)) * H, s.top + M.lleno - 10, s.top + M.cero - 30) - al / 2
+    else { // en el celular va clavada en la superficie, en el hueco entre los dos frascos
+      const fo = fa.p.foto && fotoDe(fa.p)
+      const der = $('#puesto').getBoundingClientRect().left - 9 * ((cabe * 0.90) / (altoDe(10) + VIDRIO.tapa))
+      const izq = fo?.t ? Math.max(W * 0.3, fo.x + fo.w) : der - aq
+      xq = tope((izq + der) / 2 - aq / 2, 12, der - aq - 1)
+      yq = Math.max(s.top + 58, (1 - L.enU((xq + aq / 2) / W)) * H - al - 1)
+    }
+    elQuedan.style.transform = `translate(${xq - r.left}px, ${yq - r.top}px)`
     elQuedan.style.opacity = tope(cerca * 1.4 - 0.4, 0, 1) * (1 - Math.min(1, Math.abs(pagina - actual) * 4)) * (1 - tope(atras * 2, 0, 1))
-    const tx = `Quedan ${num(Math.max(0, Math.ceil(v - 0.02)))} ml`
-    if (elQuedan.textContent !== tx) elQuedan.textContent = tx
+    const tx = num(Math.max(0, Math.ceil(v - 0.02))) + ' ml'
+    if (elQuedan.dataset.va !== tx) { elQuedan.dataset.va = tx; elQuedan.replaceChildren(el('span', {}, 'Quedan '), tx) }
   } else L.textos[2].w = 0
 
   // los frasquitos, parados sobre la etiqueta
@@ -340,7 +352,7 @@ function portada(dt, { y, p, W, H }) {
   const hay = y < M.decant.top + M.decant.alto
   const A = ancha()
   const perfume = S.v.perfumes[S.viendo]
-  if (!hay) { h.opaco = 0; for (const k in partes) partes[k].style.opacity = 0; return }
+  if (!hay) { h.opaco = 0; for (const k in partes) partes[k].classList.remove('ve'); return }
   if (h.de !== perfume.id) {
     h.de = perfume.id
     h.color = L.color(perfume.color)
@@ -389,9 +401,9 @@ function portada(dt, { y, p, W, H }) {
   const cierra = tramo(p, 0.475, 0.545)
   const centro = tramo(p, 0.52, 0.62)
   const abre = tramo(p, 0.615, 0.70) * (1 - tramo(p, 0.80, 0.875))
-  const mmC = mix(H * (A ? 0.0082 : 0.0050), H * (A ? 0.0086 : 0.0056), centro)
+  const mmC = mix(H * (A ? 0.0082 : 0.0050), H * (A ? 0.0086 : 0.0056), centro) * (1 - (A ? 0.06 : 0.14) * abre) // desarmado es más alto: se achica para no tapar el título
   const cx = mix(mix(W * 1.25, W * (A ? 0.76 : 0.74), llega), W * (A ? 0.60 : 0.5), centro)
-  const cy = mix(H * (A ? 0.88 : 0.785), H * (A ? 0.80 : 0.755), centro) - 5 * Math.sin(T * 0.9) * centro
+  const cy = mix(H * (A ? 0.88 : 0.785), H * (A ? 0.80 : 0.755), centro) + H * 0.03 * abre - 5 * Math.sin(T * 0.9) * centro
   const enRecorrido = p > 0.205
   if (enRecorrido) {
     h.ml = llena * 5
@@ -438,29 +450,37 @@ function portada(dt, { y, p, W, H }) {
   // lo que dice cada parte del recorrido
   const cual = p < 0.02 ? -1 : p < 0.25 ? 0 : p < 0.50 ? 1 : p < 0.845 ? 2 : 3
   dichos.forEach((d, i) => d.classList.toggle('ve', i === cual && y + H > M.decant.top + H * 0.5))
-  const giroY = Math.sin(0.0)
   for (const [k, a, l] of callouts) {
     const li = partes[k]
-    const o = tope(abre * 1.6 - 0.6, 0, 1)
-    if (li._o !== o) li.style.opacity = li._o = o
-    if (!o) continue
+    const o = abre > 0.42
+    if (li._o !== o) li.classList.toggle('ve', (li._o = o))
+    if (abre < 0.02) continue
     const mmY = k === 'boton' ? h.alto + a + abre * 25 : h.alto * a
     const r = (k === 'boton' ? 6 : 8.8) * h.mm
-    const px = h.x + l * r + giroY
+    const px = h.x + l * r
     const py = h.y - mmY * h.mm
     li.classList.toggle('al-reves', l < 0)
-    li.style.transform = `translate(${l > 0 ? px + 6 : px - 6 - li.offsetWidth}px, ${py - li.offsetHeight / 2}px)`
+    const an = (li._an ||= li.offsetWidth)
+    li.style.transform = `translate(${tope(l > 0 ? px + 3 : px - 3 - an, 8, W - an - 8)}px, ${py - (li._al ||= li.offsetHeight) / 2}px)`
   }
 }
 
 // ── ¿A qué quieres oler? Lo que flota se mece con la superficie ─────────────────────────────────
+let cayendo = false
+let relojNariz = 0
+const tituloNariz = $('#t-nariz')
 function nariz(dt, { W, H }) {
   if (!flotan || !boyas.length) return
   const r = flotan.getBoundingClientRect()
   const ve = r.bottom > -80 && r.top < H + 80
   const { L } = S
-  for (const b of boyas) {
-    if (!ve) { if (!b.fuera) { b.fuera = true; b.el.style.visibility = 'hidden' } continue }
+  // caen cuando el título ya salió del perfume, así nada lo tapa; si regresas o ya llegó la que sigue, se van
+  const t = tituloNariz.getBoundingClientRect()
+  const toca = S.calma || (ve && t.bottom < (1 - L.nivelAhora) * H - 4 && r.bottom > H * 0.5)
+  if (toca !== cayendo) { cayendo = toca; relojNariz = 0 }
+  relojNariz += dt
+  for (const [n, b] of boyas.entries()) {
+    if (!ve) { if (!b.fuera) { b.fuera = true; b.el.style.visibility = 'hidden' } b.y = undefined; b.cae = 0; continue }
     if (b.fuera) { b.fuera = false; b.el.style.visibility = '' }
     const u = tope(b.u + 0.012 * Math.sin(L.tiempo * 0.5 + b.fase), 0.06, 0.94)
     const sup = (1 - L.enU(u)) * H - r.top // la superficie, dentro de la caja
@@ -473,10 +493,31 @@ function nariz(dt, { W, H }) {
       b.gira += (-pend * 0.8 + 0.10 * Math.sin(L.tiempo * 0.8 + b.fase) - b.gira) * aprox(dt, 3)
     }
     const y = sup + b.flota * b.tam + suave(b.hondo) * (r.height * 0.42) + b.fila * b.tam * 0.92
-    b.vy = b.vy ?? 0
-    b.y = b.y === undefined || !dt ? y : mix(b.y, y, aprox(dt, b.hundida ? 9 : 7))
-    b.el.style.transform = `translate(${u * W}px, ${b.y}px) rotate(${b.gira}rad) scale(${1 - 0.34 * suave(b.hondo)})`
-    b.el.style.opacity = 1 - 0.45 * suave(b.hondo)
+    if (S.calma) { b.cae = 2; b.y = y }
+    else if (!toca) { // se despide encogiéndose
+      b.ver = Math.max(0, (b.ver ?? 0) - dt * 5)
+      if (!b.ver) { b.cae = 0; b.y = undefined }
+    } else if (!b.cae && relojNariz > ((n * 5) % 12) * 0.062) Object.assign(b, { cae: 1, y: -r.top - b.tam, vy: 500 + 60 * (n % 4), ver: 1, gira: b.lado * 1.4 })
+    if (toca && b.cae) b.ver = Math.min(1, b.ver + dt * 6)
+    if (b.cae === 1) {
+      b.vy += 3600 * dt
+      b.y += b.vy * dt
+      if (b.y >= y) { // cae al perfume, se hunde tantito y sube
+        b.cae = 2
+        if (b.fila < 2) L.salpica(u * W, 0.34, 2)
+        suena.gota()
+        b.vy = Math.min(b.vy, 1500) * 0.42
+        b.y = y
+      }
+    } else if (b.cae === 2 && !S.calma) {
+      // flota con peso: la superficie lo jala y se tarda en calmarse
+      const [k, c] = b.hundida ? [60, 11] : [105, 9]
+      b.vy = (b.vy || 0) + ((y - b.y) * k - (b.vy || 0) * c) * Math.min(dt, 0.033)
+      b.y += b.vy * Math.min(dt, 0.033)
+    }
+    const v = S.calma ? 1 : b.ver ?? 0
+    b.el.style.transform = `translate(${u * W}px, ${b.y ?? -999}px) rotate(${b.gira}rad) scale(${(1 - 0.34 * suave(b.hondo)) * (0.6 + 0.4 * v)})`
+    b.el.style.opacity = (1 - 0.45 * suave(b.hondo)) * v
   }
 }
 
@@ -488,8 +529,8 @@ function cajita(dt, { cj, H }) {
     const l = lugares[n]?.getBoundingClientRect()
     if (!l || cj.top < -40 || cj.top > H + 260) return void (f.opaco = 0)
     f.entra = Math.min(1, f.entra + dt * 2.2)
-    f.opaco = 1
-    f.mm = Math.max(1.2, Math.min(l.width / 21, (cj.top - Math.max(84, arriba)) / 101, ancha() ? 4.6 : 3.9))
+    f.opaco = f.maximo ?? 1
+    f.mm = Math.max(1.2, Math.min(l.width / 21, (cj.top - arriba) / 101, ancha() ? 4.6 : 3.9))
     f.x = l.left + l.width / 2
     f.y = cj.top + 1 - (1 - suave(f.entra)) * 120
     f.reloj += dt
