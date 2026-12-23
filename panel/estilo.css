@@ -184,6 +184,8 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 .aviso.mal { background: rgb(255 120 90 / 0.12); border-color: rgb(255 140 115 / 0.35); color: #ffd3c8; }
 .dato { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 0; }
 .dato dt { color: var(--tinta-2); }
+.dato.numerote { display: block; }
+.dato.numerote dd { text-align: left; font-size: 18px; }
 .dato dd { text-align: right; white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums; }
 .dato.total { border-top: 1px solid var(--linea); margin-top: 4px; padding-top: 12px; font-size: 19px; }
 .dato.total dd { font-weight: 700; }

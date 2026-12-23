@@ -43,8 +43,8 @@ export default function Cobros() {
       <section className="tarjeta dentro pila" aria-label="Transferencia">
         <div className="fila parte"><h2 className="subtitulo">Transferencia</h2><Interruptor t="Transferencia" si={t.encendida} cambia={(s) => (s && !t.datos.clabe && !t.datos.tarjeta ? abre('banco') : prende('transferencia', s, t.datos))} /></div>
         {t.datos.clabe || t.datos.tarjeta ? <dl>
-          {t.datos.clabe && <div className="dato"><dt>CLABE{t.datos.banco ? `, ${t.datos.banco}` : ''}</dt><dd>{enGrupos(t.datos.clabe)}</dd></div>}
-          {t.datos.tarjeta && <div className="dato"><dt>Tarjeta</dt><dd>{enGrupos(t.datos.tarjeta)}</dd></div>}
+          {t.datos.clabe && <div className="dato numerote"><dt>CLABE{t.datos.banco ? `, ${t.datos.banco}` : ''}</dt><dd>{enGrupos(t.datos.clabe)}</dd></div>}
+          {t.datos.tarjeta && <div className="dato numerote"><dt>Tarjeta</dt><dd>{enGrupos(t.datos.tarjeta)}</dd></div>}
           <div className="dato"><dt>A nombre de</dt><dd>{t.datos.titular}</dd></div>
         </dl> : <p className="nota">Pon tu CLABE o tu tarjeta. El cliente sube su comprobante y tú lo apruebas en un toque.</p>}
         <Boton onClick={() => abre('banco')}>{t.datos.clabe || t.datos.tarjeta ? 'Cambiar los datos' : 'Poner mis datos'}</Boton>

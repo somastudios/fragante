@@ -60,7 +60,7 @@ const panel = async () => {
   await p.waitForSelector('.renglon', { timeout: 30000 })
   return p
 }
-const quedan = async (p) => { await p.evaluate(() => { location.hash = '#/frascos' }); const t = await p.locator('.repisa button').first().getAttribute('aria-label'); return Number(t.match(/quedan ([\d.]+)/)[1]) }
+const quedan = async (p) => { await p.evaluate(() => { location.hash = '#/frascos' }); const t = await p.locator('.repisa button').first().getAttribute('aria-label'); return Number(t.match(/([\d.]+) ml/)[1]) }
 
 try {
   const t = await abreTienda()
