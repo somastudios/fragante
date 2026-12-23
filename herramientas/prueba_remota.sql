@@ -47,6 +47,8 @@ begin
       get diagnostics v_n = row_count;
       if p_filas is not null then v_ok := v_n = p_filas; v_d := v_n || ' filas'; end if;
     end if;
+    set constraints all immediate; -- como si cada bloque terminara su operación
+    set constraints all deferred;
   exception when others then
     v_d := '[' || sqlstate || '] ' || sqlerrm;
     v_ok := p_tipo = 'falla' and sqlstate <> 'SOMA0' and (p_error is null or sqlstate = p_error or position(p_error in sqlerrm) > 0);
