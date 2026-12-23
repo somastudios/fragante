@@ -33,7 +33,21 @@ export async function dibujaHistoria({ frascos, total, titulo }) {
     L.pinta()
     x.drawImage(g, 0, 0, W, H)
     g.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()
-  } else { x.fillStyle = '#0b0806'; x.fillRect(0, 0, W, H) }
+  } else { // sin motor: el mismo perfume, pintado a mano
+    const p = delPerfume(frascos[0].id)
+    x.fillStyle = '#150e0a'
+    x.fillRect(0, 0, W, H)
+    const d = x.createLinearGradient(0, 1030, 0, H)
+    p.color.forEach((c, i) => d.addColorStop(i / 2, c))
+    x.fillStyle = d
+    x.beginPath()
+    x.moveTo(0, H)
+    for (let i = 0; i <= W; i += 12) x.lineTo(i, 1036 + 16 * Math.sin(i / 170) + 7 * Math.sin(i / 71))
+    x.lineTo(W, H)
+    x.fill()
+    const i = p.foto && (await new Promise((r) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => r(i); i.onerror = () => r(null); i.src = p.foto.g || p.foto.ga }))
+    if (i) { const k = Math.min(760 / i.naturalHeight, 620 / i.naturalWidth); x.drawImage(i, (W - i.naturalWidth * k) / 2, 1500 - i.naturalHeight * k, i.naturalWidth * k, i.naturalHeight * k) }
+  }
   g.remove()
   // el papel de abajo, con el total
   x.fillStyle = '#f4ead4'
@@ -69,6 +83,12 @@ export async function dibujaHistoria({ frascos, total, titulo }) {
   x.fillText('fragante_cdg', W / 2, 1850)
   return c
 }
+// Los navegadores que viven dentro de Instagram o Facebook no descargan archivos: ahí la imagen se guarda dejándola presionada
+const EN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|; wv\)/i.test(navigator.userAgent)
+async function ensena(c) {
+  const { abreAparte } = await import('./aparte.js')
+  abreAparte('Tu imagen', el('div', { clase: 'tu-imagen' }, el('p', {}, 'Déjala presionada para guardarla y súbela a tu historia.'), el('img', { src: c.toDataURL('image/jpeg', 0.9), alt: 'Tu cajita de Fragante, lista para tu historia', width: W, height: H })))
+}
 export function ofreceHistoria(caja, x) {
   if (!x.frascos.length) return
   const titulo = S.v.negocio.textos?.historia || '¿En qué se me fue el aguinaldo?'
@@ -80,6 +100,7 @@ export function ofreceHistoria(caja, x) {
       const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92))
       const a = new File([blob], 'mi-cajita-fragante.jpg', { type: 'image/jpeg' })
       if (navigator.canShare?.({ files: [a] })) await navigator.share({ files: [a] })
+      else if (EN_APP) await ensena(c)
       else {
         const u = URL.createObjectURL(blob)
         el('a', { href: u, download: a.name }).click()

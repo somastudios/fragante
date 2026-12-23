@@ -1,5 +1,5 @@
-/* Para todos · comprar con puro teclado, con «reducir movimiento» y en un celular sin WebGL.
-     npm run dev  y luego  node pruebas/acceso.mjs teclado|calma|sin-webgl [ruta a axe.min.js] */
+/* Para todos · comprar con puro teclado, con «reducir movimiento», en un celular sin WebGL y dentro de Instagram.
+     npm run dev  y luego  node pruebas/acceso.mjs teclado|calma|sin-webgl|instagram [ruta a axe.min.js] */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { readFileSync, mkdirSync } from 'node:fs'
@@ -8,7 +8,7 @@ const [, , cual = 'teclado', axe] = process.argv
 mkdirSync('pruebas/salida', { recursive: true })
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const movil = cual !== 'teclado'
-const c = await b.newContext({ viewport: movil ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: movil, hasTouch: movil, reducedMotion: cual === 'calma' ? 'reduce' : 'no-preference', locale: 'es-MX' })
+const c = await b.newContext({ viewport: movil ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: movil, hasTouch: movil, reducedMotion: cual === 'calma' ? 'reduce' : 'no-preference', locale: 'es-MX', ...(cual === 'instagram' ? { userAgent: 'Mozilla/5.0 (Linux; Android 13; SM-A346M Build/TP1A.220624.014; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/129.0.6668.100 Mobile Safari/537.36 Instagram 352.1.0.41.100 Android (33/13; 450dpi; 1080x2116; samsung; SM-A346M; a34x; mt6877; es_MX; 650753877)', viewport: { width: 384, height: 700 } } : {}) })
 c.setDefaultTimeout(15000)
 const p = await c.newPage()
 const errores = []
@@ -17,6 +17,7 @@ p.on('console', (m) => m.type() === 'error' && !/GL Driver|favicon|ERR_TUNNEL/.t
 await p.addInitScript((cual) => {
   localStorage.setItem('fragante-visto', '1')
   window.open = () => ({ closed: false, close() {}, set location(x) {} })
+  if (cual === 'instagram') { delete Navigator.prototype.share; delete Navigator.prototype.canShare } // su navegador no los trae
   if (cual === 'sin-webgl') HTMLCanvasElement.prototype.getContext = ((g) => function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a) })(HTMLCanvasElement.prototype.getContext)
 }, cual)
 const foto = (n) => p.screenshot({ path: `pruebas/salida/acceso-${cual}-${n}.jpg`, type: 'jpeg', quality: 80 })
@@ -78,23 +79,35 @@ try {
     await p.locator('#cuenta form button.boton').focus()
     await p.keyboard.press('Enter')
   } else {
+    const calma = () => p.waitForTimeout(1300) // que termine de deslizarse, como esperaría una persona
+    await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto' })
     await p.locator('#pide').tap()
+    await calma()
     await p.locator('#cuenta input[name=nombre]').fill('Prueba')
     await p.locator('#cuenta input[name=telefono]').fill('3410001122')
     await p.locator('#cuenta form button.boton').tap()
     await p.waitForSelector('#cuenta input[name=pago]')
+    await calma()
     await p.locator('#cuenta form button.boton').tap()
   }
   await p.waitForSelector('.folio')
   await p.waitForTimeout(1200)
   await foto('5-pedido')
   await revisa('el pedido listo')
+  if (cual === 'instagram') {
+    await p.evaluate(() => { if (F.S.L) F.S.L.oculta = true })
+    await p.getByRole('button', { name: 'Imagen para tu historia' }).tap()
+    await p.waitForSelector('.tu-imagen img', { timeout: 40000 })
+    assert.ok((await p.locator('.tu-imagen img').getAttribute('src')).length > 30000, 'la imagen sale completa')
+    await p.waitForTimeout(500)
+    await foto('6-imagen')
+  }
   if (cual === 'calma') {
     const n = await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().iterations === Infinity).map((a) => a.animationName + ' ' + (a.effect.target?.className?.baseVal ?? a.effect.target?.className)))
     assert.deepEqual([...new Set(n)], [], 'nada se mueve para siempre')
   }
   assert.deepEqual([...new Set(errores)], [], 'sin errores en la consola')
-  console.log(`✓ ${{ teclado: 'se compró con puro teclado', calma: 'con «reducir movimiento» se compra igual y nada se queda moviéndose', 'sin-webgl': 'sin WebGL la página se ve completa y se compra igual' }[cual]}`)
+  console.log(`✓ ${{ teclado: 'se compró con puro teclado', calma: 'con «reducir movimiento» se compra igual y nada se queda moviéndose', 'sin-webgl': 'sin WebGL la página se ve completa y se compra igual', instagram: 'dentro de Instagram se compra igual y la imagen se puede guardar' }[cual]}`)
 } catch (e) {
   console.log('✗', cual, e.message.split('\n').slice(0, 8).join('\n  '), errores.slice(0, 3).join(' | '))
   await foto('fallo').catch(() => {})

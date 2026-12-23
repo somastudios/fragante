@@ -318,6 +318,7 @@ footer #donde { display: block; }
 footer .liga { min-height: 44px; font-size: inherit; }
 .liga.corta { min-height: 0; padding: 4px 0; font-size: inherit; }
 .ultimo { margin: 14px 0 4px; font: italic 500 25px/1.1 var(--serif); }
+.tu-imagen img { display: block; width: auto; max-width: 100%; height: min(62svh, 560px); margin: 14px auto 0; -webkit-touch-callout: default; }
 .lotes figure { margin: 16px 0 0; }
 .lotes img { display: block; width: 100%; height: auto; max-height: 46svh; object-fit: cover; outline: 1px solid rgb(26 17 10 / 0.18); outline-offset: -6px; }
 .lotes figcaption { margin-top: 9px; font-weight: 500; }
