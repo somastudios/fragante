@@ -144,7 +144,7 @@ void main(){
   if(uIn.x>0.){
     vec2 p=vP-.5; float a=asp/uIn.y; p*=a>1.?vec2(1.,1./a):vec2(a,1.);
     float L=texture(uPel,p+.5).r; L*=L;
-    vec3 t=c2*2.2*smoothstep(.004,.10,L)+c1*1.15*smoothstep(.03,.26,L)+c0*.95*smoothstep(.14,.52,L)+vec3(1.,.96,.88)*1.5*smoothstep(.50,1.,L);
+    vec3 t=c2*1.7*smoothstep(.003,.05,L)+c1*.86*smoothstep(.018,.15,L)*(1.-.45*smoothstep(.10,.40,L))+c0*.98*smoothstep(.07,.40,L)+vec3(1.,.96,.88)*1.5*smoothstep(.46,1.,L);
     aire=mix(aire,aire*.35+t,uIn.x);
   }
   vec2 dob=hun*(cor*.55+vec2(pend*.02*exp(-max(d,0.)*9.),0.));
@@ -166,6 +166,7 @@ void main(){
   vec2 w=hl*(vec2(.0065,-.002)+(r.xy-.5)*vec2(.026,.016)*smoothstep(0.,.05,d)-cor*1.05+vec2(-pend*.045,-abs(pend)*.01)*exp(-max(d,0.)*7.));
   float ab=hl*(.0009+min(.0035,length(cor)*.016));
   vec3 a; for(int i=0;i<3;i++){ vec2 z=q+w+vec2(float(i-1)*ab,0.); a[i]=max(max(letra(uTx0,uRe0,z),letra(uTx1,uRe1,z)),max(letra(uTx2,uRe2,q+w*.4),cifras(z))); }
+  a*=max(hl,1.-uIn.x); // mientras corre la película, el letrero nada más se ve adentro del perfume
   vec3 seca=vec3(1.36,1.18,.86),hondo=c2*.30;
   res=mix(res,mix(seca,hondo,hl),a*mix(1.,.985,hl));
   // un filito de luz abajo de cada letra, como si tuviera canto

@@ -1,0 +1,36 @@
+"""Película · junta los cuadros de la gota en un archivo que la página puede ir abriendo mientras baja.
+
+    python herramientas/pelicula.py carpeta/v publico/intro/gota-v
+
+Salen dos: .vp9 y .h264 (para Safari). Los dos usan la misma caja (IVF): 32 bytes de encabezado y, por cada
+cuadro, su tamaño, su número y sus datos. Los cuadros van en grises: el color lo pone la página."""
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+carpeta, salida = Path(sys.argv[1]), Path(sys.argv[2])
+crf = sys.argv[3] if len(sys.argv) > 3 else '33'
+salida.parent.mkdir(parents=True, exist_ok=True)
+patron = str(carpeta / (carpeta.name + '%03d.png'))
+# un poco de grano antes de comprimir: sin él, los negros suaves salen en escalones
+base = ['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', patron, '-vf', 'format=gray,noise=alls=2:allf=t,format=yuv420p', '-an']
+
+vp9 = salida.with_suffix('.vp9')
+for paso in ('1', '2'):
+    subprocess.run(base + ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', crf, '-g', '120', '-row-mt', '1', '-tile-columns', '1', '-deadline', 'good', '-cpu-used', '1' if paso == '2' else '4', '-pass', paso, '-passlogfile', str(salida.parent / '.paso'), '-f', 'ivf', str(vp9)], check=True)
+for f in salida.parent.glob('.paso*'):
+    f.unlink()
+
+cruda = salida.with_suffix('.264')
+subprocess.run(base + ['-c:v', 'libx264', '-preset', 'veryslow', '-tune', 'film', '-crf', str(int(crf) - 8), '-profile:v', 'high', '-bf', '0', '-g', '120', '-x264-params', 'aud=1:repeat-headers=1', '-f', 'h264', str(cruda)], check=True)
+b = cruda.read_bytes()
+cruda.unlink()
+corte = b'\x00\x00\x00\x01\x09'  # donde empieza cada cuadro
+partes = [corte + p for p in b.split(corte)[1:]]
+w, h = struct.unpack('<HH', vp9.read_bytes()[12:16])
+caja = b'DKIF' + struct.pack('<HH4sHHIIII', 0, 32, b'H264', w, h, 30, 1, len(partes), 0)
+for i, p in enumerate(partes):
+    caja += struct.pack('<IQ', len(p), i) + p
+salida.with_suffix('.h264').write_bytes(caja)
+print(salida.name, len(partes), 'cuadros', f'{w}x{h}', f'vp9 {vp9.stat().st_size/1024:.0f} KB', f'h264 {len(caja)/1024:.0f} KB')

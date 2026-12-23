@@ -15,6 +15,7 @@ export const S = {
   manual: q.has('quieto'), // para capturas y pruebas: nada se mueve solo
   calma: matchMedia('(prefers-reduced-motion: reduce)').matches,
   conDedo: matchMedia('(pointer: coarse)').matches,
+  telon: 1, // lo que va encima del perfume espera a que acabe la intro
   L: null, // el motor
   v: null, // la vitrina: perfumes, promos, negocio…
   servidos: [],

@@ -426,7 +426,7 @@ function portada(dt, { y, p, W, H }) {
     suena.rocia()
   }
   if (p < 0.8) roció = false
-  h.opaco *= 1 - tramo(p, 1.0, 1.06)
+  h.opaco *= (1 - tramo(p, 1.0, 1.06)) * S.telon
 
   // lo que dice cada parte del recorrido
   const cual = p < 0.02 ? -1 : p < 0.25 ? 0 : p < 0.50 ? 1 : p < 0.845 ? 2 : 3

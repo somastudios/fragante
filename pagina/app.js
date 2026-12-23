@@ -11,7 +11,7 @@ import { abreRepisa, cuandoNoHalle } from './repisa.js'
 import { pregunta, buscan, miDecant } from './aparte.js'
 import { seguimiento } from './pedido.js'
 import { suena } from './sonido.js'
-import { intro } from './intro.js'
+import { intro, prepara, ensaya } from './intro.js'
 import LOGO from './logo.svg?raw'
 
 const raiz = document.documentElement
@@ -22,6 +22,7 @@ S.v = vitrinaDeAntes()
 $('.marca').innerHTML = LOGO
 S.L = creaLiquido($('#frasco'), { manual: S.manual, calma: S.calma, alCuadro })
 raiz.classList.toggle('vivo', !!S.L)
+if (!S.manual) prepara()
 // si la liga trae un perfume, la página abre con ese
 const pedidoEnLiga = () => { const id = decodeURIComponent(location.hash.slice(1)); return S.v.perfumes.findIndex((p) => p.id === id) }
 const arma = () => {
@@ -221,4 +222,4 @@ if (!S.manual) {
   reintenta(llego)
   if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(() => {})
 }
-if (S.manual || import.meta.env.DEV) window.F = { S, cuadra, mideTodo, pasaA, empieza, ve }
+if (S.manual || import.meta.env.DEV) window.F = { S, cuadra, mideTodo, pasaA, empieza, ve, ensaya }
