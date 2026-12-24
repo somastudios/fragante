@@ -155,6 +155,8 @@ export function crea(ctx) {
     listo: () => M.toca('firma', { vol: 1 }),
     /** Lo que sale bien a cada rato: rocía y brindan dos frasquitos. */
     bien() { uno(['fss', 'fss2'], { vol: -1 }); uno('choque', { en: 0.13, vol: 4 }) },
+    /** Al prender el sonido se oye que ya está, aunque el archivo apenas venga en camino. */
+    prende: () => M.baja('uno').then(() => S.bien()),
     duerme: (si) => M.calla(si),
     lista: () => Promise.all([M.baja('uno'), M.baja('dos')]), // para el video, que espera a que esté todo
   }

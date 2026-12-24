@@ -15,7 +15,7 @@ npm run dev
 2. En la página **deja el dedo en «Sírvete uno» y no lo sueltes**. Guarda el decant, pide y paga en línea.
 3. En el panel, «Hoy» te dice qué sigue. El frasco ya bajó los mililitros que serviste.
 
-También hay una vista previa privada con los dos teléfonos juntos y un video vertical de 40 segundos con sonido; la liga y el archivo están en el chat.
+También hay una vista previa privada con los dos teléfonos juntos y un video vertical de 48 segundos, al compás de una música hecha con los mismos frascos; la liga y el archivo están en el chat.
 
 ## El momento fuerte
 
@@ -29,6 +29,7 @@ El segundo es el viaje: bajar te mete por el tubo del atomizador, pasas el resor
 |---|---|
 | «Va un poco lag» | Se rehízo el motor. Lo pesado sale de Blender ya hecho y la base de práctica corre aparte: era lo que detenía la vista previa casi cuatro segundos. En un celular simulado cuatro veces más lento, cada cuadro usa entre 4 y 10 ms de los 16.7 que tiene |
 | Blender, video transparente y animaciones con el scroll | El viaje por el atomizador, el frasquito que se arma pieza por pieza, la gota de la entrada, la pared, las 33 gotas y los ingredientes. Todo se mueve con el dedo |
+| Diseño de sonido, «que no tenga sonidos genéricos» | Todo lo que suena sale de un frasco: vidrio, líquido, aire, resorte y papel, calculado con física. Cada uno de los 33 perfumes tiene su acorde, el resorte del viaje se toca al deslizar, y la firma es el atomizador susurrando «fra-GAN-te». Con el panel abierto, un pedido nuevo suena. Cómo está hecho: `docs/sonido.md` |
 | «Lo de la vaquita no le entendí» | Se fue. Ahora es «¿Cuál traemos?»: votas por el siguiente perfume, el frasquito se llena y dice «Falta 1». El panel guarda a quién avisarle cuando llegue |
 | «Haz que el CRM sea súper fácil» | Abre en «Hoy»: una cosa a la vez, con un botón. Se vende tocando la foto o diciéndolo («dos yara de 5 y hawas 10, transferencia»), y lo dicho se corrige con el dedo |
 | Ideas para que venda | Servirse a un toque de la portada, regalo con vaho, imagen para historias que lleva a tu decant, votación, avisar antes de que se le acabe, códigos y raspadito |
@@ -42,6 +43,7 @@ Está todo en `DECISIONES.md`, con su porqué. Lo que más se nota:
 - Mientras sirves se enciende el tamaño que te llevas si sueltas ahí. Nunca un precio que no existe.
 - Al mandar la liga por WhatsApp sale la escena de servirse, y el panel tiene su propio icono para no confundirlo con la tienda.
 - Darle algo a quien trae a un amigo ya funciona y está apagado. Cuánto, lo decide el negocio.
+- Los perfumes que van mejor de noche suenan más oscuros que los de día. En iPhone el sonido respeta el botón de silencio y no corta la música que la persona ya traiga.
 - «El más pedido» sale solo cuando hay cinco entregas o más en 30 días. Mientras, no se presume nada.
 
 ## Lo que falta, y quién lo hace
@@ -49,6 +51,7 @@ Está todo en `DECISIONES.md`, con su porqué. Lo que más se nota:
 | Paso | Quién | Cuánto |
 |---|---|---|
 | **Probarla en un iPhone y en un Android de gama media:** que corra fluida, que vibre, que suene y que los avisos lleguen | SOMA | 10 min |
+| **Oír el sonido** con audífonos y en la bocina del teléfono. Quien lo hizo no puede oír: se revisó con física y con un clasificador. Si algo cansa o no convence, se le baja en una línea de `pagina/orquesta.js` | SOMA | 10 min |
 | **Publicar.** Escoger dominio, correr `SITIO=https://el-dominio npm run build` y subir lo que quede en `dist/` a cualquier hosting estático | SOMA | 15 min |
 | **Mandarle al negocio su liga de dueño:** `https://el-dominio/panel/?invitacion=CÓDIGO`. Ya hay un código hecho, está en el chat y vence el 30 de diciembre. Otro se hace en el SQL de Supabase con `select privado.nueva_invitacion('Nombre', 'dueno');` | SOMA | 2 min |
 | **Pasar Supabase al plan Pro** cuando empiecen las ventas de verdad. El gratis se puede pausar si pasa una semana con poco uso y no trae respaldos. Mientras tanto, el panel baja una copia en Excel | SOMA y el negocio | 5 min |
@@ -67,13 +70,14 @@ Todo es del 24 de diciembre, con la página como quedó. «Celular» es uno de g
 
 | Qué | Resultado | Cómo repetirlo |
 |---|---|---|
-| Trabajo por cuadro en celular. Para ir a 60 no puede pasar de 16.7 ms | El viaje 6.2, el frasquito 8.7, las gotas 9.9, entrar a un perfume 6.2, servir 10.2, oler 4.0. El tirón suelto más largo del recorrido fue de 47 a 63 ms en tres corridas: son dos o tres cuadros al abrir algo | `node pruebas/ritmo.mjs dist celular` |
+| Trabajo por cuadro en celular. Para ir a 60 no puede pasar de 16.7 ms | Ya con sonido: el viaje de 5.7 a 6.7, el frasquito de 7.6 a 9.2, las gotas de 8.1 a 12.1, entrar a un perfume de 4.9 a 6.9, servir de 8.1 a 9.0, oler de 3.5 a 4.4. El tirón suelto más largo fue de 40 a 118 ms según la corrida, casi siempre en el viaje: son de dos a siete cuadros. La versión sin sonido, medida el mismo rato, dio de 43 a 77. En la traza el sonido no aparece: el tirón es subir la primera imagen del frasquito | `node pruebas/ritmo.mjs dist celular` |
 | Lo mismo en computadora | De 1.0 a 2.8 ms, y el tirón más largo 16 | `node pruebas/ritmo.mjs dist computadora` |
-| Del toque a la respuesta, en celular | Lo más lento, 80 ms. El tope es 100 | `node pruebas/respuesta.mjs` |
-| Peso antes de poder usarla | 397 KB en celular y 379 en computadora. El tope es 400. La gota de la entrada son otros 496, y si la red no alcanza se la salta | `node pruebas/peso.mjs` |
+| Del toque a la respuesta, en celular | En la mañana, lo más lento fue 80 ms, y el tope es 100. En la tarde la máquina de pruebas anduvo más lenta y el primer toque recién abierta se pasa: 140 ms de mediana. La versión sin sonido, alternada con la nueva, dio 149, así que no es del sonido | `node pruebas/respuesta.mjs` |
+| Peso antes de poder usarla | 397 KB en celular y 380 en computadora. El sonido no cuenta: baja hasta el primer toque. El tope es 400. La gota de la entrada son otros 496, y si la red no alcanza se la salta | `node pruebas/peso.mjs` |
 | Lo principal a la vista en un celular con 4G lenta | 0.93 s, y nada brinca de lugar | El mismo |
 | La unión de la gota con la página | De 115 cuadros, ninguno cambia más de 1.32 veces lo que sus vecinos en celular y 1.48 en computadora: no hay corte | `node pruebas/union.mjs celular` |
 | Servirse con el dedo, pedir, pagar en el simulador, verlo en el panel y que baje el nivel | Pasa: 5 ml servidos, el frasco bajó de 61 a 56 | `node pruebas/punta.mjs pagar` |
+| Los 38 gestos con sonido | Todos suenan, ninguno truena (lo más fuerte queda en −1.3 dB) y ningún acorde choca. Antes del primer toque no se baja nada. Suena en Opus y en AAC, y si un archivo llega roto usa el otro | `node pruebas/sonido.mjs` |
 | Mandarlo por WhatsApp sin que salga nada | Pasa: el pedido se guarda antes de abrir WhatsApp | `node pruebas/punta.mjs whatsapp` |
 | Votar, llenar el frasquito y que el panel sepa a quién avisarle | Pasa, y nadie vota dos veces por el mismo | `node pruebas/punta.mjs votar` |
 | Vender en el panel tocando, y otra dicha con una frase | La primera en cuatro toques y 1.3 s. Las dos se pudieron deshacer | `node pruebas/punta.mjs panel` |
@@ -91,6 +95,7 @@ Todo es del 24 de diciembre, con la página como quedó. «Celular» es uno de g
 - **La compra completa de la página nueva contra el servidor de verdad.** Pasó en la primera vuelta. En esta se revisó que lea bien del servidor y los mismos pasos se ensayaron con la base de práctica, que corre el mismo SQL. Repetirla escribe y borra datos de prueba en la base, y eso se deja para cuando ustedes digan.
 - **Un cobro real con Mercado Pago.** Hace falta la cuenta del negocio. Su servidor sí contestó, y rechazó como debe una clave inventada.
 - **Los avisos en un teléfono real.** El cifrado da exactamente lo del ejemplo de la norma y Google contestó al aviso de prueba.
+- **Cómo suena para una persona.** Un clasificador de sonidos oye agua donde se sirve, vidrio donde hay vidrio y rocío donde se rocía. Eso no dice si es bonito.
 - **Safari y el Instagram de verdad.** Se probó con Chromium y con el navegador de Instagram imitado.
 
 ## Por confirmar con el negocio

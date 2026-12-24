@@ -1,6 +1,7 @@
-/* Sonido · la puerta. En un rato libre se abre el audio, que no baja nada. A la primera seña de que hay alguien llegan la orquesta
+/* Sonido · la puerta. Cuando nadie desliza se abre el audio, que no baja nada. A la primera seña de que hay alguien llegan la orquesta
    (orquesta.js) y su archivo. Antes de eso, pedirle un sonido no hace nada. Si la persona lo apaga, así se queda la próxima vez. */
 import { abreAudio } from '../motor/audio.js'
+import { enRato } from './estado.js'
 const LLAVE = 'fragante-sonido'
 const SEÑAS = ['pointerdown', 'pointermove', 'touchstart', 'scroll', 'wheel', 'keydown']
 let encendido = true
@@ -8,7 +9,11 @@ let ctx = null
 let viene = null
 let O = null
 try { encendido = localStorage.getItem(LLAVE) !== 'no' } catch {}
-const trae = () => (viene ||= import('./orquesta.js').then((m) => { O = m.crea(ctx ||= abreAudio()); O?.duerme(!encendido) }).catch(() => {}))
+let mueve = 0
+addEventListener('scroll', () => (mueve = performance.now()), { passive: true })
+/** Cuando el dedo lleva tantito sin deslizar y el celular está desocupado. Así abrir el audio no le quita cuadros a la película. */
+const descansa = () => new Promise((r) => { const ve = () => (performance.now() - mueve > 300 ? enRato(r) : setTimeout(ve, 150)); ve() })
+const trae = () => (viene ||= import('./orquesta.js').then(async (m) => { if (!ctx) await descansa(); O = m.crea(ctx ||= abreAudio()); O?.duerme(!encendido) }).catch(() => {}))
 const seña = (e) => { if (e.type === 'scroll' && scrollY < 40) return; for (const e of SEÑAS) removeEventListener(e, seña); if (encendido) setTimeout(trae, 350) } // el primer toque se contesta sin estorbos
 for (const e of SEÑAS) addEventListener(e, seña, { passive: true })
 
@@ -22,12 +27,16 @@ const SEGUIDO = ['viaja', 'sirve'] // lo que va cuadro por cuadro no espera
 /** suena.tapa(), suena.rocia(0.4)…: lo que haya en orquesta.js. */
 export const suena = new Proxy({
   get encendido() { return encendido },
-  prepara() { if (encendido) ctx ||= abreAudio() },
+  prepara: () => encendido && descansa().then(() => (ctx ||= abreAudio())),
   cambia() {
     encendido = !encendido
     try { localStorage.setItem(LLAVE, encendido ? 'si' : 'no') } catch {}
-    if (encendido) trae().then(() => { O?.duerme(false); setTimeout(() => O?.bien(), 60) })
-    else O?.duerme(true)
+    if (!encendido) O?.duerme(true)
+    else {
+      ctx ||= abreAudio()
+      ctx?.resume().catch(() => {}) // en el mismo toque: si no, el iPhone no lo deja
+      trae().then(() => { O?.duerme(false); O?.prende() })
+    }
     return encendido
   },
 }, { get: (d, k) => (k in d ? d[k] : (...a) => { if (encendido && O) SEGUIDO.includes(k) ? O[k](...a) : luego(() => O[k]?.(...a)) }) })

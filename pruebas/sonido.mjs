@@ -68,7 +68,7 @@ const partes = [
     ve(p.bajo.some((x) => x.startsWith('uno')) && p.bajo.some((x) => x.startsWith('dos')), `al primer toque llegan: ${p.bajo.join(', ')}`)
     const P = "F.S.v.perfumes.find((x) => x.id === 'yara')"
     const gestos = { toca: '', repisa: '', pasa: P, gota: '', copia: '', papel: '', dobla: '', rocia: '', rociaDe: P, salpica: '', entra: P, sale: '', sirve: '0.2', marca: '10, ' + P, llena: '', vacia: '', bomba: '', enrosca: '', etiqueta: '', tapa: '', destapa: '', cuaja: '', cierraCaja: '', cae: '', quiebra: '', cohete: '2', vuela: '', guarda: P, enjambre: '', huele: P + ", 'fondo', 0", acorde: P, echa: "['vainilla', 'cuero', 'mar']", dispara: '', golpe: '', raspa: '', vaho: '', listo: '', bien: '' }
-    const no = [...hay].filter((k) => !(k in gestos) && !['calla', 'viaja', 'duerme', 'lista'].includes(k))
+    const no = [...hay].filter((k) => !(k in gestos) && !['calla', 'viaja', 'duerme', 'prende', 'lista'].includes(k))
     ve(!no.length, no.length ? 'gestos sin probar: ' + no.join(', ') : 'se prueban todos los gestos')
     const mudos = []; let fuerte = ['', 0]
     for (const [k, a] of Object.entries(gestos)) { const x = await mide(p, `F.suena.${k}(${a})`, 0.42); if (x < 0.008) mudos.push(k); if (x > fuerte[1]) fuerte = [k, x]; if (k === 'sirve') await mide(p, 'F.suena.calla()', 0.2) }
@@ -82,8 +82,8 @@ const partes = [
     const p = await abre({ apagado: true })
     await toca(p, 1500)
     ve(!p.bajo.length && (await mide(p, 'F.suena.tapa(); F.suena.rocia()', 0.1)) === 0, 'apagado no baja nada ni suena')
-    await p.evaluate(() => scrollTo(0, 0)); await p.tap('#b-sonido'); await toca(p)
-    ve((await mide(p, 'F.suena.tapa()')) > 0.01, 'al prenderlo ya suena')
+    await p.evaluate(() => scrollTo(0, 0)); await p.evaluate(() => (window.__pico = 0)); await p.tap('#b-sonido')
+    ve(await p.waitForFunction(() => window.__pico > 0.01, null, { timeout: 12000 }).then(() => true, () => false), 'al prenderlo se oye que ya está')
     await p.tap('#b-sonido'); await p.waitForTimeout(400)
     ve((await mide(p, 'F.suena.tapa()')) < 0.002, 'y al apagarlo se calla')
   },
@@ -105,6 +105,7 @@ const partes = [
 // la primera sola, porque mide volúmenes; las demás de dos en dos
 const corre = (l) => Promise.all(l.map((f) => f().catch((e) => { console.log('✗', e.message); mal = 1 })))
 await corre(partes.slice(0, 1))
-await corre(partes.slice(1))
+await corre(partes.slice(1, 3))
+await corre(partes.slice(3))
 await b.close()
 process.exit(mal)
