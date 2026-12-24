@@ -41,7 +41,10 @@ export function creaCinta(url, { cerca = 7, alLlegar, luego = null } = {}) {
           Object.assign(C, { n: cab.n, w: cab.w, h: cab.h, k: cab.k, fin: cab.k.at(-1) })
         }
       }
+      let desde = performance.now()
       while (cab && k < cab.n && hay >= ini + cab.tam[k]) {
+        // si llegaron muchos juntos se reparten: apartarlos todos de un jalón se come un cuadro de la pantalla
+        if (performance.now() - desde > 2.5) { await new Promise((r) => setTimeout(r)); if (cierra) return lector.cancel(); desde = performance.now() }
         blobs[cab.orden[k]] = new Blob([b.subarray(ini, ini + cab.tam[k])], { type: 'image/webp' })
         ini += cab.tam[k++]
         C.llegaron = k

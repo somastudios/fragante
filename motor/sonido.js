@@ -5,6 +5,13 @@
 export const db = (x) => 10 ** (x / 20)
 const semi = (x) => 2 ** (x / 12)
 const DUERME = 20
+const pedidos = {}
+/** Baja un archivo sin abrirlo: así puede venir en camino desde antes de armar nada. */
+export const pideSonido = (url) => (pedidos[url] ||= (async () => {
+  const formas = new Audio().canPlayType('audio/ogg; codecs=opus') ? ['opus', 'aac'] : ['aac', 'opus']
+  for (const f of formas) try { const r = await fetch(`${url}-${f}.bin`); if (r.ok) return await r.arrayBuffer() } catch {}
+  return null
+})())
 
 export function creaSonido(ruta, indice, { vol = 0 } = {}) {
   let ctx
@@ -34,15 +41,14 @@ export function creaSonido(ruta, indice, { vol = 0 } = {}) {
   const puede = () => !callado && (ctx.state === 'running' || (tocado && !document.hidden && (despierta(), true)))
 
   async function trae(cual) {
-    const formas = new Audio().canPlayType('audio/ogg; codecs=opus') ? ['opus', 'aac'] : ['aac', 'opus']
-    for (const f of formas) try {
-      const r = await fetch(`${ruta}${cual}-${f}.bin`)
-      if (!r.ok) continue
-      const b = await ctx.decodeAudioData(await r.arrayBuffer())
+    const a = await pideSonido(ruta + cual)
+    if (!a) return
+    try {
+      const b = await ctx.decodeAudioData(a) // se abre en otro hilo
       const d = b.getChannelData(0)
       let k = 0
       for (let i = 0; i < b.sampleRate * 0.2; i++) if (Math.abs(d[i]) > Math.abs(d[k])) k = i
-      return void (cajas[cual] = { b, corre: k / b.sampleRate - 0.05 })
+      cajas[cual] = { b, corre: k / b.sampleRate - 0.05 }
     } catch {}
   }
   const busca = (n) => { for (const c in cajas) if (indice[c][n]) return [cajas[c], ...indice[c][n]] }

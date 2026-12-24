@@ -22,18 +22,24 @@ export function creaNube(lienzo, { cuantas = 9000, calma = false } = {}) {
   const gl = lienzo.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' })
   if (!gl) return null
   const P = gl.createProgram()
-  for (const [t, s] of [[gl.VERTEX_SHADER, VER], [gl.FRAGMENT_SHADER, FRA]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(x)); gl.attachShader(P, x) }
-  gl.linkProgram(P)
-  gl.useProgram(P)
-  const u = Object.fromEntries(['uT', 'uR'].map((k) => [k, gl.getUniformLocation(P, k)]))
+  for (const [t, s] of [[gl.VERTEX_SHADER, VER], [gl.FRAGMENT_SHADER, FRA]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(P, x) }
+  gl.linkProgram(P) // preguntarle cómo va detiene la pantalla hasta que acabe: eso se deja para `arma`, en otro rato
+  let u = null
   const N = cuantas
   // de dónde viene, su color, a dónde va, su color, y su suerte
   const D = [0, 1, 2, 3, 4].map(() => new Float32Array(N * 4))
   for (let i = 0; i < N * 4; i++) D[4][i] = Math.random()
-  const B = D.map((d, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 0, 0); return b })
+  let B = []
+  function arma() {
+    if (u) return
+    if (!gl.getProgramParameter(P, gl.LINK_STATUS) && !gl.isContextLost()) console.error(gl.getProgramInfoLog(P))
+    gl.useProgram(P)
+    u = Object.fromEntries(['uT', 'uR'].map((k) => [k, gl.getUniformLocation(P, k)]))
+    B = D.map((d, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 0, 0); return b })
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+  }
   const sube = (i) => { gl.bindBuffer(gl.ARRAY_BUFFER, B[i]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, D[i]) }
-  gl.enable(gl.BLEND)
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   let W = 1
   let H = 1
   let e = 1
@@ -60,8 +66,8 @@ export function creaNube(lienzo, { cuantas = 9000, calma = false } = {}) {
     return p
   }
   const Q = {
-    prepara: (srcs) => Promise.all(srcs.map(molde)),
-    mide() { const r = lienzo.getBoundingClientRect(); W = r.width || 1; H = r.height || 1; e = Math.min(1.6, devicePixelRatio || 1); lienzo.width = Math.round(W * e); lienzo.height = Math.round(H * e); gl.viewport(0, 0, lienzo.width, lienzo.height) },
+    prepara: (srcs) => { arma(); return Promise.all(srcs.map(molde)) },
+    mide() { arma(); const r = lienzo.getBoundingClientRect(); W = r.width || 1; H = r.height || 1; e = Math.min(1.6, devicePixelRatio || 1); lienzo.width = Math.round(W * e); lienzo.height = Math.round(H * e); gl.viewport(0, 0, lienzo.width, lienzo.height) },
     /** Corta lo que esté pasando y limpia. */
     calla() { viva++; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT) },
     /** El disparo: todas salen de la boquilla y se abren. dir: hacia dónde, en radianes. */

@@ -6,8 +6,17 @@ let encendido = true
 let viene = null
 let O = null
 try { encendido = localStorage.getItem(LLAVE) !== 'no' } catch {}
-const trae = () => (viene ||= import('./orquesta.js').then((m) => { O = m.crea(); O?.duerme(!encendido) }).catch(() => {}))
-const seña = (e) => { if (e.type === 'scroll' && scrollY < 40) return; for (const e of SEÑAS) removeEventListener(e, seña); if (encendido) trae() }
+/** Armar la orquesta toma unos milisegundos: se espera a que el dedo descanse, para no quitarle un cuadro a la pantalla. */
+const descansa = () => new Promise((r) => {
+  let t = 0
+  const otra = () => { clearTimeout(t); t = setTimeout(va, 240) }
+  const va = () => { clearTimeout(t); removeEventListener('scroll', otra); removeEventListener('click', va); r() }
+  addEventListener('scroll', otra, { passive: true })
+  addEventListener('click', va)
+  otra()
+})
+const trae = (ya) => (viene ||= import('./orquesta.js').then(async (m) => { if (!ya) await descansa(); O = m.crea(); O?.duerme(!encendido) }).catch(() => {}))
+const seña = (e) => { if (e.type === 'scroll' && scrollY < 40) return; for (const e of SEÑAS) removeEventListener(e, seña); if (encendido) trae(e.type === 'keydown') }
 for (const e of SEÑAS) addEventListener(e, seña, { passive: true })
 
 /** suena.tapa(), suena.rocia(0.4)…: lo que haya en orquesta.js. */
@@ -16,7 +25,7 @@ export const suena = new Proxy({
   cambia() {
     encendido = !encendido
     try { localStorage.setItem(LLAVE, encendido ? 'si' : 'no') } catch {}
-    if (encendido) trae().then(() => { O?.duerme(false); setTimeout(() => O?.bien(), 60) })
+    if (encendido) trae(true).then(() => { O?.duerme(false); setTimeout(() => O?.bien(), 60) })
     else O?.duerme(true)
     return encendido
   },

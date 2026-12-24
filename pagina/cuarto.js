@@ -412,7 +412,8 @@ const fases = () => [['Al inicio', 'salida'], ['Después', 'corazon'], ['Al fina
 }).filter((x) => x.l.length)
 function preparaNube() {
   if (S.calma || !piezas) return
-  if (!nube) nube = creaNube(piezas.nube, { cuantas: S.conDedo ? 10000 : 16000 })
+  // se arma en dos ratos: mientras la tarjeta de video la prepara, la pantalla sigue
+  if (!nube) { nube = creaNube(piezas.nube, { cuantas: S.conDedo ? 10000 : 16000 }); if (nube) return void enRato(preparaNube) }
   nube?.prepara([...new Set(fases().flatMap((x) => x.formas.map((a) => `./aromas/${a.id}.webp`)))])
 }
 const espera = (yo, seg) => new Promise((r) => { const t = setTimeout(() => { sigue = null; r(oliendo === yo) }, seg * 1000); sigue = () => { clearTimeout(t); sigue = null; r(oliendo === yo) } })

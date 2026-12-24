@@ -1,7 +1,7 @@
 /* Orquesta · a qué suena cada cosa de la tienda. Todo sale de un frasco: vidrio, líquido, aire, resorte y papel.
    Los sonidos se hicieron con física en herramientas/sonido; aquí se decide cuándo, qué tan fuerte y en qué nota.
    Nada se repite igual dos veces, y suena del lado donde está el dedo. Ver docs/sonido.md. */
-import { creaSonido } from '../motor/sonido.js'
+import { creaSonido, pideSonido } from '../motor/sonido.js'
 import { SONIDOS } from './sonidos.js'
 import { acorde, nombre, mezcla } from './acorde.js'
 
@@ -12,6 +12,7 @@ const [ENTRA, BALIN, FUERA] = [18.5, 43.5, 70]
 const LLEVA = [0]
 for (let t = 0, ml = 0, k = 1; k <= 100; t += 0.002) { ml += 0.002 * 3.1 * Math.min(1, Math.max(0.25, (t + 0.04) / 0.3)); while (k <= 100 && ml >= k / 10) LLEVA[k++] = t }
 
+pideSonido('./sonido/uno')
 export function crea() {
   const M = creaSonido('./sonido/', SONIDOS, { vol: 1 })
   if (!M) return null
@@ -40,6 +41,9 @@ export function crea() {
   /** Las tres del nombre de un perfume, en vidrio y en el mismo registro que los frasquitos. */
   const tres = (p) => { let m = 68; return nombre(p).map((n) => { do m++; while ((m - n.m) % 12); return m }) }
 
+  /** Lo que no es para ya se arma después, cuando la pantalla ya contestó. */
+  const luego = (f) => setTimeout(f, 70)
+
   let chorro = null
   let corre = null
   let cuadro = -1
@@ -49,7 +53,7 @@ export function crea() {
     toca: () => vidrio(),
     repisa: () => uno('choque'),
     /** De un perfume al de junto: pasan volando y el que llega dice su nombre. */
-    pasa: (p) => { uno('aire', { vol: 2 }); uno('choque', { vol: -5, en: 0.05 }); nombre(p).forEach((n, i) => nota(n, { en: 0.24 + i * 0.1, vol: -7, dura: 1.3 })) },
+    pasa: (p) => { uno('aire', { vol: 2 }); uno('choque', { vol: -5, en: 0.05 }); luego(() => nombre(p).forEach((n, i) => nota(n, { en: 0.17 + i * 0.1, vol: -7, dura: 1.3 }))) },
     gota: (f = 1) => gotea({ vol: (f - 1) * 6 }),
     copia: () => vidrio({ tono: 3, vol: -2 }),
     papel: () => uno(['papel', 'papel2']),
@@ -60,7 +64,7 @@ export function crea() {
     rociaDe: (p) => { S.rocia(); nombre(p).forEach((n, i) => nota(n, { en: 0.16 + i * 0.11, vol: -5, dura: 1.6 })) },
     salpica: (f = 1) => uno('salpica', { vol: (f - 1) * 8 }),
     // ── entrar y salir de una gota ──
-    entra: (p) => { uno('hondo', { vol: -4 }); nombre(p).forEach((n, i) => nota(n, { en: 0.14 + i * 0.12, vol: -6, dura: 1.5 })) },
+    entra: (p) => { uno('hondo', { vol: -4 }); luego(() => nombre(p).forEach((n, i) => nota(n, { en: 0.07 + i * 0.12, vol: -6, dura: 1.5 }))) },
     sale: () => { gotea({ tono: -4 }); uno('aire', { vol: 1 }) },
     // ── servir ──
     sirve(lleno) {
