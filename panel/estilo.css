@@ -328,7 +328,32 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 /* ── ¿Cuál traemos? ── */
 .voto { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: end; width: 100%; padding: 14px 16px; border: 0; background: none; text-align: left; }
 .voto .decant { width: 34px; }
-@media (min-width: 980px) { .t { padding: 30px 32px 20px; } .hoy { max-width: 560px; } }
+/* la fila de lo que sigue */
+.cola { display: none; }
+.cola { scroll-margin-top: 58px; }
+.cola.abierta { display: block; animation: t-entra 0.4s cubic-bezier(0.2, 1.1, 0.4, 1); }
+.cola .etiq { margin: 10px 2px 6px; }
+.cola ul { overflow: hidden; border-radius: var(--r2); background: linear-gradient(180deg, #fffdf9, #fbf3e4); box-shadow: inset 0 0 0 1px #fff, 0 16px 26px -20px rgb(var(--sombra) / 0.9); }
+.cola li + li { border-top: 1px solid var(--linea); }
+.cola button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 62px; padding: 8px 14px; border: 0; background: none; text-align: left; }
+.cola button:active { background: rgb(28 34 87 / 0.06); }
+.cola b, .cola small { display: block; }
+.cola b { font-weight: 600; font-size: 17px; line-height: 1.2; }
+.cola small { overflow: hidden; margin-top: 1px; color: var(--tinta-2); font-size: 15px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.cola button > svg { flex: none; width: 18px; height: 18px; opacity: 0.5; }
+.sena { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 99px; background: rgb(28 34 87 / 0.08); }
+.sena svg { width: 20px; height: 20px; }
+.sena.alerta, .sena.comprobante { background: rgb(201 60 40 / 0.14); color: var(--mal); }
+@media (min-width: 980px) {
+  .t { padding: 30px 32px 20px; }
+  .hoy { max-width: 1120px; }
+  .h-dia { grid-template-columns: minmax(0, 480px) minmax(0, 400px); column-gap: 44px; }
+  .hoy section[aria-label] { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: 44px; align-items: start; }
+  .hoy section[aria-label] > .fila { grid-column: 1 / -1; }
+  .h-ver { display: none; }
+  .cola { display: block; }
+  .cola .etiq { margin-top: 0; }
+}
 
 /* ── Así se verá en la página ── */
 .vista { position: relative; height: 300px; overflow: hidden; border-radius: var(--r2); background: url(/mundo/pared.webp) 0 0 / 620px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7); }

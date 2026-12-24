@@ -32,6 +32,24 @@ function arma({ h, pedidos, apartados, escribir, dueno, avisar }) {
   if (dueno && h?.sin_costo > 0 && !h.sin_nivel) t.push({ k: 'costo', que: 'costo', n: h.sin_costo, u: 10 })
   return t.sort((a, b) => a.u - b.u)
 }
+/** Una tarjeta dicha en un renglón: para la fila de lo que sigue. */
+function corto({ que, p, x, g, n, l }) {
+  const lleva = p && une(cosas(p.cosas))
+  return {
+    avisar: () => [`Avísale a ${pila(p.nombre)}`, 'Ya está servido'],
+    alerta: () => [`Revisa el de ${pila(p.nombre)}`, p.alerta || `Ya no alcanza ${p.no_alcanza}`],
+    comprobante: () => [`¿Te llegó lo de ${pila(p.nombre)}?`, `Mandó su comprobante de ${p$(p.saldo)}`],
+    servir: () => [`Sírvele a ${pila(p.nombre)}`, lleva],
+    entregar: () => [`Entrégale a ${pila(p.nombre)}`, p.saldo > 0 ? `${lleva}. Te debe ${p$(p.saldo)}` : lleva],
+    escribir: () => [`Escríbele a ${pila(x.nombre)}`, x.q === 'llego' ? `Ya hay ${x.perfume}` : `Ya casi se le acaba su ${x.perfume}`],
+    gracias: () => [`Dale las gracias a ${pila(g.nombre)}`, `Le toca ${g.pct} % menos`],
+    votos: () => [n === 1 ? 'Se llenó una votación' : 'Se llenaron votaciones', 'Ya hay gente esperando ese frasco'],
+    nivel: () => ['¿Cuánto les queda?', `Confirma el nivel de ${plural(n, 'frasco', 'frascos')}`],
+    poco: () => [l.length === 1 ? `A ${l[0].nombre} le queda poco` : `${l.length} frascos por acabarse`, une(l.slice(0, 3).map((q) => q.nombre))],
+    costo: () => ['¿Cuánto te costaron?', `Falta el costo de ${plural(n, 'frasco', 'frascos')}`],
+  }[que]()
+}
+const SENA = { avisar: 'whatsapp', escribir: 'whatsapp', gracias: 'whatsapp', alerta: 'alerta', comprobante: 'cobros', servir: 'frascos', entregar: 'palomita', votos: 'dinamicas', nivel: 'frascos', poco: 'frascos', costo: 'ganancia' }
 const Cosas = ({ p }) => (
   <>
     <div className="t-frascos" aria-hidden="true">{p.cosas.filter((x) => !x.completo).slice(0, 5).map((x) => <Decant key={x.id} color={x.color} ml={x.ml} nombre={x.nombre} />)}</div>
@@ -53,15 +71,18 @@ export default function Hoy({ vende }) {
   const [hechas, ponH] = useState([])
   const [sale, ponS] = useState(null)
   const [ve, abre] = useState(null)
+  const [primero, ponP] = useState(null) // la que escogiste de la fila
+  const [fila, ponF] = useState(false) // en el celular la fila se abre con «Ver todo»
   const listo = h.v && a.v && b.v && e.v
   const todas = useMemo(() => (listo ? arma({ h: h.v, pedidos: a.v, apartados: b.v, escribir: e.v, dueno, avisar }) : []), [listo, h.v, a.v, b.v, e.v, dueno, avisar])
-  const montón = useMemo(() => { const l = todas.filter((t) => !hechas.includes(t.k + t.que)); return [...l.filter((t) => !luego.includes(t.k + t.que)), ...luego.map((k) => l.find((t) => t.k + t.que === k)).filter(Boolean)] }, [todas, hechas, luego])
+  const montón = useMemo(() => { const l = todas.filter((t) => !hechas.includes(t.k + t.que)); const o = [...l.filter((t) => !luego.includes(t.k + t.que)), ...luego.map((k) => l.find((t) => t.k + t.que === k)).filter(Boolean)]; const i = o.findIndex((t) => t.k + t.que === primero); return i > 0 ? [o[i], ...o.slice(0, i), ...o.slice(i + 1)] : o }, [todas, hechas, luego, primero])
   const t = montón[0]
   const hoy = h.v?.dias.at(-1)
 
   /** La tarjeta se va volando y entra la que sigue. */
   const acaba = useCallback((x, como = 'bien') => {
     ponS({ x, como })
+    ponP(null)
     if (como === 'bien') navigator.vibrate?.(18)
     setTimeout(() => { como === 'luego' ? ponL((l) => [...l.filter((k) => k !== x.k + x.que), x.k + x.que]) : ponH((l) => [...l, x.k + x.que]); ponS(null) }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260)
   }, [])
@@ -79,10 +100,14 @@ export default function Hoy({ vende }) {
       </header>
       {!listo ? <Carga n={1} alto={380} /> : !van ? <Nada vende={vende} hizo={hechas.length} /> : (
         <section aria-label="Lo que sigue">
-          <div className="fila parte" style={{ marginBottom: 12 }}><h1 className="subtitulo" aria-live="polite">{montón.length === 1 ? 'Te falta una cosa' : `Te faltan ${montón.length} cosas`}</h1><a className="liga" href="#/pedidos">Ver todo</a></div>
+          <div className="fila parte" style={{ marginBottom: 12 }}><h1 className="subtitulo" aria-live="polite">{montón.length === 1 ? 'Te falta una cosa' : `Te faltan ${montón.length} cosas`}</h1>{montón.length > 1 && <button type="button" className="liga h-ver" aria-expanded={fila} onClick={() => { ponF(!fila); if (!fila) setTimeout(() => document.querySelector('.cola')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40) }}>{fila ? 'De una en una' : 'Ver todo'}</button>}</div>
           <div className={'monton' + (montón.length > 1 ? ' hay-otra' : '') + (montón.length > 2 ? ' hay-mas' : '')}>
             <article key={van.k + van.que} className={'t ' + van.que + (sale ? ' se-va ' + sale.como : '')}><Una t={van} {...uso} /></article>
           </div>
+          {montón.length > 1 && <div className={'cola' + (fila ? ' abierta' : '')}>
+            <h2 className="etiq">Después</h2>
+            <ul>{montón.slice(1).map((x) => { const [a, b] = corto(x); return <li key={x.k + x.que}><button type="button" onClick={() => { ponP(x.k + x.que); ponL((l) => l.filter((k) => k !== x.k + x.que)); ponF(false); scrollTo({ top: 0, behavior: 'smooth' }) }}><i className={'sena ' + x.que}><Icono n={SENA[x.que]} /></i><span className="crece"><b>{a}</b><small>{b}</small></span><Icono n="sigue" /></button></li> })}</ul>
+          </div>}
         </section>
       )}
       {ve && <Pedido folio={ve} cierra={() => abre(null)} />}
