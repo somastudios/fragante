@@ -4,7 +4,7 @@ import { SIMULADO, vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
 import { creaViaje, mideViaje, elFrasco, rellena, enQueCuadro, alDisparo } from './viaje.js'
 import { creaDecant } from './decant.js'
 import { creaGotas, refrescaGotas } from './gotas.js'
-import { abre, abierto, estadoDe, refresca, cuandoGuarde, cuandoPregunte, entraYSirve, preparaCuarto } from './cuarto.js'
+import { abre, abierto, estadoDe, refresca, cuandoGuarde, cuandoPregunte, entraYSirve, entraDePortada, suelta, preparaCuarto } from './cuarto.js'
 import { creaCajita, pintaCajita, llego, alCambiar } from './cajita.js'
 import { creaCompletos } from './completos.js'
 import { creaTraemos } from './traemos.js'
@@ -86,6 +86,23 @@ addEventListener('scroll', alSol, { passive: true })
 // ── Botones ───────────────────────────────────────────────────────────────────────────────────
 $('#b-busca').onclick = abreRepisa
 $('#rellena').onclick = rellena
+// «Sírvete uno» mete al frasco que se está viendo. Si no lo sueltas, llegando ya te estás sirviendo
+{
+  const b = $('#b-sirvete')
+  let abajo = false
+  let t = 0
+  let ya = false
+  const entra = () => { if (ya) return; ya = true; entraDePortada(S.v.perfumes[0], () => abajo).finally(() => (ya = false)) }
+  b.addEventListener('pointerdown', (e) => {
+    if (e.button) return
+    abajo = true
+    t = setTimeout(entra, 210)
+    const sube = () => { if (!abajo) return; abajo = false; clearTimeout(t); for (const n of ['pointerup', 'pointercancel']) removeEventListener(n, sube); if (abierto()) suelta() }
+    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, sube)
+  })
+  b.addEventListener('contextmenu', (e) => e.preventDefault())
+  b.onclick = entra
+}
 document.addEventListener('click', (e) => { if (e.target.closest?.('[data-pregunta]')) buscan() })
 const bs = $('#b-sonido')
 bs.setAttribute('aria-pressed', String(suena.encendido))

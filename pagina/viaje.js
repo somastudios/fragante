@@ -89,13 +89,14 @@ let esta = false // ya llegó su foto
 let entra = S.calma || S.manual ? 0 : 1 // de 1 a 0: sale a flote desde el fondo
 
 /** Manda el lienzo a donde se necesita. Es uno solo: abrir otro costaría el doble. */
-export function va(a, cont) {
+export function va(a, cont, sigue) {
   if (!A || donde === a) return
   donde = a
   const c = cont || $(`#${a} .toma`)
   if (A.lienzo.parentElement !== c) c.prepend(A.lienzo)
   A.mide()
   Object.assign(A.pelicula, { peso: 0 })
+  if (sigue) return (frascoDe = ''), void (esta = false) // viene de la portada sin corte: nada cambia de golpe
   if (a === 'inicio') { A.cielo = SOMBRA; A.colores(COLOR, true); A.aire = 1; A.frasco.ver = 0; frascoDe = ''; esta = false; poneLetrero('#titulo'); A.letrero.ver = S.telon; elFrasco(); f = -1 }
   if (a === 'cuarto' || a === 'regalo') { A.frasco.ver = 0; esta = false; frascoDe = ''; A.letrero.ver = 0 }
   if (a === 'final') { A.cielo = NOCHE; A.colores(COLOR, true); A.aire = 1; A.frasco.ver = 0; poneLetrero('#t-final'); A.letrero.ver = 1 }

@@ -92,11 +92,14 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
   let calidad = 1
   let puesta = [-1, -1]
   let cambiados = false
+  let cieloVa = null
   const A = {
     lienzo, listo: false, prendida: false, ancho: 1, alto: 1, mece: 1, aire: 1, cielo: [[0.03, 0.02, 0.025], [0.09, 0.01, 0.075]], intro: { ver: 0, va: 0, w: 9, h: 16 },
     pelicula: { peso: 0, mezcla: 0, w: 9, h: 16 }, letrero: { x: 0, y: 0, w: 0, h: 0, ver: 0, claro: 0.95 }, frasco: { x: 0, y: 0, w: 1, h: 1, ver: 0, hunde: 1, luz: 1 },
     nivel(x, ya, k) { niv.va = x; if (k) niv.k = k; if (ya) niv.v = x; A.despierta() },
     get nivelAhora() { return niv.v },
+    /** Cambia el cielo poquito a poco: así se hace de día. */
+    amanece(c) { cieloVa = c; A.despierta() },
     get tiempo() { return T },
     /** Qué tan arriba está la superficie en ese punto del ancho, de 0 a 1. */
     enU(x) { return niv.v + amp[0] * Math.cos(Math.PI * x) + amp[1] * Math.cos(2 * Math.PI * x) + amp[2] * Math.cos(3 * Math.PI * x) + amp[3] * Math.cos(4 * Math.PI * x) + (calma ? 0 : A.mece * (0.0045 * Math.sin(x * 7 + T * 1.25) + 0.0028 * Math.sin(x * 15 - T * 1.9))) },
@@ -164,6 +167,7 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
       const mueve = (niv.va - niv.v) * a
       niv.v += mueve
       for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) col[i][j] += (meta[i][j] - col[i][j]) * (1 - Math.exp(-dt * 6))
+      if (cieloVa) { const k = 1 - Math.exp(-dt * 5.5); let r = 0; A.cielo = A.cielo.map((c, i) => c.map((x, j) => { const d = cieloVa[i][j] - x; r = Math.max(r, Math.abs(d)); return x + d * k })); if (r < 0.004) { A.cielo = cieloVa; cieloVa = null } }
       for (let n = Math.ceil(dt * 120), s = dt / n; n > 0; n--) for (let k = 0; k < 4; k++) { const w = 5.2 * (k + 1) ** 0.62; vel[k] += (-w * w * amp[k] - (0.9 + k * 0.5) * vel[k]) * s; amp[k] = Math.max(-0.09, Math.min(0.09, amp[k] + vel[k] * s)) }
       if (brava > 0.004) {
         let m = 0

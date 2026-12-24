@@ -136,7 +136,7 @@ export async function abre(p, gota, { salta = true, empuja = true } = {}) {
   $('#todo').inert = true
   mandaLienzo('cuarto', $('.c-escena', caja))
   const { L } = S
-  if (L) { L.prende(true); L.nivel(1.08, true); L.letrero.ver = 0; L.cielo = [[0.93, 0.87, 0.79], [0.99, 0.92, 0.82]]; L.aire = 0.6; L.mece = 1; L.colores(P.mundo, true) }
+  if (L) { L.prende(true); L.nivel(1.08, true); L.letrero.ver = 0; L.cielo = DIA; L.aire = 0.6; L.mece = 1; L.colores(P.mundo, true) }
   pinta(true)
   const a = vuelo && enMesa()
   if (a) {
@@ -156,6 +156,44 @@ export async function abre(p, gota, { salta = true, empuja = true } = {}) {
   piezas.nombre.focus({ preventScroll: true })
   document.title = `${p.nombre}, ${p.casa} · Fragante`
 }
+const DIA = [[0.93, 0.87, 0.79], [0.99, 0.92, 0.82]]
+/** De la portada al cuarto sin corte. El lienzo y el frasco son los mismos: se hace de día, el frasco se hace a un lado y baja
+    el frasquito. Si el dedo sigue en el botón, llegando se empieza a servir. */
+export async function entraDePortada(p, sigueAbajo = () => false) {
+  const { L } = S
+  arma()
+  if (!L || S.calma || !L.frasco.ver) { await abre(p, null, { salta: false }); return void (sigueAbajo() && empieza()) }
+  const de = { ...L.frasco }
+  desde = null
+  P = p
+  history.pushState({ cuarto: p.id }, '', '#' + p.id)
+  suena.gota(1.2)
+  vibra(10)
+  caja.hidden = false
+  caja.scrollTop = 0
+  $('#todo').inert = true
+  raiz.classList.add('en-cuarto')
+  mandaLienzo('cuarto', $('.c-escena', caja), true)
+  L.amanece(DIA)
+  L.aire = 0.6
+  L.mece = 1
+  L.colores(p.mundo)
+  pinta(true, 0, true)
+  mideFrasco()
+  // de donde estaba en la portada a su lugar, con el mismo resorte de siempre
+  Object.assign(fr, { id: p.id, sube: 0, v: 0, dx: de.x + de.w / 2 - (fr.x + fr.w / 2), dy: de.y + de.h - (fr.y + fr.h), vy: 0, k: de.h / fr.h, vk: 0, recibe: null })
+  Object.assign(L.frasco, { hunde: 0.72, luz: 1.02, ver: 1 })
+  S.enCuarto(0)
+  L.nivel(altura(), false, 4.2)
+  L.empuja(0.3, 0.45)
+  L.prende(true)
+  entran()
+  piezas.nombre.focus({ preventScroll: true })
+  document.title = `${p.nombre}, ${p.casa} · Fragante`
+  await new Promise((r) => setTimeout(r, 620))
+  if (P === p && !caja.hidden && f.estado === 'vacio' && sigueAbajo()) empieza()
+}
+export { suelta }
 /** Llegó: el del lienzo ya está en su lugar y se queda en vez del que voló, por eso parece que se moja. */
 function aterriza(i, p) {
   const { L } = S
@@ -230,7 +268,7 @@ async function cambia(p, n = 1) {
 }
 
 // ── El frasco: lo pinta el mismo lienzo que el perfume, por eso se moja y se dobla ────────────
-const fr = { dx: 0, v: 0, sube: 0, x: 0, y: 0, reloj: 0, id: '', recibe: null }
+const fr = { dx: 0, v: 0, dy: 0, vy: 0, k: 1, vk: 0, sube: 0, x: 0, y: 0, w: 1, h: 1, reloj: 0, id: '', recibe: null }
 function moja(lado) {
   const { L } = S
   const p = P
@@ -242,7 +280,7 @@ function moja(lado) {
     L.ponFrasco(i)
     mideFrasco()
     const viene = vuelo || fr.recibe // el que voló ya trae su lugar: éste nada más lo releva
-    Object.assign(fr, { dx: lado * innerWidth * 0.5, v: 0, sube: lado || viene ? 0 : 1, id: p.id })
+    Object.assign(fr, { dx: lado * innerWidth * 0.5, v: 0, dy: 0, vy: 0, k: 1, vk: 0, sube: lado || viene ? 0 : 1, id: p.id })
     Object.assign(L.frasco, { hunde: 0.72, luz: 1.02, ver: vuelo ? 0 : 1 })
     S.enCuarto(0)
     fr.recibe?.()
@@ -257,25 +295,31 @@ function mideFrasco() {
   // la foto cabe en su hueco sin deformarse
   const k = Math.min(r.width / P.foto.w, r.height / P.foto.h)
   const [w, h] = [P.foto.w * k, P.foto.h * k]
-  Object.assign(fr, { x: r.left - e.left + (r.width - w) / 2, y: r.bottom - e.top - h })
-  Object.assign(S.L.frasco, { w, h })
+  Object.assign(fr, { x: r.left - e.left + (r.width - w) / 2, y: r.bottom - e.top - h, w, h })
 }
 S.enCuarto = (dt) => {
-  const { frasco } = S.L
+  const { frasco, letrero } = S.L
   fr.reloj += dt
+  if (letrero.ver > 0) letrero.ver = Math.max(0, letrero.ver - dt * 5) // el título de la portada, si de ahí viene
   // un resorte lo trae de lado; al entrar, sale a flote
   fr.v += (-fr.dx * 90 - fr.v * 13) * dt
   fr.dx += fr.v * dt
+  fr.vy += (-fr.dy * 90 - fr.vy * 14) * dt
+  fr.dy += fr.vy * dt
+  fr.vk += ((1 - fr.k) * 90 - fr.vk * 16) * dt
+  fr.k += fr.vk * dt
   fr.sube = Math.max(0, fr.sube - dt * 1.7)
   const e = fr.sube ** 2.2
-  frasco.x = fr.x + fr.dx + (S.calma ? 0 : Math.sin(fr.reloj * 0.8) * 2)
-  frasco.y = fr.y + e * innerHeight * 0.5 - caja.scrollTop + (S.calma ? 0 : Math.sin(fr.reloj * 1.05) * 4)
+  frasco.w = fr.w * fr.k
+  frasco.h = fr.h * fr.k
+  frasco.x = fr.x + (fr.w - frasco.w) / 2 + fr.dx + (S.calma ? 0 : Math.sin(fr.reloj * 0.8) * 2)
+  frasco.y = fr.y + fr.h - frasco.h + fr.dy + e * innerHeight * 0.5 - caja.scrollTop + (S.calma ? 0 : Math.sin(fr.reloj * 1.05) * 4)
 }
 addEventListener('resize', () => !caja.hidden && setTimeout(mideFrasco, 60))
 caja.addEventListener('scroll', () => S.L?.despierta(), { passive: true })
 
 // ── Lo que se ve ──────────────────────────────────────────────────────────────────────────────
-function pinta(entra, lado = 0) {
+function pinta(entra, lado = 0, yaEsta = false) {
   const q = piezas
   const p = P
   caja.style.cssText = `--c0:${p.mundo[0]};--c1:${p.mundo[1]};--c2:${p.mundo[2]}`
@@ -291,7 +335,7 @@ function pinta(entra, lado = 0) {
   $$('button', q.escala).forEach((b) => (b.lastChild.textContent = p.precios ? pesos(p.precios[b.dataset.ml]) : ''))
   q.escala.setAttribute('aria-label', `Servir ${p.nombre}`)
   if (!entra) S.L?.nivel(altura(), false, 6)
-  moja(entra ? 0 : lado)
+  if (!yaEsta) moja(entra ? 0 : lado)
   pintaMas()
   refresca()
   enRato(preparaNube)
