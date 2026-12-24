@@ -144,9 +144,13 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
       W = A.ancho = Math.max(1, Math.round(r.width))
       H = A.alto = Math.max(1, Math.round(r.height))
       const e = Math.min(1.5, devicePixelRatio || 1, Math.sqrt(pixeles / (W * H))) * calidad
-      lienzo.width = Math.round(W * e)
-      lienzo.height = Math.round(H * e)
-      gl.viewport(0, 0, lienzo.width, lienzo.height)
+      const [w, h] = [Math.round(W * e), Math.round(H * e)]
+      if (lienzo.width !== w || lienzo.height !== h) {
+        lienzo.width = w
+        lienzo.height = h
+        gl.viewport(0, 0, w, h)
+        if (A.listo) A.pinta() // cambiarle el tamaño lo borra: se vuelve a pintar ahí mismo o se vería un parpadeo negro
+      }
       A.despierta()
     },
     simula(dt) {

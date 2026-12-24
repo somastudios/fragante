@@ -98,13 +98,13 @@ export function va(a, cont) {
   A.mide()
   Object.assign(A.pelicula, { peso: 0 })
   if (a === 'inicio') { A.cielo = SOMBRA; A.colores(COLOR, true); A.aire = 1; A.frasco.ver = 0; frascoDe = ''; esta = false; poneLetrero('#titulo'); A.letrero.ver = S.telon; elFrasco(); f = -1 }
-  if (a === 'cuarto') { A.frasco.ver = 0; esta = false; frascoDe = ''; A.letrero.ver = 0 }
+  if (a === 'cuarto' || a === 'regalo') { A.frasco.ver = 0; esta = false; frascoDe = ''; A.letrero.ver = 0 }
   if (a === 'final') { A.cielo = NOCHE; A.colores(COLOR, true); A.aire = 1; A.frasco.ver = 0; poneLetrero('#t-final'); A.letrero.ver = 1 }
 }
 const ve = (q) => !!$(q)?.dataset.ve
 export const lienzoALaVista = () => ve('#inicio') || ve('#final')
 export function decide() {
-  if (!A || donde === 'cuarto') return
+  if (!A || donde === 'cuarto' || donde === 'regalo') return
   if (ve('#inicio')) { va('inicio'); A.prende(true) } else if (ve('#final')) { va('final'); A.prende(true) } else A.prende(false)
 }
 /** Al salir de un cuarto el lienzo regresa a donde andaba. */
@@ -133,6 +133,7 @@ function cadaCuadro(dt) {
     return
   }
   if (donde === 'cuarto') return S.enCuarto?.(dt)
+  if (donde === 'regalo') return
   if (donde !== 'inicio') return
   const s = scrollY / H
   if (!S.llenando) A.nivel(mix(ENTRA, 1.07, tramo(s, 0, 0.6)), false, 14)

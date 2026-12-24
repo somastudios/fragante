@@ -120,14 +120,26 @@ legend { padding: 0; font-size: 16px; font-weight: 500; }
 .lotes .chico { margin-top: 12px; }
 
 /* ── El regalo ── */
-#regalo-abre { outline: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; background: #0b0806; overflow: hidden; }
-#regalo-abre canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-#regalo-abre .r-dice, #regalo-abre .r-carta { position: absolute; left: var(--margen); right: var(--margen); top: calc(9svh + env(safe-area-inset-top, 0px)); font: italic 500 clamp(40px, 11vw, 84px)/0.95 var(--serif); text-align: center; text-wrap: balance; pointer-events: none; }
-#regalo-abre .r-carta { opacity: 0; transition: opacity 1.2s; }
-#regalo-abre .r-carta.ve { opacity: 1; }
-#regalo-abre .r-mensaje { font-size: clamp(28px, 7.4vw, 54px); line-height: 1.12; }
-#regalo-abre .r-carta.dentro { opacity: 1; }
-#regalo-abre .r-carta.dentro p { color: transparent; }
-#regalo-abre .r-carta p + p { margin-top: 14px; font: 500 20px/1.3 Jost, sans-serif; }
-#regalo-abre .r-abajo { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 2px; }
+#regalo-abre { outline: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--tinta); background: linear-gradient(var(--cal) 66.6%, var(--c0) 67%, var(--c1) 86%, var(--c2)); }
+#regalo-abre.lleno { background: linear-gradient(var(--c0), var(--c1) 55%, var(--c2)); }
+#regalo-abre .toma { position: absolute; inset: 0; background: none; }
+.r-dice, .r-carta { position: absolute; left: var(--margen); right: var(--margen); top: calc(9svh + env(safe-area-inset-top, 0px)); font: italic 500 clamp(40px, 11.4vw, 84px)/0.95 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+.r-dice { transition: opacity 0.35s, transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4); }
+.r-dice.fuera { opacity: 0; transform: translateY(-40px); }
+.r-carta { max-width: 760px; color: var(--marfil); visibility: hidden; }
+.r-carta.ve { visibility: visible; }
+.claro .r-carta { color: var(--tinta); }
+.r-mensaje { font-size: clamp(32px, 8.8vw, 60px); line-height: 1.06; }
+.r-carta p + p { margin-top: 16px; font: 500 20px/1.3 Jost, sans-serif; letter-spacing: 0; }
+.r-vaho { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.r-puestos { position: absolute; left: 0; right: 0; bottom: 17svh; display: flex; justify-content: center; align-items: flex-end; gap: clamp(14px, 4vw, 34px); animation: flota 5.4s ease-in-out infinite alternate; }
+.r-puestos .decant { width: clamp(76px, min(26vw, 12svh), 132px); filter: drop-shadow(26px 20px 5px rgb(70 82 160 / 0.5)); transition: transform 0.7s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.5s; }
+.r-puestos.hunde .decant { transform: translateY(60%) scale(0.9); opacity: 0; }
+.r-puestos.sale .decant { transform: none; opacity: 1; transition: transform 0.9s 0.35s cubic-bezier(0.2, 1.2, 0.35, 1), opacity 0.4s 0.35s; }
+.r-puestos.sale .d-tapa { opacity: 0; }
+.r-abajo { position: absolute; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 2px; color: var(--marfil); }
+.r-pista { font-weight: 500; font-size: 19px; }
+.empanado .r-abajo { color: var(--tinta); }
+.r-abajo { transition: opacity 0.3s; }
+.dispara .r-abajo { opacity: 0; pointer-events: none; }
 
