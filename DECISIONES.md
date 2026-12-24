@@ -5,7 +5,12 @@ Lo que se decidió sin preguntar, con su porqué. Lo más nuevo va arriba.
 | Fecha | Decisión | Por qué | Lo que se descartó |
 |---|---|---|---|
 | 2026-12-24 | El perfume brinca de su frasco y cae en el tuyo | Antes caía del cielo y nadie sabía de dónde. El arco sale de la parte más alta de cada foto, así que le queda a las 33 | Inclinar el frasco: las fotos son planas y se nota |
-| 2026-12-24 | Mientras sirves, el letrerito dice lo que vas a pagar si sueltas ahí, no un precio por mililitro | Nadie cobra 4.3 ml. Un precio que no existe se siente como trampa al llegar a la cajita | El número corriendo |
+| 2026-12-24 | Mientras sirves se enciende el tamaño que te llevas si sueltas ahí, con su precio | Nadie cobra 4.3 ml, y «$150, 0.1 ml» se leía como 150 pesos por una gota. Los tres precios están siempre a la vista, y uno se prende | Un letrerito que sube con los mililitros corriendo |
+| 2026-12-24 | La portada dice desde cuánto, con lo más barato que hoy se puede servir | Es lo primero que quiere saber quien trae poco dinero. Sale de la base, no está escrito a mano | Que se descubra en el catálogo |
+| 2026-12-24 | El viaje por dentro del atomizador va en ámbar aunque el perfume de la portada sea rosa | En rojo parecía otra cosa. El ámbar es el color que cualquiera le pone a un perfume, y sirve aunque cambie el de la portada | Quitar el viaje |
+| 2026-12-24 | Las letras del título se vuelven claras donde cruzan un frasco oscuro | «mililitro» es la palabra que explica el negocio y se perdía sobre la tapa negra | Separar el título del frasco |
+| 2026-12-24 | La liga compartida enseña la escena de servirse, sin precios | Por WhatsApp se tiene que entender en un segundo. Los precios no van porque WhatsApp guarda la imagen por semanas y pueden cambiar | La gota con el nombre: bonita, pero no decía qué se vende |
+| 2026-12-24 | La tienda y el panel tienen iconos distintos, uno de día y otro de noche | En el teléfono del negocio van a estar los dos juntos | El mismo para los dos |
 | 2026-12-24 | «Fragante» se lee derecho adentro de la gota | Una gota de verdad voltea lo que tiene detrás, y así estaba. Parecía error de imprenta. Se resolvió como lo hacen los fotógrafos: el letrero de atrás está de cabeza | Dejarlo real y explicarlo |
 | 2026-12-24 | El viaje por el atomizador suena, pero deslizar nunca prende el sonido | El sonido empieza cuando alguien toca algo. Ya encendido, corre más fuerte entre más rápido vas | Que sonara desde que entras |
 | 2026-12-24 | El video para enseñarla sale de la página de verdad, cuadro por cuadro | No enseña nada que no pase. Si algo cambia, se vuelve a grabar con un comando | Editar una animación aparte |

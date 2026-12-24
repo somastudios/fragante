@@ -41,14 +41,16 @@ El tubo cortado en V para que no se pegue al fondo. El resorte. Las ranuras en e
 
 ## Lo que dijeron los ojos frescos
 
-Dos veces se le enseñaron las capturas a alguien sin explicarle nada.
+Tres veces se le enseñaron las capturas a alguien sin explicarle nada.
 
-| | Primera | Segunda |
-|---|---|---|
-| Qué tan memorable | 7 de 10 | 8 de 10 |
-| Lo que más pesó | «Tu mejor idea está en la última captura» | «Que el perfume salga de ese frasco» |
-| Lo que cambió | Servirse quedó a un toque de la portada, el frasco sin velo, la cajita vacía se fue, los tamaños al vidrio | El chorro brinca del frasco, el precio es siempre el que se paga, el encabezado ya no se encima |
-| Del panel | No se enseñó | La primera pantalla se entendió en menos de tres segundos. Faltaba un solo número de pendientes, corregir lo dictado sin repetirlo y que cada pedido diga qué le falta. Ya están |
+| | Primera | Segunda | Tercera |
+|---|---|---|---|
+| Qué tan memorable | 7 de 10 | 8 de 10 | 8 de 10 |
+| Lo que más pesó | «Tu mejor idea está en la última captura» | «Que el perfume salga de ese frasco» | «¿Desde $50? Eso dímelo al principio» |
+| Lo que cambió | Servirse quedó a un toque de la portada, el frasco sin velo, la cajita vacía se fue, los tamaños al vidrio | El chorro brinca del frasco, el precio es siempre el que se paga, el encabezado ya no se encima | La portada dice desde cuánto, al servir se enciende el tamaño, el tubo se pintó de ámbar, la liga compartida enseña la escena de servirse |
+| Del panel | No se enseñó | La primera pantalla se entendió en menos de tres segundos. Faltaba un solo número de pendientes, corregir lo dictado sin repetirlo y que cada pedido diga qué le falta. Ya están | 8 de 10 en facilidad. No se veía que tocar la forma de pago ya cobra: ahora lo dice |
+
+Lo que se pidió y no se hizo: quitar el viaje por el tubo. Es de lo que más se pidió en el encargo, y quien no lo quiera tiene «Sírvete uno» y la lupa a un toque.
 
 ## Lo que no funcionó
 
@@ -58,5 +60,7 @@ Dos veces se le enseñaron las capturas a alguien sin explicarle nada.
 - Bajarle la resolución al lienzo después de pintar: se borraba y salía un cuadro negro, justo en los teléfonos lentos.
 - Encimar la portada con la película mientras una se va y la otra llega: parecía error de carga. Ahora las cosas se mueven.
 - Un chorro que caía del cielo: nadie entendía de dónde salía.
+- El tubo del color del perfume rosa: por dentro parecía endoscopia. En ámbar parece perfume a contraluz.
+- Un letrerito con el precio y los mililitros corriendo: «$150, 0.1 ml» se leía como 150 pesos por una gota.
 - El nombre de cabeza adentro de la gota, como en una de verdad: parecía error de imprenta. Ahora el letrero está volteado atrás, como lo hacen los fotógrafos, y se lee derecho.
 - Medir el contraste con la hoja de estilos: la pared cambia de color. Se mide contra los pixeles.

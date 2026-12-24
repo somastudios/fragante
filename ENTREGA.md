@@ -1,6 +1,8 @@
 # Entrega
 
-La página, el panel, la base y los cobros funcionan de punta a punta. Para abrir al público faltan un dominio, cinco minutos en teléfonos de verdad y que el negocio confirme sus frascos.
+**La idea en una frase:** es una tienda donde tú eres el perfume. Entras por el frasco, te sirves tú y sales rociado.
+
+La página, el panel, la base y los cobros funcionan de punta a punta. Para abrir al público faltan un dominio, unos minutos en teléfonos de verdad y que el negocio cuente sus frascos.
 
 ## Verlo en 30 segundos
 
@@ -9,23 +11,51 @@ npm install
 npm run dev
 ```
 
-1. Abre `http://127.0.0.1:5173/?simulado` en una ventana y `http://127.0.0.1:5173/panel/?simulado` en otra. Es la base completa corriendo en el navegador, con datos de ejemplo.
-2. En la página mantén el dedo en «Mantén para servir», guarda el decant, pide y paga en línea.
-3. En el panel el pedido aparece solo y el frasco bajó los mililitros que serviste.
+1. Abre `http://127.0.0.1:5173/?simulado&intro` en una ventana y `http://127.0.0.1:5173/panel/?simulado` en otra. Es la base completa corriendo en el navegador, con datos de ejemplo.
+2. En la página **deja el dedo en «Sírvete uno» y no lo sueltes**. Guarda el decant, pide y paga en línea.
+3. En el panel, «Hoy» te dice qué sigue. El frasco ya bajó los mililitros que serviste.
 
-`?intro` repite la gota. También hay una vista previa privada con los dos teléfonos juntos; la liga está en el chat.
+También hay una vista previa privada con los dos teléfonos juntos y un video vertical de 40 segundos con sonido; la liga y el archivo están en el chat.
+
+## El momento fuerte
+
+Dejas presionado «Sírvete uno» y, sin un corte, se hace de día, el frasco se hace a un lado y el perfume brinca de él a tu frasquito mientras se encienden los tamaños con su precio. Es la tienda entera en un gesto: escoges, te sirves y ya sabes cuánto es.
+
+El segundo es el viaje: bajar te mete por el tubo del atomizador, pasas el resorte y la boquilla, y sales disparado de lo oscuro a una pared encalada al sol.
+
+## Lo que pediste y lo que hay
+
+| Pediste | Quedó |
+|---|---|
+| «Va un poco lag» | Se rehízo el motor. Lo pesado sale de Blender ya hecho y la base de práctica corre aparte: era lo que detenía la vista previa casi cuatro segundos. En un celular simulado cuatro veces más lento, cada cuadro usa entre 4 y 10 ms de los 16.7 que tiene |
+| Blender, video transparente y animaciones con el scroll | El viaje por el atomizador, el frasquito que se arma pieza por pieza, la gota de la entrada, la pared, las 33 gotas y los ingredientes. Todo se mueve con el dedo |
+| «Lo de la vaquita no le entendí» | Se fue. Ahora es «¿Cuál traemos?»: votas por el siguiente perfume, el frasquito se llena y dice «Falta 1». El panel guarda a quién avisarle cuando llegue |
+| «Haz que el CRM sea súper fácil» | Abre en «Hoy»: una cosa a la vez, con un botón. Se vende tocando la foto o diciéndolo («dos yara de 5 y hawas 10, transferencia»), y lo dicho se corrige con el dedo |
+| Ideas para que venda | Servirse a un toque de la portada, regalo con vaho, imagen para historias que lleva a tu decant, votación, avisar antes de que se le acabe, códigos y raspadito |
+
+## Lo que decidí por mi cuenta
+
+Está todo en `DECISIONES.md`, con su porqué. Lo que más se nota:
+
+- La cajita vacía no se enseña y las notas de cada perfume no se dicen al entrar: se descubren al rociarlo.
+- La portada dice desde cuánto, con lo más barato que hoy se puede servir. Sale de la base.
+- Mientras sirves se enciende el tamaño que te llevas si sueltas ahí. Nunca un precio que no existe.
+- Al mandar la liga por WhatsApp sale la escena de servirse, y el panel tiene su propio icono para no confundirlo con la tienda.
+- Darle algo a quien trae a un amigo ya funciona y está apagado. Cuánto, lo decide el negocio.
+- «El más pedido» sale solo cuando hay cinco entregas o más en 30 días. Mientras, no se presume nada.
 
 ## Lo que falta, y quién lo hace
 
 | Paso | Quién | Cuánto |
 |---|---|---|
+| **Probarla en un iPhone y en un Android de gama media:** que corra fluida, que vibre, que suene y que los avisos lleguen | SOMA | 10 min |
 | **Publicar.** Escoger dominio, correr `SITIO=https://el-dominio npm run build` y subir lo que quede en `dist/` a cualquier hosting estático | SOMA | 15 min |
-| **Probarla en un iPhone y en un Android de gama media:** que corra fluida, que vibre, que el líquido siga la inclinación y que los avisos lleguen | SOMA | 10 min |
-| **Mandarle al negocio su liga de dueño:** `https://el-dominio/panel/?invitacion=CÓDIGO`. El código se hace en el SQL de Supabase con `select privado.nueva_invitacion('Nombre', 'dueno');`, sirve una vez y dura 7 días | SOMA | 2 min |
+| **Mandarle al negocio su liga de dueño:** `https://el-dominio/panel/?invitacion=CÓDIGO`. Ya hay un código hecho, está en el chat y vence el 30 de diciembre. Otro se hace en el SQL de Supabase con `select privado.nueva_invitacion('Nombre', 'dueno');` | SOMA | 2 min |
 | **Pasar Supabase al plan Pro** cuando empiecen las ventas de verdad. El gratis se puede pausar si pasa una semana con poco uso y no trae respaldos. Mientras tanto, el panel baja una copia en Excel | SOMA y el negocio | 5 min |
-| **Cerrar el registro abierto** en Supabase: Authentication, Sign In / Providers, apagar «Allow new users to sign up». Las cuentas del panel se crean con invitación. Quien se registre por su cuenta no ve nada, pero así ni entra | SOMA | 1 min |
+| **Cerrar el registro abierto** en Supabase: Authentication, Sign In / Providers, apagar «Allow new users to sign up». Quien se registre por su cuenta no ve nada, pero así ni entra | SOMA | 1 min |
 | **Contar los frascos.** El panel los pone uno por uno: se arrastra el nivel y se apunta lo que costó. Hasta entonces la página dice que los mililitros son de ejemplo | El negocio | 10 min |
 | **Confirmar el color** de los 17 que vienen en frasco opaco (abajo) | El negocio | 10 min |
+| **Poner tres o cuatro perfumes a votación.** Mientras no haya, esa parte de la página no sale | El negocio | 2 min |
 | **Cobros.** Banco, CLABE y titular para transferencias. Para tarjeta, OXXO y SPEI, dos cosas que se copian de Mercado Pago; el panel dice dónde está cada una | El negocio | 10 min |
 | **Leer el aviso de privacidad** y los mensajes de WhatsApp, y cambiar lo que no suene a ellos | El negocio | 5 min |
 
@@ -33,32 +63,35 @@ Si el dueño olvida su contraseña, SOMA le hace una liga nueva con la consulta 
 
 ## Qué se probó, con números
 
+Todo es del 24 de diciembre, con la página como quedó. «Celular» es uno de gama media imitado con el procesador cuatro veces más lento.
+
 | Qué | Resultado | Cómo repetirlo |
 |---|---|---|
-| Servirse con toques, pedir, pagar en el simulador, verlo en el panel y que baje el nivel | Pasa: 5 ml servidos, el frasco bajó de 61 a 56 | `node pruebas/punta.mjs pagar` |
-| Mandarlo por WhatsApp sin enviarlo | Pasa: el pedido se guarda antes de abrir WhatsApp | `node pruebas/punta.mjs whatsapp` |
-| Dos personas por el último decant | Contra el servidor de verdad, dos pedidos se apartaron en el mismo milisegundo: uno entró y el otro recibió «Ya no alcanza» | `pruebas/en-vivo-dos.sql` |
-| Reglas de la base | 229 de 229 | `npm run pruebas` |
+| Trabajo por cuadro en celular. Para ir a 60 no puede pasar de 16.7 ms | El viaje 6.2, el frasquito 8.7, las gotas 9.9, entrar a un perfume 6.2, servir 10.2, oler 4.0. El tirón suelto más largo del recorrido fue de 47 a 63 ms en tres corridas: son dos o tres cuadros al abrir algo | `node pruebas/ritmo.mjs dist celular` |
+| Lo mismo en computadora | De 1.0 a 2.8 ms, y el tirón más largo 16 | `node pruebas/ritmo.mjs dist computadora` |
+| Del toque a la respuesta, en celular | Lo más lento, 80 ms. El tope es 100 | `node pruebas/respuesta.mjs` |
+| Peso antes de poder usarla | 397 KB en celular y 379 en computadora. El tope es 400. La gota de la entrada son otros 496, y si la red no alcanza se la salta | `node pruebas/peso.mjs` |
+| Lo principal a la vista en un celular con 4G lenta | 0.93 s, y nada brinca de lugar | El mismo |
+| La unión de la gota con la página | De 115 cuadros, ninguno cambia más de 1.32 veces lo que sus vecinos en celular y 1.48 en computadora: no hay corte | `node pruebas/union.mjs celular` |
+| Servirse con el dedo, pedir, pagar en el simulador, verlo en el panel y que baje el nivel | Pasa: 5 ml servidos, el frasco bajó de 61 a 56 | `node pruebas/punta.mjs pagar` |
+| Mandarlo por WhatsApp sin que salga nada | Pasa: el pedido se guarda antes de abrir WhatsApp | `node pruebas/punta.mjs whatsapp` |
+| Votar, llenar el frasquito y que el panel sepa a quién avisarle | Pasa, y nadie vota dos veces por el mismo | `node pruebas/punta.mjs votar` |
+| Vender en el panel tocando, y otra dicha con una frase | La primera en cuatro toques y 1.3 s. Las dos se pudieron deshacer | `node pruebas/punta.mjs panel` |
+| Que se lea sobre la pared, que cambia de color | 112 textos en celular y 127 en computadora, todos pasan la norma | `node pruebas/contraste.mjs` |
+| Letra y espacio, de 320 a 2560 px | Nada se sale, nada se encima, ninguna viuda, en la página y en el panel | `node pruebas/letra.mjs pagina` |
+| Con puro teclado, con movimiento reducido, sin WebGL y dentro de Instagram | Se compra en los cuatro | `node pruebas/acceso.mjs teclado` |
+| Reglas de la base, cuentas y ventas dichas con palabras | 247 de 247 en la base, más las cuentas y las frases | `npm run pruebas` |
 | Funciones del servidor | 26 de 26 | `node pruebas/funciones.mjs` |
-| El servidor de verdad, por internet | 37 de 37 en compra, cobro y panel; 13 de 13 en invitación y contraseña | `pruebas/en-vivo.sql`, `en-vivo-acceso.sql` |
-| La página y el panel en un navegador, contra el servidor de verdad | Pasan los cinco recorridos: cuenta con invitación, encender cobros, compra (el pedido cayó en el panel en 1.8 s, se pagó en modo de prueba y el frasco bajó de 60 a 55), transferencia con comprobante, y un perfume nuevo desde una foto cruda | `node pruebas/navegador-real.mjs` |
-| Alguien sin permiso intenta leer o cambiar algo | 326 intentos, ninguna puerta abierta | `node pruebas/permisos.mjs` |
-| Peso antes de poder usarla | 151 KB de 400 (la intro son 496 KB aparte) | `node pruebas/peso.mjs` |
-| Lo principal en un celular con 4G lenta | 1.06 s de 2.5 | El mismo |
-| Trabajo del procesador por cuadro, con 33 perfumes | Computadora: 5.5 ms de 16.7. Celular de gama media: 15.9 ms de 33.3 | `node pruebas/ritmo.mjs` |
-| Del toque a la respuesta, con el procesador a la cuarta parte | Lo más lento, 61 ms más un cuadro. El tope era 100 | `node pruebas/respuesta.mjs` |
-| La unión de la intro con la página | De 115 cuadros, ninguno cambia más de 1.33 veces lo que sus vecinos: no hay corte | `node pruebas/union.mjs` |
-| Los cinco finales y el raro | Los seis terminan vacíos y el nivel sube lo servido | `pulido/los-finales-en-tira.jpg` |
-| Letra y espacio en diez anchos, de 320 a 2560 px | Nada se sale, nada se encima, ninguna viuda, en la página y en el panel | `node pruebas/letra.mjs` |
-| Comprar con puro teclado, con movimiento reducido, sin WebGL y dentro de Instagram | Pasa en los cuatro | `node pruebas/acceso.mjs` |
+| Alguien sin permiso intenta leer o cambiar algo | 344 intentos, ninguna puerta abierta | `node pruebas/permisos.mjs` |
+| El servidor de verdad | Las 13 migraciones están instaladas. La página compilada leyó los 33 perfumes de ahí. En la primera vuelta pasaron 37 de 37 en compra, cobro y panel, y 13 de 13 en invitación y contraseña | `pruebas/en-vivo.sql` |
 
 ## Lo que no se pudo probar aquí
 
-- **La tarjeta de video de un teléfono.** Esta máquina no tiene, así que los cuadros por segundo reales no están medidos. Si un teléfono no alcanza, la página baja la resolución sola antes que los cuadros.
-- **Un cobro real con Mercado Pago.** Hace falta la cuenta del negocio. Su servidor sí contestó, y rechazó como debe una clave inventada. Todo lo demás se probó contra un simulador que manda los avisos dobles, tarde, sin firma y con otro monto.
+- **La tarjeta de video de un teléfono.** Esta máquina no tiene, así que los cuadros por segundo reales no están medidos: se midió lo que trabaja el procesador en cada cuadro. Si un teléfono no alcanza, la página baja la resolución sola antes que los cuadros.
+- **La compra completa de la página nueva contra el servidor de verdad.** Pasó en la primera vuelta. En esta se revisó que lea bien del servidor y los mismos pasos se ensayaron con la base de práctica, que corre el mismo SQL. Repetirla escribe y borra datos de prueba en la base, y eso se deja para cuando ustedes digan.
+- **Un cobro real con Mercado Pago.** Hace falta la cuenta del negocio. Su servidor sí contestó, y rechazó como debe una clave inventada.
 - **Los avisos en un teléfono real.** El cifrado da exactamente lo del ejemplo de la norma y Google contestó al aviso de prueba.
 - **Safari y el Instagram de verdad.** Se probó con Chromium y con el navegador de Instagram imitado.
-- **La página ya publicada en su dominio.** Se probó desde esta máquina contra el servidor de verdad; falta verla en el hosting que se escoja, sobre todo que se instale el panel y que lleguen los avisos.
 
 ## Por confirmar con el negocio
 
@@ -69,21 +102,10 @@ Si el dueño olvida su contraseña, SOMA le hace una liga nueva con la consulta 
 - **Notas que no coinciden entre fuentes:** The Most Wanted EDP Intense (también hay que confirmar que sea esa versión), Yara, Yara Moi, Odyssey Mandarin Sky, 212 NYC, The One Gold, Light Blue, Acqua di Giò Profondo Parfum y Hawas Malibu. El detalle está en `datos/perfumes.json`.
 - **Cuatro tapas de espejo** se retocaron porque reflejaban a una persona.
 
-## Cómo quedó, calificado
+## Cómo se pulió
 
-Se calificó viendo las tiras de `pulido/`. La primera ronda es la página recién hecha; la cuarta, esta.
+Tres veces se le enseñaron las capturas a alguien sin explicarle nada, y cada vez se corrigió lo que dijo. Está contado en `NOTAS.md`, y las tiras de esta vuelta en `pulido/`.
 
-| | Ronda 1 | Ronda 4 | Por qué |
-|---|---|---|---|
-| Asombro | 8 | 9 | La gota se suelta con su hilo, lo que echas hace subir el perfume, el mensaje del regalo sale limpiando el vaho |
-| Materia | 6 | 9 | Los frascos ya giran sin desgarrarse y los letreros son de papel |
-| Movimiento | 7 | 9 | La intro en cámara lenta ya no da tironcitos y nada se corta de golpe |
-| Respuesta | sin medir | 9 | Todo abajo de 100 ms |
-| Letra y espacio | 5 | 9 | Había textos encimados y viudas; ya no hay en ningún ancho |
-| Uniones | 6 | 9 | Medida cuadro por cuadro |
-| Estados | 7 | 9 | Vacío, agotado, sin resultados, sin señal, comprobante y pago rechazado tienen su pantalla |
-| Ligereza | 6 | 8 | Cambiar de perfume pasó de 187 a 16 ms por cuadro. No llega a 9 hasta verla en un teléfono de verdad |
+## La siguiente gran idea
 
-## La siguiente idea
-
-**Que el decant se descuente del frasco completo.** Si alguien compró un decant de Yara y en 30 días quiere el frasco, lo que pagó se le toma a cuenta. Quita el miedo a gastar en probar y lleva a la venta más grande. Antes hay que hacer la cuenta con lo que gana el negocio en cada frasco, y por eso no se construyó. Se puede probar esta semana sin programar nada: con un código a mano para los próximos diez que pregunten por un completo.
+**Que lo que pagaste por el decant se descuente del frasco completo, si lo pides en 30 días.** Quita el miedo a gastar en probar y lleva a la venta más grande. La página ya sabe qué decant compró cada quien y cuándo se le acaba, así que el mensaje se escribiría solo: «ya casi se te acaba tu Yara, y lo que diste te lo tomamos a cuenta». Antes hay que hacer la cuenta con lo que gana el negocio en cada frasco, y por eso no se construyó. Se puede probar esta semana sin programar nada: con un código a mano para los próximos diez que pregunten por un completo.

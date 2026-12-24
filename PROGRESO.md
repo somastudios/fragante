@@ -22,6 +22,7 @@ La memoria del proyecto. Si la sesión se corta, se sigue desde aquí.
   - [x] Panel: Hoy dice qué sigue, vender tocando la foto o diciéndolo, y un perfume nuevo sale con su propia gota.
   - [x] Regalo, imagen para historias y pantalla de entrar en el estilo nuevo. El motor viejo ya no existe.
   - [x] Todo a menos de 17 ms por cuadro en un celular lento.
+  - [x] Tres revisiones con ojos frescos (`NOTAS.md`), iconos e imagen para compartir nuevos, y un video de la página con su sonido.
 
 ## Lo que sigue
 

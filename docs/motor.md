@@ -17,7 +17,7 @@ Hay **un solo lienzo** para la portada, el viaje, el cuarto de cada perfume, el 
 
 | Archivo | Qué es | Cómo se hace |
 |---|---|---|
-| `publico/viaje/v.bin` y `v.2.bin` | El viaje, para celular: 104 cuadros | `herramientas/blender/viaje.py carpeta v 576 1024 …` y `herramientas/cinta.py … --partes` |
+| `publico/viaje/v.bin` y `v.2.bin` | El viaje, para celular: 104 cuadros | `herramientas/blender/viaje.py carpeta v 576 1024 …`, `herramientas/dora.py`, que pinta de ámbar lo de adentro, y `herramientas/cinta.py … --partes` |
 | `publico/viaje/h.bin` y `h.2.bin` | El mismo, encuadrado para computadora | Igual, con `h 1024 576` |
 | `publico/viaje/decant.bin` | El frasquito que se arma, con su sombra: 60 cuadros transparentes | `herramientas/blender/frasquito.py` y `cinta.py --doble` |
 | `publico/gotas/*.webp` | Cada perfume en su gota | Los mapas salen de `herramientas/blender/gotas.py`; el frasco y el color los pone `compartido/gota.js` con `herramientas/gotas.mjs` |

@@ -10,7 +10,7 @@ Decants de perfume original en Ciudad Guzmán. Este repositorio tiene la página
 - El precio lo calcula la base. La regla de promociones vive en dos lados que tienen que coincidir: `compartido/cuentas.js` y `pedir()`. `pruebas/cuentas.mjs` lo revisa.
 - Todo cambio de la base es una migración nueva con su prueba. Las que ya están instaladas no se editan.
 - La clave de Mercado Pago vive cifrada en Supabase y nunca regresa a una pantalla.
-- La página no lleva librerías. Antes de usarse pesa menos de 400 KB (hoy 396) y así se queda: si algo entra, algo sale. `pruebas/peso.mjs` lo revisa.
+- La página no lleva librerías. Antes de usarse pesa menos de 400 KB (hoy 397) y así se queda: si algo entra, algo sale. `pruebas/peso.mjs` lo revisa.
 - Todo corre a 60 cuadros. `pruebas/ritmo.mjs` debe pasar antes de subir un cambio que se mueva.
 - Nada inventado: lo que sea de ejemplo lo dice en pantalla.
 - Textos, nombres y comentarios en español.
