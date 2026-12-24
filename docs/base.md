@@ -25,6 +25,9 @@ flowchart LR
 | Un pago solo cuenta si cuadra | `aviso_cobro()` revisa monto, moneda y modo; la función del servidor revisa la firma y le vuelve a preguntar a Mercado Pago |
 | El último uso de un código no se lo llevan dos | `pedir()` toma el código con candado |
 | El premio del raspadito | Lo escoge `raspar()` antes de que la persona raspe |
+| Una persona, un voto por frasco | `votos` es único por candidato y cliente; `votar()` pide nombre y WhatsApp |
+| «El más pedido» | `vitrina()` lo cuenta de los últimos 30 días ya entregados, y con menos de cinco no dice nada |
+| Quien trae a alguien recibe su código una sola vez | `vengo_de()` liga el pedido con la ficha del decant escaneado, `da_gracias()` hace el código y se apaga con `promos.trae_pct` en cero |
 | Un ayudante no ve costos, ganancia ni cobros | `privado.solo_dueno()` dentro de cada función |
 | Los datos viejos se borran | `privado.limpia()`, cada noche: clientes a los dos años sin pedir, comprobantes al año |
 

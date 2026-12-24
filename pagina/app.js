@@ -74,16 +74,16 @@ const pared = $('.pared')
 const arriba = $('#arriba')
 let [deSol, enCine, aNoche] = [0, 0, 0]
 let banda = ''
-// los mismos colores del degradado de la pared, en estilo.css: en qué parte de su alto y de qué color va
-const TARDE = [[0, 234, 219, 199], [0.52, 234, 219, 199], [0.68, 240, 198, 165], [0.8, 228, 156, 152], [0.91, 119, 90, 142], [1, 16, 18, 58]]
-const deLaPared = (t) => { let i = 0; while (i < TARDE.length - 2 && t > TARDE[i + 1][0]) i++; const [a, b] = [TARDE[i], TARDE[i + 1]]; const k = Math.round(Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) * 14) / 14; return [1, 2, 3].map((n) => Math.round(a[n] + (b[n] - a[n]) * k)) }
+// los mismos colores del degradado de la pared, en estilo.css: a qué altura y de qué color va
+let tarde = [[0, 234, 219, 199], [1, 16, 18, 58]]
+const deLaPared = (t) => { let i = 0; while (i < tarde.length - 2 && t > tarde[i + 1][0]) i++; const [a, b] = [tarde[i], tarde[i + 1]]; const k = Math.round(Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) * 14) / 14; return [1, 2, 3].map((n) => Math.round(a[n] + (b[n] - a[n]) * k)) }
 const alSol = () => {
   const y = scrollY + 40
   let c = ''
   if (y < deSol) c = scrollY > innerHeight * 0.3 ? 'en-cine' : ''
   else if (y < deSol + enCine) c = 'al-sol'
   else if (y < aNoche) {
-    const k = deLaPared((y - deSol - enCine) / (aNoche - deSol - enCine))
+    const k = deLaPared(y - deSol - enCine)
     c = k[1] > 128 ? 'al-sol en-pared' : 'en-pared'
     const b = k.join(' ')
     if (b !== banda) arriba.style.setProperty('--banda', (banda = b))
@@ -144,6 +144,11 @@ function mide() {
   deSol = Math.min(top, alDisparo())
   enCine = top - deSol
   aNoche = top + pared.offsetHeight
+  // el sol se mete con las secciones: rosa en la votación, morado desde los frascos completos
+  const [y1, y2] = [($('#traemos').hidden ? $('#completos') : $('#traemos')).offsetTop, $('#completos').offsetTop]
+  pared.style.setProperty('--y1', y1 + 'px')
+  pared.style.setProperty('--y2', y2 + 'px')
+  tarde = [[0, 234, 219, 199], [y1 - 1500, 234, 219, 199], [y1 - 420, 240, 198, 165], [y1 + 120, 229, 163, 157], [y2 - 170, 220, 154, 156], [y2 + 70, 114, 84, 140], [pared.offsetHeight, 16, 18, 58]]
   alSol()
 }
 addEventListener('resize', () => {

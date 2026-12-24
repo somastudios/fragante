@@ -143,7 +143,7 @@ h1, #t-final { font-size: clamp(54px, 17.3vw, 172px); line-height: 0.93; letter-
 /* ── Afuera: la pared ── */
 .pared { position: relative; z-index: 1; overflow-x: clip; background:
   linear-gradient(rgb(234 219 199 / 1), rgb(234 219 199 / 0) 260px),
-  linear-gradient(180deg, rgb(255 178 92 / 0) 52%, rgb(255 150 84 / 0.3) 68%, rgb(222 92 104 / 0.5) 80%, rgb(94 62 130 / 0.82) 91%, var(--noche)),
+  linear-gradient(180deg, rgb(255 178 92 / 0) calc(var(--y1, 72%) - 1500px), rgb(255 150 84 / 0.3) calc(var(--y1, 72%) - 420px), rgb(222 92 104 / 0.44) calc(var(--y1, 72%) + 120px), rgb(206 88 112 / 0.5) calc(var(--y2, 84%) - 170px), rgb(94 62 130 / 0.86) calc(var(--y2, 84%) + 70px), var(--noche)),
   var(--cal) url(/mundo/pared.webp) 0 0 / 760px; }
 .pared h2 { font-size: clamp(54px, 16vw, 150px); line-height: 0.86; letter-spacing: -0.02em; margin-left: -0.02em; }
 .pared section { position: relative; }
@@ -423,7 +423,11 @@ header, .portada { transition: opacity 0.9s; }
   .aromas img { width: min(100%, 100px); height: auto; aspect-ratio: 1; }
   #gotas { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 3.4vw; padding-inline: var(--margen); }
   #gotas li, #gotas li:nth-child(even), #gotas .mero ~ li:nth-child(odd), #gotas .mero ~ li:nth-child(even) { top: 0; }
-  #gotas li:nth-child(4n + 2), #gotas li:nth-child(4n + 4) { top: 96px; }
+  #gotas:not(:has(.mero)) li:nth-child(4n + 2) { top: 44px; }
+  #gotas:not(:has(.mero)) li:nth-child(4n + 3) { top: 88px; }
+  #gotas:not(:has(.mero)) li:nth-child(4n + 4) { top: 132px; }
+  #gotas { padding-bottom: 132px; }
+  #gotas:has(.mero) li { margin-bottom: 58%; }
   #gotas .mero { grid-column: span 2; grid-row: span 2; width: 88%; margin-bottom: 0; }
   #cajita { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-end; gap: 6vw; overflow-x: clip; }
   #cajita .etiqueta { flex: 0 0 min(540px, 46vw); margin: 0; }
@@ -455,7 +459,14 @@ header, .portada { transition: opacity 0.9s; }
   .c-sirve { grid-area: 1 / 2 / 3 / 3; align-self: end; }
   .c-huele { padding-bottom: 8svh; }
 }
-@media (min-width: 1500px) { #gotas { grid-template-columns: repeat(5, minmax(0, 1fr)); } #gotas li:nth-child(n) { top: 0; } #gotas li:nth-child(even) { top: 96px; } }
+@media (min-width: 1500px) {
+  #gotas { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 168px; }
+  #gotas:not(:has(.mero)) li:nth-child(5n + 1) { top: 0; }
+  #gotas:not(:has(.mero)) li:nth-child(5n + 2) { top: 42px; }
+  #gotas:not(:has(.mero)) li:nth-child(5n + 3) { top: 84px; }
+  #gotas:not(:has(.mero)) li:nth-child(5n + 4) { top: 126px; }
+  #gotas:not(:has(.mero)) li:nth-child(5n) { top: 168px; }
+}
 /* el celular acostado: el frasco de un lado y servir del otro */
 @media (max-height: 560px) and (min-width: 560px) and (max-width: 899px) {
   .c-frente { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(270px, 340px); column-gap: 26px; min-height: 0; }

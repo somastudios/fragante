@@ -10,7 +10,8 @@ Decants de perfume original en Ciudad Guzmán. Este repositorio tiene la página
 - El precio lo calcula la base. La regla de promociones vive en dos lados que tienen que coincidir: `compartido/cuentas.js` y `pedir()`. `pruebas/cuentas.mjs` lo revisa.
 - Todo cambio de la base es una migración nueva con su prueba. Las que ya están instaladas no se editan.
 - La clave de Mercado Pago vive cifrada en Supabase y nunca regresa a una pantalla.
-- La página no lleva librerías. Antes de usarse pesa menos de 400 KB (hoy 151) y así se queda.
+- La página no lleva librerías. Antes de usarse pesa menos de 400 KB (hoy 396) y así se queda: si algo entra, algo sale. `pruebas/peso.mjs` lo revisa.
+- Todo corre a 60 cuadros. `pruebas/ritmo.mjs` debe pasar antes de subir un cambio que se mueva.
 - Nada inventado: lo que sea de ejemplo lo dice en pantalla.
 - Textos, nombres y comentarios en español.
 
@@ -18,13 +19,13 @@ Decants de perfume original en Ciudad Guzmán. Este repositorio tiene la página
 
 | Carpeta | Qué hay |
 |---|---|
-| `pagina/` | La página pública. `app.js` arranca, `escena.js` decide dónde va cada cosa en cada cuadro, `servir.js` es servirse, `cajita.js` y `pedido.js` la compra |
-| `motor/` | El líquido: WebGL2 sin librerías. No sabe nada de la tienda |
+| `pagina/` | La página pública. `app.js` arranca, `viaje.js` es la portada y el recorrido por el atomizador, `gotas.js` el catálogo, `cuarto.js` cada perfume por dentro (servirse, oler, guardar), `traemos.js` la votación, `cajita.js` y `pedido.js` la compra |
+| `motor/` | El perfume, las películas y la nube: WebGL2 sin librerías. No sabe nada de la tienda |
 | `panel/` | El panel del negocio, en React. Una pantalla por archivo en `pantallas/` |
-| `compartido/` | Lo que usan los dos: cuentas, color, bancos, la dirección de la base |
+| `compartido/` | Lo que usan los dos: cuentas, color, el pintor de gotas, lo que entiende una venta dicha con palabras, bancos, la dirección de la base |
 | `supabase/` | Migraciones, catálogo de arranque y funciones del servidor |
 | `simulador/` | La base completa corriendo en el navegador, para practicar sin internet ni cuentas |
-| `herramientas/` | Laboratorio SQL, catálogo, iconos, película de la intro y los archivos de Blender |
+| `herramientas/` | Laboratorio SQL, catálogo, iconos, películas y los programas de Blender |
 | `pruebas/` | Todas las pruebas. La tabla de cómo correrlas está en `PROGRESO.md` |
 | `docs/` | `base.md`, `motor.md` y `perfumes.md` |
 

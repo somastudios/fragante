@@ -4,6 +4,24 @@ Lo que se decidió sin preguntar, con su porqué. Lo más nuevo va arriba.
 
 | Fecha | Decisión | Por qué | Lo que se descartó |
 |---|---|---|---|
+| 2026-12-24 | «Sírvete uno» mete directo al frasco de la portada, y si no sueltas el botón ya te estás sirviendo | Es la mejor idea del sitio y estaba hasta el final del recorrido. Lo dijo quien vio la página sin que le explicaran nada | Que el botón bajara al catálogo |
+| 2026-12-24 | Los tamaños van marcados en el vidrio, a la altura a la que llegan, con su precio | Antes había dos maneras de escoger lo mismo y ninguna se veía elegida. Ahora la regla es el botón | Tres botones aparte |
+| 2026-12-24 | La vaquita se cambió por «¿Cuál traemos?»: votas y el frasquito se llena | La vaquita no se entendió: pedía dinero por algo que todavía no existe. Un voto no cuesta, dice qué comprar y deja a quién avisarle | Explicarla mejor |
+| 2026-12-24 | Los votos dicen cuántos faltan, no cuántos van | «Falta 1» mueve más que «11 votos» | Los dos números |
+| 2026-12-24 | Quien enseña su decant y trae a alguien puede recibir un código. Viene apagado (`trae_pct` en cero) | Cuánto regalar lo decide el negocio. Se enciende en Dinámicas | Ponerle un porcentaje inventado |
+| 2026-12-24 | «El más pedido» sale solo si la base lo respalda: cinco entregas o más en 30 días | No se presume lo que no ha pasado | Escogerlo a mano |
+| 2026-12-24 | La cajita vacía no se enseña | Era una pantalla completa para decir que no hay nada. El contador de arriba ya lo dice | Tres frasquitos vacíos esperando |
+| 2026-12-24 | Las notas de cada perfume no se dicen al entrar: se descubren al rociarlo | Si ya las leíste, «¿A qué huele?» no tiene chiste. Abajo siguen escritas para quien las busca | Decirlas dos veces |
+| 2026-12-24 | «Se acabó el frasco» ahora es «Te acabaste el frasco» | En una tienda lo primero se lee como agotado | Dejarlo |
+| 2026-12-24 | El viaje sale de Blender ya hecho, en cuadros, y el dedo lo mueve | Calcularlo en el teléfono era lo que lo trababa. Así cuesta lo mismo que enseñar una foto | 3D en vivo |
+| 2026-12-24 | El disparo no lo mueve el dedo: sale solo | Un disparo a medias no existe. Es el único momento del recorrido que no controla quien lo ve | Que también dependiera del scroll |
+| 2026-12-24 | Un solo lienzo se muda entre la portada, los cuartos, el regalo y el final | Dos lienzos cuestan el doble, y con uno la portada se vuelve cuarto sin corte | Uno por sección |
+| 2026-12-24 | La portada y los cuartos ya no cruzan una imagen con otra: las cosas se van moviendo | Encimar dos fotos transparentes parece error de carga | Un desvanecido más corto |
+| 2026-12-24 | Afuera la pared está al sol y se va haciendo de noche conforme bajas | El fondo oscuro de siempre no dejaba ver el color de cada perfume. En la cal cada gota pinta la suya | Todo oscuro |
+| 2026-12-24 | El panel abre en Hoy, con una cosa a la vez y un solo botón | Quien lo usa no tiene por qué saber qué revisar. En computadora la fila de lo que sigue va al lado | Un tablero con números |
+| 2026-12-24 | Se puede vender diciendo «dos yara de 5 y hawas 10, transferencia» | En la calle se vende con una mano. Si algo se puede entender de dos maneras, pregunta cuál | Solo tocar |
+| 2026-12-24 | La base de práctica corre en otro hilo | Al abrirse detenía la pantalla casi cuatro segundos en un celular lento: eso era el lag de la vista previa | Una animación de carga |
+| 2026-12-24 | La imagen para historias enseña la gota, los frasquitos y cuánto fue | Es publicidad que hace el cliente. Tiene que verse igual que la página | La versión oscura de antes |
 | 2026-12-23 | El dueño baja una copia de todo en Excel | El plan gratis de Supabase no trae respaldos, y las cuentas son del negocio. El archivo se arma en el teléfono, sin librerías | Un respaldo automático a otro servicio, que cuesta |
 | 2026-12-23 | La contraseña olvidada se cambia con una liga de un solo uso que hace el dueño | Los correos de Supabase sin servidor propio casi no salen, y en este negocio todo se manda por WhatsApp | El correo de recuperación |
 | 2026-12-23 | A quien se le acaban varios perfumes le toca un solo mensaje | Dos mensajes el mismo día se sienten como acoso | Un renglón por perfume |
