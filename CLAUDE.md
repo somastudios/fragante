@@ -14,6 +14,7 @@ Decants de perfume original en Ciudad Guzmán. Este repositorio tiene la página
 - Todo corre a 60 cuadros. `pruebas/ritmo.mjs` debe pasar antes de subir un cambio que se mueva.
 - Nada inventado: lo que sea de ejemplo lo dice en pantalla.
 - Textos, nombres y comentarios en español.
+- **Lo que llega a `main` se publica solo** en `somastudios.github.io/fragante/` y habla con la base de verdad (`.github/workflows/publicar.yml`). Se trabaja en una rama y a `main` se sube cuando lo piden. Las rutas siempre son relativas: la página vive en una carpeta.
 
 ## Dónde está cada cosa
 

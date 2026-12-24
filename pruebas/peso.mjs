@@ -1,15 +1,18 @@
 /* Peso y rapidez de lo ya armado (npm run build), en un celular con 4G lenta y el procesador a la cuarta parte.
      node pruebas/peso.mjs [dist]
-   «Antes de usarse» es todo lo que baja sin que nadie toque ni deslice, sin contar la película de la intro. */
+   «Antes de usarse» es todo lo que baja sin que nadie toque ni deslice, sin contar la película de la intro. Se mide sin quien
+   guarda para abrir sin internet: lo que pasa por él, el navegador lo cuenta como cero. */
 import { createRequire } from 'node:module'
 import { sirve } from './sirve.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
 const s = await sirve(process.argv[2] || 'dist')
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 let mal = 0
-async function mide(nombre, { ancho, alto, dpr, lento, visto, ruta = '/', movil = true }) {
-  const c = await b.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: dpr, isMobile: movil, hasTouch: movil, locale: 'es-MX' })
+async function mide(nombre, { ancho, alto, dpr, lento, visto, cambia, ruta = '/', movil = true }) {
+  const c = await b.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: dpr, isMobile: movil, hasTouch: movil, locale: 'es-MX', serviceWorkers: 'block' })
   const p = await c.newPage()
+  // como si el negocio hubiera movido un precio y lo que queda desde que se armó la página
+  if (cambia) await p.route('**/rpc/vitrina', async (r) => { if (r.request().method() !== 'POST') return r.continue(); const x = await r.fetch(); const v = await x.json(); for (const q of v.perfumes) { q.quedan_ml = Number(q.quedan_ml || 0) + 7; if (q.precios?.[3]) q.precios[3] += 500 } r.fulfill({ response: x, json: v }) })
   if (visto) await p.addInitScript(() => sessionStorage.setItem('fragante-visto', '1'))
   await p.addInitScript(() => {
     window.__m = { lcp: 0, cls: 0, largo: 0 }
@@ -34,13 +37,15 @@ async function mide(nombre, { ancho, alto, dpr, lento, visto, ruta = '/', movil 
   const total = [...pesos.values()].reduce((a, n) => a + n, 0) - intro
   console.log(`\n${nombre}: ${(total / 1024).toFixed(0)} KB antes de usarse${intro ? ` + ${(intro / 1024).toFixed(0)} KB de la intro` : ''} · se ve algo a los ${(m.fcp / 1000).toFixed(2)} s · lo principal a los ${(m.lcp / 1000).toFixed(2)} s (${m.cual}) · brincos ${m.cls.toFixed(3)}`)
   for (const [u, n] of [...pesos].sort((a, b) => b[1] - a[1]).slice(0, process.env.TODO ? 60 : 9)) console.log('   ', String((n / 1024).toFixed(1)).padStart(7), 'KB', u)
+  if ([...pesos.keys()].some((u) => /sonido\//.test(u))) { console.log('✗ el sonido baja sin que nadie haya tocado nada'); mal = 1 }
   await c.close()
   return { total, m }
 }
 const cel = await mide('Celular con 4G lenta', { ancho: 390, alto: 844, dpr: 3, lento: true, visto: true })
 const primera = await mide('Celular, primera visita con intro', { ancho: 390, alto: 844, dpr: 3, lento: false, visto: false })
+const movido = await mide('Celular, con precios que cambiaron', { ancho: 390, alto: 844, dpr: 3, lento: false, visto: true, cambia: true })
 const compu = await mide('Computadora', { ancho: 1440, alto: 900, dpr: 1, lento: false, visto: true, movil: false })
-if (cel.total > 400 * 1024 || compu.total > 400 * 1024) { console.log('✗ pesa más de 400 KB'); mal = 1 }
+if ([cel, movido, compu].some((x) => x.total > 400 * 1024)) { console.log('✗ pesa más de 400 KB'); mal = 1 }
 if (cel.m.lcp > 2500) { console.log('✗ lo principal tarda más de 2.5 s'); mal = 1 }
 if (cel.m.cls > 0.05) { console.log('✗ la página brinca'); mal = 1 }
 if (!mal) console.log('\n✓ dentro de lo prometido: menos de 400 KB, lo principal antes de 2.5 s y sin brincos')

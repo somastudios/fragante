@@ -12,6 +12,8 @@ npm run dev
 
 Con `?simulado` todo corre en tu navegador con datos de ejemplo: nada cobra ni manda mensajes.
 
+En vivo vive en [somastudios.github.io/fragante](https://somastudios.github.io/fragante/). Lo que llega a `main` se prueba y se publica solo.
+
 | Para | Lee |
 |---|---|
 | Saber qué falta y quién lo hace | [ENTREGA.md](ENTREGA.md) |

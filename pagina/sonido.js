@@ -14,7 +14,9 @@ addEventListener('scroll', () => (mueve = performance.now()), { passive: true })
 /** Cuando el dedo lleva tantito sin deslizar y el celular está desocupado. Así abrir el audio no le quita cuadros a la película. */
 const descansa = () => new Promise((r) => { const ve = () => (performance.now() - mueve > 300 ? enRato(r) : setTimeout(ve, 150)); ve() })
 const trae = () => (viene ||= import('./orquesta.js').then(async (m) => { if (!ctx) await descansa(); O = m.crea(ctx ||= abreAudio()); O?.duerme(!encendido) }).catch(() => {}))
-const seña = (e) => { if (e.type === 'scroll' && scrollY < 40) return; for (const e of SEÑAS) removeEventListener(e, seña); if (encendido) setTimeout(trae, 350) } // el primer toque se contesta sin estorbos
+// Chrome avisa que «se movió» un mouse que está quieto sobre la página: eso no es una seña, y tampoco un brinquito al acomodarse
+const nadie = (e) => (e.type === 'scroll' && scrollY < 40) || (e.type === 'pointermove' && !e.movementX && !e.movementY)
+const seña = (e) => { if (nadie(e)) return; for (const e of SEÑAS) removeEventListener(e, seña); if (encendido) setTimeout(trae, 350) } // el primer toque se contesta sin estorbos
 for (const e of SEÑAS) addEventListener(e, seña, { passive: true })
 
 /** Primero contesta la pantalla y luego suena: lo que se pide en un toque se toca en cuanto acaba de contestar. */

@@ -52,7 +52,7 @@ select privado.nueva_invitacion('Nombre', 'dueno');                             
 select privado.nueva_clave((select id from public.equipo where rol = 'dueno' limit 1));      -- contraseña nueva, dura un día
 ```
 
-Las dos regresan un código. La liga es `https://el-dominio/panel/?invitacion=CÓDIGO` y sirve una vez.
+Las dos regresan un código. La liga es `https://somastudios.github.io/fragante/panel/?invitacion=CÓDIGO` y sirve una vez.
 
 ## Agregar otra forma de cobro
 

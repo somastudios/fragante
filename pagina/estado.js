@@ -63,6 +63,7 @@ export const partidas = () => S.cajita.map((x) => {
 /** Un elemento con sus atributos y sus hijos. El texto siempre entra como texto, nunca como HTML. */
 export function el(tipo, at = {}, ...hijos) {
   const e = document.createElement(tipo)
+  if (at?.loading) e.loading = at.loading // antes que la dirección: si va después, el navegador ya la empezó a bajar aunque esté lejísimos
   for (const [k, v] of Object.entries(at || {})) {
     if (v == null || v === false) continue
     if (k.startsWith('on')) e.addEventListener(k.slice(2), v)

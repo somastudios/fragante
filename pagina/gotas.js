@@ -11,18 +11,32 @@ const f = { aromas: [], para: '' }
 export const suGota = (p) => p.foto?.gota || null
 
 const pedidas = new Set()
+/** Si es lo mismo que ya estaba, no mueve nada. */
+const acomoda = (caja, l) => { if (l.length !== caja.children.length || l.some((x, i) => x !== caja.children[i])) caja.replaceChildren(...l) }
+let oye = false
+const hechas = new Map() // cada gota con lo que la hace verse así: si cambió el precio o cuánto queda, es la misma gota
 export function creaGotas() {
   const caja = $('#gotas')
-  caja.replaceChildren(...S.v.perfumes.map((p, i) => {
+  acomoda(caja, S.v.perfumes.map((p, i) => {
     const g = suGota(p)
+    const de = JSON.stringify([g, p.foto?.c, p.mundo, p.nombre, i % 7])
+    if (hechas.get(p.id)?.de === de) return hechas.get(p.id).li
     const img = g ? el('img', { src: g, alt: '', width: 640, height: 640, loading: 'lazy', decoding: 'async' }) : el('span', { clase: 'lisa' }, p.foto && el('img', { src: p.foto.c, alt: '', loading: 'lazy' }))
     const li = el('li', { 'data-id': p.id, estilo: `--c0:${p.mundo[0]};--c1:${p.mundo[1]};--i:${i % 7}` },
       el('a', { href: '#' + p.id }, el('span', { clase: 'letrero' + (p.nombre.length > 22 ? ' largo' : '') }, el('b', {}, p.nombre), el('small', {})), el('span', { clase: 'bola' }, img)))
+    hechas.set(p.id, { li, de })
     return li
   }))
-  $('#aromas').replaceChildren(...AROMAS.filter((a) => S.v.perfumes.some((p) => trae(p, a))).map((a) => el('button', { type: 'button', 'aria-pressed': 'false', 'data-a': a.id, onclick: () => echa(a.id) }, el('img', { src: `./aromas/${a.id}.webp`, alt: '', width: 104, height: 104, loading: 'lazy', decoding: 'async' }), el('span', {}, a.nombre))))
+  const suyos = $('#aromas')
+  acomoda(suyos, AROMAS.filter((a) => S.v.perfumes.some((p) => trae(p, a))).map((a) => $(`[data-a="${a.id}"]`, suyos) || el('button', { type: 'button', 'aria-pressed': 'false', 'data-a': a.id, onclick: () => echa(a.id) }, el('img', { src: `./aromas/${a.id}.webp`, alt: '', width: 104, height: 104, loading: 'lazy', decoding: 'async' }), el('span', {}, a.nombre))))
   $('#para').replaceChildren(...[['', 'Todos'], ['dama', 'Dama'], ['caballero', 'Caballero']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(v === f.para), 'data-p': v, onclick: () => { f.para = v; suena.toca(); luego() } }, t)))
   $('#receta-otra').onclick = () => { f.aromas = []; luego() }
+  refrescaGotas()
+  asoma()
+  enRato(duermen)
+  if (f.aromas.length || f.para) ordena(false)
+  if (oye) return // lo de abajo se pone una sola vez, aunque el catálogo se rehaga
+  oye = true
   // en lo que el dedo baja y sube ya viene la foto grande: es la que vuela al cuarto
   const pide = (e) => { const id = e.target.closest('li')?.dataset.id; const p = id && S.v.perfumes.find((x) => x.id === id); if (p?.foto && !pedidas.has(id)) { pedidas.add(id); new Image().src = p.foto.ga || p.foto.g } }
   caja.addEventListener('pointerdown', pide, { passive: true })
@@ -33,12 +47,8 @@ export function creaGotas() {
     e.preventDefault()
     abre(S.v.perfumes.find((p) => p.id === a.parentElement.dataset.id), a.querySelector('.bola'))
   }
-  refrescaGotas()
-  asoma()
-  enRato(duermen)
   let r = 0
   addEventListener('resize', () => { clearTimeout(r); r = setTimeout(duermen, 300) })
-  if (f.aromas.length || f.para) ordena(false)
 }
 /** Lejos de la pantalla las 33 no cuentan para nada. Antes se ven un cuadro completas, para que el navegador se aprenda cuánto miden. */
 function duermen() {

@@ -1,0 +1,62 @@
+# Publica la página y el panel en GitHub Pages cada vez que algo llega a main.
+# Una sola vez hay que prenderlo: Settings → Pages → Source → GitHub Actions.
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# si llegan dos cambios seguidos se publica el último, y nunca se corta uno a la mitad
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  arma:
+    name: Probar y armar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # si fallan las cuentas, la base o los permisos, no se publica nada
+      - name: Probar cuentas, base y permisos
+        run: npm run pruebas
+      # la dirección la dice Pages: el día que haya dominio propio, las ligas y la imagen al compartir cambian solas
+      - name: Preguntar en qué dirección vive
+        id: pages
+        uses: actions/configure-pages@v6
+      - name: Armar
+        run: npm run build
+        env:
+          SITIO: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publica:
+    name: Publicar
+    needs: arma
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.sube.outputs.page_url }}
+    steps:
+      - id: sube
+        uses: actions/deploy-pages@v5

@@ -2,7 +2,7 @@
 
 **La idea en una frase:** es una tienda donde tú eres el perfume. Entras por el frasco, te sirves tú y sales rociado.
 
-La página, el panel, la base y los cobros funcionan de punta a punta. Para abrir al público faltan un dominio, unos minutos en teléfonos de verdad y que el negocio cuente sus frascos.
+La página, el panel, la base y los cobros funcionan de punta a punta. Se publica sola en [somastudios.github.io/fragante](https://somastudios.github.io/fragante/) con cada cambio que llega a `main`. Para abrir al público faltan unos minutos en teléfonos de verdad, que el negocio entre a su panel y que cuente sus frascos.
 
 ## Verlo en 30 segundos
 
@@ -52,8 +52,9 @@ Está todo en `DECISIONES.md`, con su porqué. Lo que más se nota:
 |---|---|---|
 | **Probarla en un iPhone y en un Android de gama media:** que corra fluida, que vibre, que suene y que los avisos lleguen | SOMA | 10 min |
 | **Oír el sonido** con audífonos y en la bocina del teléfono. Quien lo hizo no puede oír: se revisó con física y con un clasificador. Si algo cansa o no convence, se le baja en una línea de `pagina/orquesta.js` | SOMA | 10 min |
-| **Publicar.** Escoger dominio, correr `SITIO=https://el-dominio npm run build` y subir lo que quede en `dist/` a cualquier hosting estático | SOMA | 15 min |
-| **Mandarle al negocio su liga de dueño:** `https://el-dominio/panel/?invitacion=CÓDIGO`. Ya hay un código hecho, está en el chat y vence el 30 de diciembre. Otro se hace en el SQL de Supabase con `select privado.nueva_invitacion('Nombre', 'dueno');` | SOMA | 2 min |
+| **Prender GitHub Pages,** una sola vez: Settings → Pages → Source → «GitHub Actions». Luego, en Actions → Publicar, «Run workflow» | SOMA | 1 min |
+| **Ponerle dominio propio,** cuando lo haya: Settings → Pages → Custom domain, y volver a correr «Publicar» para que las ligas tomen la dirección nueva | SOMA | 15 min |
+| **Mandarle al negocio su liga de dueño,** antes de enseñar la página a clientes: los pedidos ya caen en la base de verdad y hoy nadie los vería. Es `https://somastudios.github.io/fragante/panel/?invitacion=CÓDIGO`. Ya hay un código hecho, está en el chat y vence el 30 de diciembre. Otro se hace en el SQL de Supabase con `select privado.nueva_invitacion('Nombre', 'dueno');` | SOMA | 2 min |
 | **Pasar Supabase al plan Pro** cuando empiecen las ventas de verdad. El gratis se puede pausar si pasa una semana con poco uso y no trae respaldos. Mientras tanto, el panel baja una copia en Excel | SOMA y el negocio | 5 min |
 | **Cerrar el registro abierto** en Supabase: Authentication, Sign In / Providers, apagar «Allow new users to sign up». Quien se registre por su cuenta no ve nada, pero así ni entra | SOMA | 1 min |
 | **Contar los frascos.** El panel los pone uno por uno: se arrastra el nivel y se apunta lo que costó. Hasta entonces la página dice que los mililitros son de ejemplo | El negocio | 10 min |
@@ -73,10 +74,12 @@ Todo es del 24 de diciembre, con la página como quedó. «Celular» es uno de g
 | Trabajo por cuadro en celular. Para ir a 60 no puede pasar de 16.7 ms | Ya con sonido: el viaje de 5.7 a 6.7, el frasquito de 7.6 a 9.2, las gotas de 8.1 a 12.1, entrar a un perfume de 4.9 a 6.9, servir de 8.1 a 9.0, oler de 3.5 a 4.4. El tirón suelto más largo fue de 40 a 118 ms según la corrida, casi siempre en el viaje: son de dos a siete cuadros. La versión sin sonido, medida el mismo rato, dio de 43 a 77. En la traza el sonido no aparece: el tirón es subir la primera imagen del frasquito | `node pruebas/ritmo.mjs dist celular` |
 | Lo mismo en computadora | De 1.0 a 2.8 ms, y el tirón más largo 16 | `node pruebas/ritmo.mjs dist computadora` |
 | Del toque a la respuesta, en celular | En la mañana, lo más lento fue 80 ms, y el tope es 100. En la tarde la máquina de pruebas anduvo más lenta y el primer toque recién abierta se pasa: 140 ms de mediana. La versión sin sonido, alternada con la nueva, dio 149, así que no es del sonido | `node pruebas/respuesta.mjs` |
-| Peso antes de poder usarla | 398 KB en celular y 380 en computadora. El sonido no cuenta: baja hasta el primer toque. El tope es 400. La gota de la entrada son otros 512, y si la red no alcanza se la salta | `node pruebas/peso.mjs` |
+| Peso antes de poder usarla | 398 KB en celular y 381 en computadora, ya contando lo que pasa por el que guarda para abrir sin internet, y también cuando el negocio cambió un precio. El sonido no cuenta: baja hasta el primer toque. El tope es 400. La gota de la entrada son otros 512, y si la red no alcanza se la salta | `node pruebas/peso.mjs` |
 | Lo principal a la vista en un celular con 4G lenta | 0.93 s, y nada brinca de lugar | El mismo |
 | La unión de la gota con la página | De 115 cuadros, ninguno cambia más de 1.32 veces lo que sus vecinos en celular y 1.48 en computadora: no hay corte | `node pruebas/union.mjs celular` |
 | Servirse con el dedo, pedir, pagar en el simulador, verlo en el panel y que baje el nivel | Pasa: 5 ml servidos, el frasco bajó de 61 a 56 | `node pruebas/punta.mjs pagar` |
+| Publicada en una carpeta, como en Pages | 93 archivos pedidos en celular y 95 en computadora, ninguno falta. Vuelve a abrir sin internet | `node pruebas/carpeta.mjs` |
+| Que ningún botón quede tapado | Más de 210 cosas que se tocan en cada uno de seis tamaños, de 360 × 640 a 1920 × 1080: ninguna tapada | `node pruebas/tapados.mjs` |
 | La gota del principio | Se ve a los 0.2 s de abrir y a los 0.8 con 4G lenta, donde antes había 2 s de negro. Sale en cada visita, sin película, con red pésima, y se puede pedir otra vez | `node pruebas/intro.mjs` |
 | Los 40 gestos con sonido | Todos suenan, ninguno truena (lo más fuerte queda en −1.3 dB) y ningún acorde choca. Antes del primer toque no se baja nada. Suena en Opus y en AAC, y si un archivo llega roto usa el otro | `node pruebas/sonido.mjs` |
 | Mandarlo por WhatsApp sin que salga nada | Pasa: el pedido se guarda antes de abrir WhatsApp | `node pruebas/punta.mjs whatsapp` |

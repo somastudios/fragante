@@ -318,7 +318,7 @@ footer .liga { min-height: 44px; font-size: inherit; font-weight: inherit; }
 .c-oler .bomba { width: 50px; }
 .c-oler:active .bomba i:first-child, .c-oler.ya .bomba i:first-child { transform: translateY(13%); }
 .c-mesa { --w: clamp(48px, min(17vw, 9.4svh), 86px); --der: 7%; position: relative; flex: 1 1 0; min-height: 190px; margin: 6px 0 14px; }
-.c-foto { position: absolute; left: 0; bottom: 0; width: 56%; height: 100%; display: grid; grid-template: 100% / 100%; place-items: end center; }
+.c-foto { position: absolute; left: 0; bottom: 0; width: 56%; height: 100%; display: grid; grid-template: 100% / 100%; place-items: end center; pointer-events: none; } /* su recuadro es más grande que el frasco: que no tape lo que se toca */
 .c-foto img { width: auto; max-width: 100%; height: calc(var(--mm) * 100%); object-fit: contain; object-position: 50% 100%; }
 .vivo .c-foto img { opacity: 0; } /* lo pinta el lienzo, para que se moje de verdad */
 .c-vial { position: absolute; right: var(--der); bottom: 0; width: var(--w); }

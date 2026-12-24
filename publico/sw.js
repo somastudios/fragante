@@ -1,9 +1,11 @@
 /* Lo que hace que la página y el panel abran sin internet, y que un pedido llegue al celular.
    Lo que trae su huella en el nombre no cambia nunca: se guarda y ya. Las fotos y letras se enseñan de lo
-   guardado y se renuevan atrás. La página siempre se pide primero a la red. A la base no se le guarda nada. */
+   guardado y se renuevan atrás. La página, las gotas y las películas se piden primero a la red, y si no hay salen de lo
+   guardado. A la base no se le guarda nada. */
 const CAJON = 'fragante-2'
 const FIJO = /\/assets\/|\/fuentes\//
 const RENUEVA = /\/(frascos|aromas|cajita|intro|marca|texturas|sonido)\//
+const RESPALDO = /\/(gotas|mundo|viaje)\//
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
@@ -11,21 +13,22 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
   await self.clients.claim()
 })()))
 
-const guarda = async (pide, r) => { if (r.ok && r.status === 200) (await caches.open(CAJON)).put(pide, r.clone()); return r }
+// la copia se saca antes de soltar la original: una respuesta que ya se está leyendo no se puede copiar
+const guarda = (e, pide, r) => { if (r.status === 200) { const copia = r.clone(); e.waitUntil(caches.open(CAJON).then((c) => c.put(pide, copia)).catch(() => {})) } return r }
 self.addEventListener('fetch', (e) => {
   const { request: r } = e
   const u = new URL(r.url)
   if (r.method !== 'GET' || u.origin !== location.origin || r.headers.has('range')) return
   if (r.mode === 'navigate') {
     const limpia = new Request(u.origin + u.pathname) // lo que trae la liga no hace otra página
-    return e.respondWith((async () => {
-      const corta = new Promise((_, mal) => setTimeout(mal, 4500, new Error('lento')))
-      const va = fetch(r).then((x) => { guarda(limpia, x); return x })
-      try { return await Promise.race([va, corta]) } catch { return (await caches.match(limpia)) || va }
-    })())
+    const va = fetch(r).then((x) => guarda(e, limpia, x))
+    const corta = new Promise((_, mal) => setTimeout(mal, 4500, new Error('lento')))
+    e.waitUntil(va.catch(() => {}))
+    return e.respondWith(Promise.race([va, corta]).catch(async () => (await caches.match(limpia)) || va))
   }
-  if (FIJO.test(u.pathname)) return e.respondWith(caches.match(r).then((x) => x || fetch(r).then((y) => guarda(r, y))))
-  if (RENUEVA.test(u.pathname)) return e.respondWith(caches.match(r).then((x) => { const va = fetch(r).then((y) => guarda(r, y)); if (x) { e.waitUntil(va.catch(() => {})); return x } return va }))
+  if (FIJO.test(u.pathname)) return e.respondWith(caches.match(r).then((x) => x || fetch(r).then((y) => guarda(e, r, y))))
+  if (RESPALDO.test(u.pathname)) return e.respondWith(fetch(r).then((y) => guarda(e, r, y)).catch(async () => (await caches.match(r)) || Response.error()))
+  if (RENUEVA.test(u.pathname)) return e.respondWith(caches.match(r).then((x) => { const va = fetch(r).then((y) => guarda(e, r, y)); if (x) { e.waitUntil(va.catch(() => {})); return x } return va }))
 })
 
 // ── Avisos del panel ──────────────────────────────────────────────────────────────────────────

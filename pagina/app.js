@@ -52,12 +52,13 @@ $('#privacidad').onclick = privacidad
 cuandoPregunte(pregunta)
 cuandoNoHalle(buscan)
 
+/** La vitrina en un renglón, para comparar. La base manda las llaves en otro orden y a veces un vacío en lugar de una lista vacía: eso no es un cambio. */
+const enRenglon = ({ perfumes, completos, promos, pago, raspadito, traemos, negocio }) => JSON.stringify({ perfumes, completos, promos, pago, raspadito, traemos, negocio }, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().filter((k) => x[k] !== null && !(Array.isArray(x[k]) && !x[k].length)).map((k) => [k, x[k]])) : x))
 /** Cambia la vitrina sin que se note: solo se rehace si algo cambió y nadie está adentro de un cuarto. */
 S.actualiza = async () => {
   let v
   try { v = await vitrinaDeHoy() } catch { return }
-  const cual = (x) => JSON.stringify([x.perfumes, x.completos, x.promos, x.pago, x.raspadito, x.traemos, x.negocio])
-  const igual = cual(v) === cual(S.v)
+  const igual = enRenglon(v) === enRenglon(S.v)
   // cómo se paga, las promociones y las entregas entran de una vez; lo demás espera si estás sirviendo
   S.fresca = true
   Object.assign(S.v, { pago: v.pago, promos: v.promos, negocio: v.negocio })

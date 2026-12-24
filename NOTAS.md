@@ -64,6 +64,11 @@ Lo que se pidió y no se hizo: quitar el viaje por el tubo. Es de lo que más se
 - Un letrerito con el precio y los mililitros corriendo: «$150, 0.1 ml» se leía como 150 pesos por una gota.
 - El nombre de cabeza adentro de la gota, como en una de verdad: parecía error de imprenta. Ahora el letrero está volteado atrás, como lo hacen los fotógrafos, y se lee derecho.
 - Hacer los sonidos a ciegas y ya: la rosca del frasquito salió como cochinito, el papel como balazo, el cuero como sirena de barco y la primera firma como estornudo. Cada uno se le enseñó a un clasificador de sonidos antes de entrar.
+- Sacar la copia de una respuesta después de soltarla: lo que abre sin internet nunca guardó la página, y nada avisaba.
+- Medir el peso con el que guarda para abrir sin internet prendido: todo lo que pasa por él cuenta como cero. Escondía el sonido, que en computadora bajaba solo porque Chrome avisa de un mouse que no se ha movido.
+- Ponerle a una foto la dirección antes que `loading="lazy"`: el navegador se adelanta y la baja aunque esté a diez pantallas. Eran 1.1 MB de gotas. Ya lo cuida `el()` en `pagina/estado.js`.
+- Comparar lo que manda la base con `JSON.stringify` a secas: manda las llaves en otro orden, así que siempre parecía distinto y en cada visita se rehacía la página entera al segundo de abrir.
+- Un recuadro de foto más grande que su frasco: en computadora tapaba «¿A qué huele?». Lo que no se toca lleva `pointer-events: none`.
 - Guardar para siempre que ya vieron la intro, y guardarlo aunque no hubiera salido: con red lenta nadie la vio nunca.
 - Sacar el cartel de la gota de un cuadro que no era el primero: al relevarlo el nombre se veía doble.
 - Crear el audio al primer desliz: 60 ms de tirón en un celular lento. Se espera a que el dedo descanse.

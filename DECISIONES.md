@@ -4,6 +4,8 @@ Lo que se decidió sin preguntar, con su porqué. Lo más nuevo va arriba.
 
 | Fecha | Decisión | Por qué | Lo que se descartó |
 |---|---|---|---|
+| 2026-12-24 | Se publica en GitHub Pages con cada cambio que llega a `main`, y antes corren las pruebas de cuentas, base y permisos | No cuesta, ya vive junto al código y nadie tiene que subir nada a mano. Si una prueba falla, se queda publicada la versión anterior | Una rama con lo ya armado: guarda 33 MB en cada cambio y se puede publicar sin probar |
+| 2026-12-24 | La dirección no está escrita en el código: la dice Pages al publicar | El día que haya dominio propio se pone en Pages, y la imagen al compartir, las ligas de regalo y el regreso de Mercado Pago cambian solos | Escribirla en `vite.config.js` |
 | 2026-12-24 | La gota del principio sale en cada visita, no una vez en la vida | Es lo que más gusta y la estaba viendo muy poca gente: a la segunda vez ya no salía, y con red lenta se marcaba como vista sin haberse visto. Se salta con un toque | Que salga siempre, hasta al recargar |
 | 2026-12-24 | Un cartel de 15 KB con el primer cuadro aparece junto con la página | Antes había hasta dos segundos de pantalla negra. Ahora lo primero que se ve es el nombre adentro de la gota, en cualquier teléfono y con cualquier red | Bajarle la calidad a la película |
 | 2026-12-24 | «Volver a llenarlo» suelta otra gota, y ahí suena | Cierra la vuelta: se te acabó el frasco y una gota lo llena. Al abrir la página los navegadores no dejan sonar nada; al final ya tocaste algo | Un botón de «ver la intro» |
