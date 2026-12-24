@@ -58,7 +58,7 @@ function ensenaLotes(p) {
 /** Qué se guarda de quien pide y cómo pedir que se borre. Lo escribe el negocio en sus ajustes. */
 export function privacidad() {
   const t = S.v.negocio.privacidad || ''
-  abreAparte('Tus datos', el('div', {}, t.split(/\n+/).map((x) => el('p', { estilo: 'margin-top:12px' }, x)), el('a', { clase: 'liga', target: '_blank', rel: 'noopener', href: wa('Hola, Fragante. Quiero saber qué datos míos tienen.') }, 'Escribirles')))
+  abreAparte('Aviso de privacidad', el('div', {}, t.split(/\n+/).map((x) => el('p', { estilo: 'margin-top:12px' }, x)), el('a', { clase: 'liga', target: '_blank', rel: 'noopener', href: wa('Hola, Fragante. Quiero saber qué datos míos tienen.') }, 'Escribirles')))
 }
 /** El que buscan y no está. Se apunta para saber qué traer y además se puede preguntar por WhatsApp. */
 export function buscan(texto = '') {

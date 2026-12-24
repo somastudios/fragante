@@ -1,5 +1,5 @@
 /* App · el arranque. Primero se ve la página con la última vitrina que conoce; lo de hoy llega después. */
-import { $, $$, S, guardaCajita, leeCajita, delPerfume, enRato } from './estado.js'
+import { $, $$, S, guardaCajita, leeCajita, delPerfume, enRato, dice } from './estado.js'
 import { SIMULADO, vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
 import { creaViaje, mideViaje, elFrasco, rellena, enQueCuadro, alDisparo } from './viaje.js'
 import { creaDecant } from './decant.js'
@@ -71,13 +71,25 @@ S.actualiza = async () => {
 // ── El encabezado: claro adentro del frasco, azul en la pared ─────────────────────────────────
 let cual = ''
 const pared = $('.pared')
-const tarde = $('#traemos') // de aquí para abajo ya se está metiendo el sol
-let [deSol, enCine, aSol, aNoche] = [0, 0, 0, 0]
+const arriba = $('#arriba')
+let [deSol, enCine, aNoche] = [0, 0, 0]
+let banda = ''
+// los mismos colores del degradado de la pared, en estilo.css: en qué parte de su alto y de qué color va
+const TARDE = [[0, 234, 219, 199], [0.52, 234, 219, 199], [0.68, 240, 198, 165], [0.8, 228, 156, 152], [0.91, 119, 90, 142], [1, 16, 18, 58]]
+const deLaPared = (t) => { let i = 0; while (i < TARDE.length - 2 && t > TARDE[i + 1][0]) i++; const [a, b] = [TARDE[i], TARDE[i + 1]]; const k = Math.round(Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) * 14) / 14; return [1, 2, 3].map((n) => Math.round(a[n] + (b[n] - a[n]) * k)) }
 const alSol = () => {
   const y = scrollY + 40
-  const c = y < deSol || y > aNoche ? '' : y < deSol + enCine ? 'al-sol' : y < aSol ? 'al-sol en-pared' : 'de-tarde'
+  let c = ''
+  if (y < deSol) c = scrollY > innerHeight * 0.3 ? 'en-cine' : ''
+  else if (y < deSol + enCine) c = 'al-sol'
+  else if (y < aNoche) {
+    const k = deLaPared((y - deSol - enCine) / (aNoche - deSol - enCine))
+    c = k[1] > 128 ? 'al-sol en-pared' : 'en-pared'
+    const b = k.join(' ')
+    if (b !== banda) arriba.style.setProperty('--banda', (banda = b))
+  }
   if (c === cual) return
-  raiz.classList.remove('al-sol', 'en-pared', 'de-tarde')
+  raiz.classList.remove('al-sol', 'en-pared', 'en-cine')
   if (c) raiz.classList.add(...c.split(' '))
   cual = c
 }
@@ -109,6 +121,7 @@ bs.setAttribute('aria-pressed', String(suena.encendido))
 bs.onclick = () => bs.setAttribute('aria-pressed', String(suena.cambia()))
 // desde un cuarto, la cajita y el logo cierran el cuarto y te llevan
 $$('.a-cajita, .marca').forEach((a) => a.addEventListener('click', (e) => {
+  if (a.classList.contains('a-cajita') && !S.usoCajita) { e.preventDefault(); return void dice('Tu cajita está vacía, sirve tu primer decant.') }
   if (!abierto()) return
   e.preventDefault()
   const a_ = a.classList.contains('marca') ? '#inicio' : '#cajita'
@@ -130,7 +143,6 @@ function mide() {
   const top = pared.offsetTop
   deSol = Math.min(top, alDisparo())
   enCine = top - deSol
-  aSol = top + (tarde.hidden ? $('#completos') : tarde).offsetTop
   aNoche = top + pared.offsetHeight
   alSol()
 }

@@ -24,6 +24,9 @@ export function pintaCajita() {
   const cosas = partidas()
   const c = cuenta(cosas, promos, S.codigo)
   const hay = cosas.length > 0
+  // vacía no se enseña; si ya la usaste se queda, para que nada brinque
+  if (hay) S.usoCajita = true
+  caja.parentElement.hidden = !S.usoCajita
   $('#cuantos').textContent = cosas.length
   $('.a-cajita').setAttribute('aria-label', cosas.length === 1 ? 'Tu cajita, 1 cosa' : `Tu cajita, ${cosas.length} cosas`)
   $('#vacia', lista).hidden = $('#regresa', lista).hidden = hay

@@ -12,6 +12,7 @@ import { suena, vibra } from './sonido.js'
 const LLAVE = 'fragante-votos'
 const mios = () => new Set(lee(LLAVE) || [])
 const cuantos = (n) => (n === 1 ? '1 voto' : `${n} votos`)
+const faltan = (c) => (c.votos >= c.meta ? 'Se llenó' : c.meta - c.votos === 1 ? 'Falta 1' : `Faltan ${c.meta - c.votos}`)
 export function creaTraemos() {
   const s = $('#traemos')
   const l = S.v.traemos || []
@@ -32,11 +33,11 @@ function candidato(c, i) {
   f.classList.add('puesta')
   f.style.setProperty('--ml', '')
   const nivel = () => { f.style.setProperty('--va', (tope(c.votos / c.meta, 0.04, 1) * 9.6).toFixed(2)); f.classList.toggle('abierto', c.votos < c.meta) }
-  const n = el('b', {}, cuantos(c.votos))
+  const n = el('b', {}, faltan(c))
   const b = el('button', { type: 'button', estilo: `--i:${i}`, onclick: () => vota(c, { b, f, n, pinta }) }, n, f, el('span', {}, c.nombre, el('small', {}, c.casa)))
   const pinta = () => {
     nivel()
-    n.textContent = cuantos(c.votos)
+    n.textContent = faltan(c)
     const ya = mios().has(c.id)
     b.classList.toggle('ya', ya)
     b.setAttribute('aria-label', `${c.nombre}${c.casa ? `, de ${c.casa}` : ''}. ${cuantos(c.votos)} de ${c.meta}. ${ya ? 'Ya votaste por este.' : 'Votar.'}`)

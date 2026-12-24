@@ -23,6 +23,7 @@ const raiz = document.documentElement
 const caja = $('#cuarto')
 let P = null // el perfume de este cuarto
 let desde = null // la gota por la que se entró
+let regresaA = null // o el botón, si no fue por una gota
 let vial, piezas
 let nube = null
 const f = { estado: 'vacio', ml: 0, hasta: null, reloj: 0 }
@@ -167,6 +168,7 @@ export async function entraDePortada(p, sigueAbajo = () => false) {
   if (!L || S.calma || !L.frasco.ver) { await abre(p, null, { salta: false }); return void (sigueAbajo() && empieza()) }
   const de = { ...L.frasco }
   desde = null
+  regresaA = document.activeElement
   P = p
   history.pushState({ cuarto: p.id }, '', '#' + p.id)
   suena.gota(1.2)
@@ -238,7 +240,7 @@ export async function cierra(sinHistoria) {
   regresaLienzo()
   document.title = 'Fragante, perfume original por mililitro en Ciudad Guzmán'
   salto(g, false)
-  desde?.closest('a')?.focus({ preventScroll: true })
+  ;(desde?.closest('a') || regresaA)?.focus?.({ preventScroll: true })
   nube?.calla()
 }
 addEventListener('popstate', () => {

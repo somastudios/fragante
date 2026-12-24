@@ -40,8 +40,13 @@ try {
     // con Tab se llega a «Sírvete uno» y Enter lleva a servir
     for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); if ((await p.evaluate(() => document.activeElement.textContent.trim())) === 'Sírvete uno') break }
     assert.equal(await p.evaluate(() => document.activeElement.textContent.trim()), 'Sírvete uno')
+    // Enter mete al frasco de la portada, y al salir el foco regresa a su botón
     await p.keyboard.press('Enter')
-    await p.waitForTimeout(2200)
+    await p.waitForFunction(() => document.activeElement.id === 'c-nombre')
+    await p.keyboard.press('Escape')
+    await p.waitForFunction(() => document.querySelector('#cuarto').hidden)
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'b-sirvete')
+    await p.waitForTimeout(900)
     // del catálogo, Enter mete al cuarto y el foco se va adentro
     for (let i = 0; i < 40; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(() => !!document.activeElement.closest('#gotas'))) break }
     assert.ok(await p.evaluate(() => !!document.activeElement.closest('#gotas')), 'con Tab se llega a las gotas')

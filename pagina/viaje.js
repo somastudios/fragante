@@ -15,6 +15,8 @@ const SOMBRA = [[0.03, 0.02, 0.025], [0.09, 0.01, 0.075]]
 const FUERA = 70 // desde este cuadro ya es afuera
 // a qué cuadro corresponde cada pantalla que se baja
 const PASO = [[0.42, 0], [1.05, 10], [1.8, 23], [2.6, 41], [3.35, 57], [3.95, 69], [4.1, 72], [5.1, 103]]
+const PIEZAS = [[8, 17], [42.5, 46.5], [48.5, 57], [60, 66]] // en qué cuadros se ven el tubo, el balín, el resorte y la boquilla
+const piezas = $$('.piezas li')
 const DICE = [[0.72, 1.5], [1.78, 2.5], [2.8, 3.66], [4.55, 9]]
 const enPaso = (s) => { let i = 0; while (i < PASO.length - 2 && s > PASO[i + 1][0]) i++; const [[a, x], [b, y]] = [PASO[i], PASO[i + 1]]; return mix(x, y, tope((s - a) / (b - a), 0, 1)) }
 
@@ -55,6 +57,7 @@ export function creaViaje() {
 function quieta(toma) { const p = S.v.perfumes[0]; if (p?.foto) toma.append(el('img', { clase: 'q-frasco', src: p.foto.g, alt: '', width: p.foto.w, height: p.foto.h })) }
 
 const letreros = {}
+let letraY = 0
 function poneLetrero(q) {
   const e = $(q)
   if (!e || !A.ancho) return
@@ -62,6 +65,7 @@ function poneLetrero(q) {
   const r = e.getBoundingClientRect()
   const t = $('.toma', e.closest('section')).getBoundingClientRect()
   A.ponLetrero(l.c, { x: r.left - t.left - l.M, y: r.top - t.top - l.M, w: r.width + l.M * 2, h: r.height + l.M * 2 })
+  letraY = A.letrero.y
 }
 let frascoDe = ''
 /** La foto de un perfume, abierta en otro hilo y lista para el lienzo. */
@@ -78,9 +82,9 @@ function acomodaFrasco(p) {
   const [W, h] = [A.ancho, A.alto]
   if (donde === 'inicio') {
     const ancha = W > h
-    const alto = ancha ? Math.min(h * 0.74, W * 0.42) : Math.min(h * 0.44, (W * 0.58) / prop)
+    const alto = ancha ? Math.min(h * 0.74, W * 0.42) : Math.min(h * 0.44, (W * 0.55) / prop)
     const w = alto * prop
-    Object.assign(A.frasco, { w, h: alto, x: ancha ? W * 0.73 - w / 2 : W * 0.735 - w / 2, y: ancha ? h * 0.56 - alto / 2 : h * 0.60 - alto / 2, hunde: 0.8, luz: 1 })
+    Object.assign(A.frasco, { w, h: alto, x: ancha ? W * 0.73 - w / 2 : W * 0.71 - w / 2, y: ancha ? h * 0.56 - alto / 2 : h * 0.588 - alto / 2, hunde: 0.8, luz: 1 })
     base = { x: A.frasco.x, y: A.frasco.y }
   }
 }
@@ -141,9 +145,11 @@ function cadaCuadro(dt) {
   const fr = A.frasco
   if (S.telon <= 0) entra = 1 // la intro la esconde
   if (S.telon > 0 && esta) entra = Math.max(0, entra - dt * 0.95)
-  if (!S.calma) { fr.x = base.x + Math.sin(reloj * 0.7) * 3; fr.y = base.y + Math.sin(reloj * 0.95) * 6 + s * H * 0.5 + entra ** 2.6 * H * 0.6 } else fr.y = base.y
-  fr.ver = esta && S.telon > 0 ? 1 - tramo(s, 0.35, 0.7) : 0
-  if (S.telon >= 1) A.letrero.ver = 1 - tramo(s, 0.12, 0.5)
+  if (!S.calma) { fr.x = base.x + Math.sin(reloj * 0.7) * 3; fr.y = base.y + Math.sin(reloj * 0.95) * 6 - s * H * 1.36 + entra ** 2.6 * H * 0.6 } else fr.y = base.y
+  // te hundes: el título y el frasco se quedan arriba. El frasco está más cerca, por eso pasa más rápido
+  fr.ver = esta && S.telon > 0 && s < 0.72 ? 1 : 0
+  if (!S.calma) A.letrero.y = letraY - s * H
+  if (S.telon >= 1) A.letrero.ver = s < 0.6 ? 1 : 0
   if (!cinta?.n) return
   const quiere = enPaso(s)
   if (f < 0 || S.manual) f = quiere
@@ -161,6 +167,8 @@ function cadaCuadro(dt) {
   A.ponPelicula(x, x ? peso : A.pelicula.peso * (peso ? 1 : 0))
   // ya afuera la ola casi no se nota
   A.mece = mix(1, 0.12, tramo(f, FUERA - 1, FUERA + 6))
+  // qué es lo que vas pasando
+  PIEZAS.forEach(([a, b], i) => { const l = piezas[i]; const c = f < a || !peso ? '' : f > b ? 'ya' : 've'; if (l && l.className !== c) l.className = c })
   const d = DICE.findIndex(([a, b]) => s > a && s < b)
   if (d !== dichos) { dichos = d; $$('.dichos li').forEach((l, i) => l.classList.toggle('ve', i === d)) }
 }

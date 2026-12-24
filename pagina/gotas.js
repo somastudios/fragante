@@ -114,13 +114,12 @@ function ordena(anima = true) {
   }
   // lo que se dice
   const d = $('#receta')
-  const nombres = quiere.map((a) => a.nombre.toLowerCase())
+  const nombres = quiere.map((a) => a.dicho)
   if (!quiere.length) d.textContent = ''
   else {
     const tres = losTres(S.v.perfumes, f.aromas, f.para)
-    if (!tres.length) d.textContent = `Ninguno trae ${une(nombres)}, prueba con otra cosa.`
-    else d.replaceChildren(`Con ${une(nombres)}, deberías probar `, el('b', {}, `${tres[0].p.nombre}.`))
-    avisa(d.textContent)
+    d.textContent = tres.length ? `Si te gusta${quiere.length > 1 || nombres[0].startsWith('las') ? 'n' : ''} ${une(nombres)}, empieza por aquí.` : 'Ninguno trae eso, prueba con otra cosa.'
+    avisa(tres.length ? `${d.textContent} ${tres[0].p.nombre}.` : d.textContent)
   }
 }
 export const cualesHay = () => f
