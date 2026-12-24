@@ -52,11 +52,11 @@ export function refrescaGotas() {
     if (!p) continue
     const q = quedan(p)
     const s = $('small', li)
-    s.textContent = !p.precios ? 'Pregunta el precio' : q < 3 ? 'Se acabó' : q < 10 ? `Quedan ${num(q)} ml` : `Desde ${pesos(p.precios[3])}`
+    // lo que de verdad más se ha entregado en 30 días; con pocas ventas la base no manda nada y no se presume
+    const mas = S.v.lo_mas?.[0] === p.id
+    s.textContent = !p.precios ? 'Pregunta el precio' : q < 3 ? 'Se acabó' : q < 10 ? `Quedan ${num(q)} ml` : `Desde ${pesos(p.precios[3])}${mas ? ', el más pedido' : ''}`
     li.classList.toggle('acabo', !!p.precios && q < 3)
     s.classList.toggle('poco', q >= 3 && q < 10)
-    // lo que de verdad más se ha entregado en 30 días; con pocas ventas la base no manda nada y no se presume
-    li.classList.toggle('lo-mas', S.v.lo_mas?.[0] === p.id && q >= 3)
   }
 }
 // donde el navegador no sabe animar con el scroll, la gota entra cuando se asoma

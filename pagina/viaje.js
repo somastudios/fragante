@@ -165,8 +165,8 @@ function cadaCuadro(dt) {
   const x = peso ? cinta.en(f) : null
   if (x && x.ka < FUERA && x.kb >= FUERA) x.t = f >= FUERA ? 1 : 0
   A.ponPelicula(x, x ? peso : A.pelicula.peso * (peso ? 1 : 0))
-  // ya afuera la ola casi no se nota
-  A.mece = mix(1, 0.12, tramo(f, FUERA - 1, FUERA + 6))
+  // en la película la ola se nota menos, para que el resorte salga redondo; ya afuera, casi nada
+  A.mece = mix(mix(1, 0.3, peso), 0.12, tramo(f, FUERA - 1, FUERA + 6))
   // qué es lo que vas pasando
   PIEZAS.forEach(([a, b], i) => { const l = piezas[i]; const c = f < a || !peso ? '' : f > b ? 'ya' : 've'; if (l && l.className !== c) l.className = c })
   const d = DICE.findIndex(([a, b]) => s > a && s < b)

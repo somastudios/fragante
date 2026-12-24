@@ -411,6 +411,8 @@ header, .portada { transition: opacity 0.9s; }
   .pared h2 { font-size: clamp(90px, 9.4vw, 158px); }
   .bajada { margin-top: 26px; font-size: 23px; }
   .dichos li { padding-bottom: 74px; padding-right: 40vw; }
+  .piezas b { padding: 8px 17px 10px; font-size: 22px; }
+  .piezas li::before { width: 70px; }
   #presiona .bomba { width: 92px; }
   .arma { left: 62%; bottom: 0; height: 96svh; }
   #t-decant { padding-top: 6svh; }
