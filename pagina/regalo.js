@@ -7,7 +7,7 @@ import { creaLiquido } from '../motor/liquido.js'
 import { VIDRIO, altoDe, nivelDe } from '../motor/medidas.js'
 import { calca, etiquetaDe, franjaDe } from './etiquetas.js'
 import { suena, vibra } from './sonido.js'
-import { ve } from './nariz.js'
+import { abre } from './cuarto.js'
 
 export async function abreRegalo(llave) {
   let d
@@ -83,7 +83,7 @@ export async function abreRegalo(llave) {
     suena.listo()
     pista.textContent = ''
     abreYa.remove()
-    $('.r-abajo', caja).append(el('button', { clase: 'boton', type: 'button', onclick: () => { caja.close(); ve(p) } }, `Conocer ${p.nombre}`))
+    $('.r-abajo', caja).append(el('button', { clase: 'boton', type: 'button', onclick: () => { caja.close(); abre(p, null, { salta: false }) } }, `Conocer ${p.nombre}`))
   }
   try { L = creaLiquido(c, { calma: S.calma, alCuadro: cuadro }) } catch {}
   if (L) {

@@ -35,7 +35,7 @@ export function creaCinta(url, { cerca = 7, alLlegar } = {}) {
           const crece = new Uint8Array(ini + cab.tam.reduce((s, x) => s + x, 0))
           crece.set(b.subarray(0, hay))
           b = crece
-          Object.assign(C, { n: cab.n, w: cab.w, h: cab.h, datos: cab.datos })
+          Object.assign(C, { n: cab.n, w: cab.w, h: cab.h, k: cab.k, fin: cab.k.at(-1) })
         }
       }
       while (cab && k < cab.n && hay >= ini + cab.tam[k]) {
@@ -73,8 +73,12 @@ export function creaCinta(url, { cerca = 7, alLlegar } = {}) {
     for (const [j, m] of abiertos) if (abiertos.size > cerca * 2 + 4 && Math.abs(j - va) > cerca * 1.6) { m.close(); abiertos.delete(j) }
   }
   C.lado = 1
-  /** Los dos cuadros entre los que cae i y cuánto va del uno al otro. null si todavía no hay nada que enseñar. */
-  C.en = (i) => {
+  /** Los cuadros traen su número de Blender y puede faltar alguno: aquí se busca entre cuáles cae. */
+  const lugar = (k) => { let a = 0; let z = C.n - 1; if (k <= C.k[0]) return 0; if (k >= C.k[z]) return z; while (z - a > 1) { const m = (a + z) >> 1; C.k[m] <= k ? (a = m) : (z = m) } return a + (k - C.k[a]) / (C.k[z] - C.k[a]) }
+  /** Los dos cuadros entre los que cae el número k y cuánto va del uno al otro. null si todavía no hay nada que enseñar. */
+  C.en = (k) => {
+    if (!C.n) return null
+    const i = lugar(k)
     if (Math.abs(i - va) > 0.01) C.lado = i > va ? 1 : -1
     va = Math.max(0, Math.min(C.n - 1, i))
     abre()
@@ -84,7 +88,7 @@ export function creaCinta(url, { cerca = 7, alLlegar } = {}) {
     if (a < 0 && z === Infinity) return null
     if (a < 0) a = z
     if (z === Infinity) z = a
-    return { a, b: z, ma: abiertos.get(a), mb: abiertos.get(z), t: z > a ? (va - a) / (z - a) : 0 }
+    return { a, b: z, ka: C.k[a], kb: C.k[z], ma: abiertos.get(a), mb: abiertos.get(z), t: z > a ? (va - a) / (z - a) : 0 }
   }
   C.cierra = () => { cierra = true; for (const m of abiertos.values()) m.close(); abiertos.clear(); blobs.length = 0 }
   return C

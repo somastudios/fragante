@@ -5,8 +5,8 @@
    lo celeste se vuelve marino. Cuánta luz lleva cada nivel lo decide el diseño, igual para todos.
    No toca la pantalla: lo usan la página, el panel y las pruebas. */
 
-const aLineal = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-const aSrgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055)
+export const aLineal = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+export const aSrgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055)
 const tope = (x, a, b) => Math.min(b, Math.max(a, x))
 const mezcla = (a, b, t) => a + (b - a) * t
 export const lineal = (hex) => [1, 3, 5].map((i) => aLineal(parseInt(hex.slice(i, i + 2), 16) / 255))
@@ -69,4 +69,13 @@ export function tonos(muestra, blanco) {
     cabe([mezcla(0.64, 0.575, f), mezcla(0.105, 0.175, f), (h + giro(h, 2) + 360) % 360]),
     cabe([0.2, mezcla(0.055, 0.09, f), (h + giro(h, 3) + 360) % 360]),
   ]
+}
+
+/** El color del mundo de un perfume: la gota donde vive y su cuarto. Es el de su líquido; si nadie lo ha visto porque el
+    frasco es opaco, se usa el del frasco, y si el frasco es negro o gris se queda en ámbar. */
+export function mundo(p) {
+  const conocido = p.muestra && p.muestra.toLowerCase() !== AMBAR
+  if (conocido || !esHex(p.vivo)) return p.color
+  const [L, C] = aOklch(lineal(p.vivo))
+  return C > 0.045 && L > 0.3 ? tonos(p.vivo) : p.color
 }

@@ -117,8 +117,7 @@ def adentro():
 
 # ── Afuera ─────────────────────────────────────────────────────────────────────────────────────
 def afuera():
-    random.seed(5); rng = np.random.default_rng(5); e = empieza(W, H, M, rebotes=7, vista='Khronos PBR Neutral', aspecto='None'); e.cycles.adaptive_threshold = .05; cielo(e, (.40, .47, .95), .34); e.view_settings.exposure = -.18
-    sol = luz('sol', 'SUN', (-7, -4.4, 6.2), (0, 0, 0), 5.0, (1, .735, .42), .007)
+    random.seed(5); rng = np.random.default_rng(5); e = empieza(W, H, M, rebotes=7, vista='Khronos PBR Neutral', aspecto='None'); e.cycles.adaptive_threshold = .05; tarde(e)
     w = primitiva('plane', size=70, rotation=(math.pi / 2, 0, 0), location=(0, 14, 0)); w.data.materials.append(pared(TEX))
     # la sombra del frasco y del dedo que lo presiona: de ahí acabas de salir. Se ve la sombra, no el frasco
     v = Nodos('vidrio-sombra'); vi = v('ShaderNodeTexImage'); vi.image = bpy.data.images.load(f'{TEX}/vidriera.png'); vi.extension = 'EXTEND'; tr = v('ShaderNodeBsdfTransparent'); mas = v('ShaderNodeMixRGB', {'blend_type': 'MULTIPLY'}, Fac=1.); mas.inputs[2].default_value = (1.75, .86, .24, 1); v.une(vi, 0, mas, 1); v.une(mas, 0, tr, 'Color'); v.superficie(tr)

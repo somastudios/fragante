@@ -13,14 +13,17 @@ uniform highp vec2 uR; uniform highp float uT; uniform vec3 uC0,uC1,uC2; uniform
 uniform vec4 uFi;            // película: peso, mezcla, y cómo se recorta para llenar
 uniform highp vec4 uTr,uFr;  // dónde van el letrero y el frasco, en px
 uniform vec4 uTv,uFv;        // letrero: ver, claro, oscuro · frasco: ver, hundido, luz
-uniform float uAi;
+uniform float uAi; uniform vec3 uAa,uAb; // qué tanto brilla la superficie; el aire arriba y junto al perfume
+uniform vec4 uIn;            // la gota de la intro: ver, mezcla, recorte
 vec3 tinte(float l){ return mix(mix(uC2*.62,uC1,smoothstep(.02,.50,l)),uC0,smoothstep(.42,.98,l)); }
 void main(){
   highp vec2 q=vec2(p.x,1.-p.y)*uR;                              // en px, con y hacia abajo
   vec2 on=(texture(uOn,p).rg-.5)*2.;
   float den=smoothstep(-.8,.8,d);                                // adentro del perfume
   highp vec2 u=p+on*.050*den;
-  vec3 c; vec3 aire=mix(vec3(.030,.020,.022),uC2*.55,.35+.65*(1.-p.y))+uC1*.10*exp(d*.010)*uAi;
+  vec3 c; vec3 aire=mix(uAa,uAb,clamp(exp(d/uR.y*3.2),0.,1.))+uC1*.10*exp(d*.010)*uAi;
+  if(uIn.x>0.&&den<1.){ vec2 f=(vec2(p.x,1.-p.y)-.5)*uIn.zw+.5; float L=texture(uA,f).r,M=texture(uB,f).r; L=mix(L*L,M*M,uIn.y);
+    aire=mix(aire,sqrt(uC2*uC2*1.7*smoothstep(.003,.05,L)+uC1*uC1*.86*smoothstep(.018,.15,L)*(1.-.45*smoothstep(.10,.40,L))+uC0*uC0*.98*smoothstep(.07,.40,L)+vec3(1.,.92,.78)*1.5*smoothstep(.46,1.,L)),uIn.x); }
   if(den>0.){
     vec3 l=vec3(0.);
     if(uFi.x<1.){
@@ -87,11 +90,13 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
   let T = 0
   let calidad = 1
   let puesta = [-1, -1]
+  let cambiados = false
   const A = {
-    lienzo, listo: false, prendida: false, ancho: 1, alto: 1, mece: 1, aire: 1,
+    lienzo, listo: false, prendida: false, ancho: 1, alto: 1, mece: 1, aire: 1, cielo: [[0.03, 0.02, 0.025], [0.09, 0.01, 0.075]], intro: { ver: 0, va: 0, w: 9, h: 16 },
     pelicula: { peso: 0, mezcla: 0, w: 9, h: 16 }, letrero: { x: 0, y: 0, w: 0, h: 0, ver: 0, claro: 0.95 }, frasco: { x: 0, y: 0, w: 1, h: 1, ver: 0, hunde: 1, luz: 1 },
     nivel(x, ya, k) { niv.va = x; if (k) niv.k = k; if (ya) niv.v = x; A.despierta() },
     get nivelAhora() { return niv.v },
+    get tiempo() { return T },
     /** Qué tan arriba está la superficie en ese punto del ancho, de 0 a 1. */
     enU(x) { return niv.v + amp[0] * Math.cos(Math.PI * x) + amp[1] * Math.cos(2 * Math.PI * x) + amp[2] * Math.cos(3 * Math.PI * x) + amp[3] * Math.cos(4 * Math.PI * x) + (calma ? 0 : A.mece * (0.0045 * Math.sin(x * 7 + T * 1.25) + 0.0028 * Math.sin(x * 15 - T * 1.9))) },
     colores(c, ya) { c.forEach((x, i) => { meta[i] = lin(x); if (ya) col[i] = [...meta[i]] }); A.despierta() },
@@ -112,13 +117,27 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
       const F = A.pelicula
       F.peso = peso
       if (x) {
-        if (puesta[0] !== x.a) { sube(2, x.ma, gl.RGB); puesta[0] = x.a }
-        if (x.t > 0.004 && puesta[1] !== x.b) { sube(3, x.mb, gl.RGB); puesta[1] = x.b }
+        // al pasar al cuadro que sigue, el de adelante ya está arriba: nada más cambian de lugar
+        if (puesta[0] !== x.a && (puesta[1] === x.a || puesta[0] === x.b)) { puesta.reverse(); cambiados = !cambiados; gl.uniform1i(u.uA, cambiados ? 3 : 2); gl.uniform1i(u.uB, cambiados ? 2 : 3) }
+        if (puesta[0] !== x.a) { sube(cambiados ? 3 : 2, x.ma, gl.RGB); puesta[0] = x.a }
+        if (x.t > 0.004 && puesta[1] !== x.b) { sube(cambiados ? 2 : 3, x.mb, gl.RGB); puesta[1] = x.b }
         F.mezcla = x.t
         F.w = x.ma.width
         F.h = x.ma.height
       }
       A.despierta()
+    },
+    /** Un cuadro más de la gota de la intro. Se guardan los dos últimos. */
+    ponIntro(f, w, h, primero) {
+      if (primero) sube(2, f, gl.RGB)
+      const v = A.intro.lado ? 2 : 3
+      A.intro.lado = !A.intro.lado
+      sube(v, f, gl.RGB)
+      gl.uniform1i(u.uB, v)
+      gl.uniform1i(u.uA, v === 3 ? 2 : 3)
+      Object.assign(A.intro, { w, h })
+      puesta = [-1, -1]
+      cambiados = v === 2
     },
     mide() {
       const r = lienzo.getBoundingClientRect()
@@ -176,6 +195,11 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
       const F = A.pelicula
       const [ca, fa] = [W / H, F.w / F.h]
       gl.uniform4f(u.uFi, F.peso, F.mezcla, ca > fa ? 1 : ca / fa, ca > fa ? fa / ca : 1)
+      const I = A.intro
+      const ia = I.w / I.h
+      gl.uniform4f(u.uIn, I.ver, I.va, ca > ia ? 1 : ca / ia, ca > ia ? ia / ca : 1)
+      gl.uniform3fv(u.uAa, A.cielo[0])
+      gl.uniform3fv(u.uAb, A.cielo[1])
       const [l, f] = [A.letrero, A.frasco]
       gl.uniform4f(u.uTr, l.x, l.y, l.w || 1, l.h || 1)
       gl.uniform4f(u.uTv, l.w ? l.ver : 0, l.claro, 0, 0)
@@ -183,16 +207,22 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
       gl.uniform4f(u.uFv, f.ver, f.hunde, f.luz, 0)
       gl.drawElements(gl.TRIANGLES, IX.length, gl.UNSIGNED_SHORT, 0)
     },
+    /** Un golpe en la superficie, para celebrar. */
+    salpica(x = W / 2, f = 1) { A.empuja(x / W, 0.35 * f); A.toca(x, (1 - niv.v) * H + 12, 1.2 * f) },
+    /** Mientras algo la tapa completa no pinta. */
+    get oculta() { return tapada },
+    set oculta(si) { tapada = si; if (!si) A.despierta() },
     /** Se prende cuando se ve y se apaga cuando no. */
     prende(si) { if (si === A.prendida) return; A.prendida = si; if (si) A.despierta() },
-    despierta() { if (!rueda && A.prendida && !manual) { rueda = true; antes = 0; requestAnimationFrame(cuadro) } },
+    despierta() { if (!rueda && A.prendida && !tapada && !manual) { rueda = true; antes = 0; requestAnimationFrame(cuadro) } },
   }
   let rueda = false
+  let tapada = false
   let antes = 0
   let salta = false
   const tardan = []
   function cuadro(ahora) {
-    if (!A.prendida || document.hidden) { rueda = false; return }
+    if (!A.prendida || tapada || document.hidden) { rueda = false; return }
     const dt = antes ? (ahora - antes) / 1000 : 1 / 60
     // en reposo basta con la mitad de los cuadros: el mecido es lento
     if (A.quieta && antes && (salta = !salta)) return void requestAnimationFrame(cuadro)

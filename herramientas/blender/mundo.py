@@ -60,6 +60,12 @@ def luz(nombre, tipo, donde, hacia, fuerza, color=(1, 1, 1), tam=1., alto=None, 
     o.rotation_euler = (Vector(hacia) - Vector(donde)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = camara
     return o
 
+def tarde(e, angulo=.007):
+    """Las cinco de la tarde: sol amarillo y rasante, y un cielo añil que nada más se nota en las sombras.
+    Con esto la cal queda en #f3e6d6 y su sombra en #5862a5: son los dos colores de la página."""
+    e.view_settings.view_transform = 'Khronos PBR Neutral'; e.view_settings.look = 'None'; e.view_settings.exposure = -.18
+    cielo(e, (.26, .326, 1.), .50); return luz('sol', 'SUN', (-7, -4.4, 6.2), (0, 0, 0), 7.9, (1, .84, .37), angulo)
+
 class Nodos:
     """Un material con menos ceremonia: n('ShaderNodeX', Entrada=valor) y une(a, 0, b, 'Entrada')."""
     def __init__(s, nombre):

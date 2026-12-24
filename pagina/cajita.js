@@ -2,17 +2,17 @@
    El pedido se guarda en la base antes que cualquier otra cosa; WhatsApp y el pago van después. */
 import { $, $$, S, el, tope, delPerfume, partidas, guardaCajita, guarda, lee, avisa, dice } from './estado.js'
 import { cuenta, mensaje, liga, pesos, une, soloDiez } from '../compartido/cuentas.js'
-import { altoDe, nivelDe } from '../motor/medidas.js'
-import { etiquetaDe, franjaDe } from './etiquetas.js'
+import { frasquito } from './frasquito.js'
+import { puf } from './puf.js'
 import { rpc, pide, SIN_RED, misPedidos } from './tienda.js'
-import { enCajita } from './escena.js'
-import { refrescaTodo } from './servir.js'
 import { seguimiento, sigue } from './pedido.js'
 import { ponRaspadito } from './raspa.js'
 import { suena, vibra } from './sonido.js'
 import { cierraCaja, ofreceHistoria } from './caja.js'
 
 const caja = $('#cuenta')
+let refrescaTodo = () => {}
+export const alCambiar = (f) => (refrescaTodo = f)
 const lista = $('.hoja', caja) // se guarda aparte: cuando se ve otra hoja, ella sigue viva
 const D = { llave: null, nombre: '', telefono: '', avisos: false, entrega: null, pago: null, esRegalo: false, para: '', de: '', mensaje: '', ...lee('fragante-datos') }
 const anota = () => guarda('fragante-datos', { nombre: D.nombre, telefono: D.telefono, avisos: D.avisos })
@@ -57,40 +57,20 @@ function quita(i, li) {
 /** Sus frasquitos, parados sobre la etiqueta. Se tocan y rocían. */
 export function ponFrasquitos() {
   const ver = S.cajita.filter((x) => !x.completo).slice(-5)
-  const vacios = ver.length ? [] : [3, 10, 5] // vacía, la esperan tres frasquitos, uno de cada tamaño
-  $('#puestos').replaceChildren(...ver.map((x, i) => el('button', { type: 'button', 'aria-label': `Rociar ${delPerfume(x.id).nombre}`, onclick: () => rocia(i) }, S.decant?.(delPerfume(x.id).color, x.ml / 10, delPerfume(x.id).nombre))), ...vacios.map(() => el('i', { onclick: () => $('#regresa').click() })))
-  if (!S.L) return
-  const antes = enCajita.splice(0)
-  for (const ml of vacios) {
-    const i = antes.findIndex((f) => f.llave === 'vacio' + ml)
-    if (i >= 0) { enCajita.push(antes.splice(i, 1)[0]); continue }
-    const f = { llave: 'vacio' + ml, alto: altoDe(ml), nivel: nivelDe(0), tapa: 200, etiqueta: 0, franja: franjaDe(ml), marcas: 1, opaco: 0, maximo: 0.62, x: 0, y: 0, mm: 2, giro: 0, ladea: 0, px: 0, vPx: 0, pz: 0, reloj: ml, entra: 0, presiona: 0, brillo: 1, color: S.L.color(S.v.perfumes[S.viendo || 0].color) }
-    enCajita.push(f)
-    S.L.frasquitos.push(f)
-  }
-  for (const x of ver) {
-    const p = delPerfume(x.id)
-    const llave = x.id + x.ml
-    const i = antes.findIndex((f) => f.llave === llave)
-    if (i >= 0) { enCajita.push(antes.splice(i, 1)[0]); continue }
-    const f = { llave, p, alto: altoDe(x.ml), nivel: nivelDe(x.ml), tapa: 0, etiqueta: 1, franja: franjaDe(x.ml), marcas: 0, opaco: 0, x: 0, y: 0, mm: 2, giro: 0, ladea: 0, px: 0, vPx: 0, pz: 0, reloj: Math.random() * 9, entra: 0, presiona: 0, brillo: 1, color: S.L.color(p.color) }
-    S.L.etiqueta(f, etiquetaDe(p, x.ml, f.franja))
-    enCajita.push(f)
-    S.L.frasquitos.push(f)
-  }
-  for (const f of antes) { S.L.sueltaEtiqueta(f); S.L.frasquitos.splice(S.L.frasquitos.indexOf(f), 1) }
+  const caja_ = $('#puestos')
+  caja_.classList.toggle('vacios', !ver.length)
+  // vacía, la esperan tres frasquitos, uno de cada tamaño
+  if (!ver.length) return void caja_.replaceChildren(...[3, 10, 5].map((t) => el('button', { type: 'button', 'aria-label': `Servir ${t} ml`, onclick: () => $('#regresa').click() }, frasquito({ color: S.v.perfumes[0].color, ml: 0, tam: t, abierto: true }))))
+  caja_.replaceChildren(...ver.map((x) => { const p = delPerfume(x.id); const f = frasquito({ color: p.color, ml: x.ml, nombre: p.nombre }); f.classList.add('puesta'); return el('button', { type: 'button', 'aria-label': `Rociar ${p.nombre}, ${x.ml} ml`, onclick: () => rocia(f, p) }, f) }))
 }
-function rocia(i) {
-  const f = enCajita[i]
-  const { L } = S
-  if (!f || !L) return
-  f.presiona = 2.8
-  f.vPx += 1.1
+function rocia(f, p) {
   suena.rocia()
-  vibra(10)
+  vibra([10, 20, 30])
   if (S.calma) return
-  const y = f.y - (f.alto + 23) * f.mm
-  for (let q = 0; q < 4; q++) setTimeout(() => L.empana(f.x - (8 + 26 * q) * f.mm * 0.6, y - q * 9 + Math.random() * 14, L.alto * (0.05 + 0.03 * q), 0.6), q * 45)
+  f.classList.remove('rociando')
+  void f.offsetWidth
+  f.classList.add('rociando')
+  puf(f, { arriba: true, color: p.mundo[0] })
 }
 
 // ── Códigos ───────────────────────────────────────────────────────────────────────────────────
@@ -275,7 +255,7 @@ async function exito(x) {
     el('div', { id: 'sigue' }),
     x.pago !== 'whatsapp' ? el('a', { clase: 'liga', href: x.w, target: '_blank', rel: 'noopener' }, 'Avisarles por WhatsApp') : null,
     el('div', { id: 'historia' }),
-    el('button', { clase: 'liga', type: 'button', onclick: () => { hoja('lista', null, true); scrollTo({ top: $('#sirvete').offsetTop, behavior: 'smooth' }) } }, 'Servirme otro')))
+    el('button', { clase: 'liga', type: 'button', onclick: () => { hoja('lista', null, true); $('#perfumes').scrollIntoView({ behavior: 'smooth' }) } }, 'Servirme otro')))
   sigue(x, $('#sigue', n))
   cierraCaja(x, $('#su-caja', n))
   ofreceHistoria($('#historia', n), x)

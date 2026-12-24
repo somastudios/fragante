@@ -68,14 +68,14 @@ async function abre() {
     const van = []
     while (P.listos.length && P.listos[0].timestamp / 1000 < i + 1) { van.push(P.listos.shift()); if (van.length > 2) van.shift().close() }
     for (const f of van) {
-      if (!P.puestos) L.pelicula(f) // el primero llena los dos lugares
-      L.pelicula(f, P.prop, 1)
+      L.ponIntro(f, P.prop, 1, !P.puestos) // el primero llena los dos lugares
       P.puestos = [P.puestos?.[1] ?? f.timestamp / 1000, f.timestamp / 1000]
       f.close()
     }
     P.abre()
     const [a, b] = P.puestos || [0, 0]
     L.intro.va = b > a ? tope((i - a) / (b - a), 0, 1) : 1
+    L.despierta()
   }
   return P
 }
@@ -99,7 +99,6 @@ export function guion(P) {
   let golpe = false
   const g = { t: 0, saltada: null }
   L.nivel(-0.2, true)
-  L.intro.prop = P.prop
   g.paso = (t) => {
     g.t = t
     P.pon(cuadroEn(t), L)
@@ -108,11 +107,10 @@ export function guion(P) {
     if (!golpe && t >= TOCA) { golpe = true; suena.gota(1.4); vibra(18) }
     if (!sube && (t >= TOCA + 0.1 || g.saltada !== null)) {
       sube = true
-      L.nivel(0.895, false, g.saltada !== null ? 26 : 10)
-      L.mece(0.5)
-      L.empuja(0.5, 0.16)
+      L.nivel(S.nivel0, false, g.saltada !== null ? 26 : 8)
+      L.empuja(0.5, 0.5)
     }
-    S.telon = L.intro.letra = tope((t - (g.saltada ?? DURA - 0.35)) / 0.6, 0, 1)
+    S.telon = L.letrero.ver = tope((t - (g.saltada ?? DURA - 0.35)) / 0.6, 0, 1)
     return g.saltada !== null ? t > g.saltada + 0.6 : t > DURA + 0.3
   }
   return g
@@ -121,9 +119,9 @@ export async function intro() {
   if (!viene) return false
   const { L } = S
   S.llenando = true
-  S.telon = S.L.intro.letra = 0
+  S.telon = S.L.letrero.ver = 0
   L.nivel(-0.2, true)
-  const fin = () => { S.llenando = false; S.telon = L.intro.letra = 1; L.intro.ver = 0; raiz.classList.remove('en-intro'); $('#intro').hidden = true; guarda(VISTO, 1) }
+  const fin = () => { S.llenando = false; S.telon = L.letrero.ver = 1; L.intro.ver = 0; raiz.classList.remove('en-intro'); $('#intro').hidden = true; guarda(VISTO, 1) }
   // con la tercera parte ya se puede empezar: lo demás llega mientras cae
   const P = await Promise.race([viene.then((p) => alcanza(p, 26)), espera(2.4)])
   if (!P) { viene.then((p) => p?.cierra()); fin(); L.nivel(0.02, true); return true }
@@ -162,7 +160,7 @@ export async function ensaya() {
   const P = await abre()
   while (!P.entera) await espera(0.05)
   S.llenando = true
-  S.telon = S.L.intro.letra = 0
+  S.telon = S.L.letrero.ver = 0
   const g = guion(P)
   return {
     ...g,

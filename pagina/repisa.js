@@ -1,7 +1,7 @@
 /* La repisa · todos los frascos parados juntos, con buscador. */
 import { $, $$, S, el, foto, quedan, num, abreHoja } from './estado.js'
 import { pesos } from '../compartido/cuentas.js'
-import { pasaA } from './servir.js'
+import { abre } from './cuarto.js'
 import { suena } from './sonido.js'
 
 const liso = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -51,7 +51,7 @@ function pinta() {
   pintados = niveles()
   for (const b of $$('.filtros button', d)) b.setAttribute('aria-pressed', String(f[b.dataset.g] === b.dataset.v))
   const palabras = liso(f.q).split(/\s+/).filter(Boolean)
-  const lista = S.v.perfumes.map((p, i) => [p, i]).filter(([p]) => {
+  const lista = S.v.perfumes.filter((p) => {
     if (f.para && p.para !== f.para) return false
     if (f.familia && !p.familias?.includes(f.familia)) return false
     if (f.tipo && !ARABES.test(p.casa)) return false
@@ -67,9 +67,9 @@ function pinta() {
     return
   }
   $('.nadie', d)?.remove()
-  e.replaceChildren(...lista.map(([p, i]) => {
+  e.replaceChildren(...lista.map((p) => {
     const q = quedan(p)
-    return el('button', { type: 'button', onclick: () => { d.close(); pasaA(i, true); $('#sirvete').scrollIntoView({ behavior: 'instant' }) } },
+    return el('button', { type: 'button', onclick: () => { d.close(); abre(p, null, { salta: false }) } },
       el('span', { clase: 'hueco', estilo: `--mm:${Math.min(0.96, ((p.foto?.mm || 120) / 165) ** 0.7 * 0.96)}` }, foto(p, true)),
       el('span', {}, el('b', { estilo: 'display:block' }, p.nombre), el('small', { clase: q < 10 ? 'poco' : '', estilo: 'display:block' }, !p.precios ? 'Pregunta el precio' : q < 3 ? 'Se acabó' : q < 10 ? `Quedan ${num(q)} ml` : `Desde ${pesos(p.precios[3])}`)))
   }))

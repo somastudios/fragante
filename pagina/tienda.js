@@ -3,7 +3,7 @@
    Si no hay conexión al pedir, el pedido se guarda en el celular y se manda cuando vuelve: lleva una
    llave que pone la página, y la base reconoce que es el mismo aunque llegue dos veces. */
 import { SUPABASE_URL, SUPABASE_LLAVE } from '../compartido/config.js'
-import { tonos } from '../compartido/color.js'
+import { tonos, mundo } from '../compartido/color.js'
 import base from '../datos/vitrina.json'
 import { guarda, lee } from './estado.js'
 
@@ -55,16 +55,16 @@ function acomoda(v) {
   const p$ = (c) => Math.round(c / 100)
   return {
     ...v,
-    perfumes: v.perfumes.map((p) => ({
+    perfumes: v.perfumes.map((p) => ({ ...p, color: p.color?.length === 3 ? p.color : tonos(p.muestra || '#f0c878') })).map((p) => ({
       ...p,
+      mundo: mundo(p),
       precios: p.precios && Object.keys(p.precios).length === 3 ? Object.fromEntries(Object.entries(p.precios).map(([k, c]) => [k, p$(c)])) : null,
       quedan: Number(p.quedan_ml || 0),
       lotes: (p.lotes || []).map((l) => ({ ...l, foto: l.foto && publica(l.foto) })),
       frasco: Number(p.frasco_ml || 100),
-      color: p.color?.length === 3 ? p.color : tonos(p.muestra || '#f0c878'),
       foto: p.foto && { ...p.foto, ...(p.foto.local
-        ? { g: `./frascos/${p.foto.local}.webp`, c: `./frascos/${p.foto.local}-c.webp`, ...(import.meta.env.VITE_SIMULADO === '1' ? {} : { ga: `./frascos/${p.foto.local}.avif`, ca: `./frascos/${p.foto.local}-c.avif` }) }
-        : { g: publica(p.foto.g), c: publica(p.foto.c || p.foto.g) }) },
+        ? { g: `./frascos/${p.foto.local}.webp`, c: `./frascos/${p.foto.local}-c.webp`, gota: `./gotas/${p.foto.local}.webp`, ...(import.meta.env.VITE_SIMULADO === '1' ? {} : { ga: `./frascos/${p.foto.local}.avif`, ca: `./frascos/${p.foto.local}-c.avif` }) }
+        : { g: publica(p.foto.g), c: publica(p.foto.c || p.foto.g), gota: p.foto.gota ? publica(p.foto.gota) : null }) },
     })),
     completos: (v.completos || []).map((c) => ({ ...c, precio: c.centavos && p$(c.centavos), anticipo: c.anticipo_centavos && p$(c.anticipo_centavos) })),
     promos: { regaloDesde: { monto: p$(v.promos.regalo_desde_centavos), regalo: v.promos.regalo_desde }, dosDeDiez: { descuento: v.promos.dos_de_diez_pct }, tresDeDiez: { regalo: v.promos.tres_de_diez }, anticipo: v.promos.anticipo_pct },
@@ -80,7 +80,7 @@ export function vitrinaDeAntes() {
 async function fotosDelSimulador(v) {
   const s = await elSimulador()
   const trae = async (o, k) => { if (o?.[k] && !/^https?:|^\.?\//.test(o[k])) o[k] = await s.archivo(o[k]) }
-  for (const p of v.perfumes) for (const [o, k] of [[p.foto, 'g'], [p.foto, 'c'], ...(p.lotes || []).map((l) => [l, 'foto'])]) if (!o?.local) await trae(o, k)
+  for (const p of v.perfumes) for (const [o, k] of [[p.foto, 'g'], [p.foto, 'c'], [p.foto, 'gota'], ...(p.lotes || []).map((l) => [l, 'foto'])]) if (!o?.local) await trae(o, k)
 }
 export async function vitrinaDeHoy() {
   const v = await rpc('vitrina')

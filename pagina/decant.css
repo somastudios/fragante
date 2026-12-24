@@ -1,0 +1,30 @@
+/* El frasquito: vidrio, bomba y tapa de Blender; el perfume, la etiqueta y el movimiento son CSS.
+   Todo se mide en anchos del frasquito (cqw), así que basta con decirle qué tan ancho va. --h: alto del vidrio. --ml: cuánto trae. */
+.decant { --h: 2.43; --ml: 5; --max: calc((var(--h) - 0.49) * 100cqw); position: relative; display: block; width: 60px; aspect-ratio: 1 / calc(var(--h) + 1.277); container-type: inline-size; transition: aspect-ratio 0.45s cubic-bezier(0.3, 1.2, 0.4, 1); }
+.decant > span { position: absolute; }
+.d-agua { left: 8.4%; right: 8.4%; bottom: 14cqw; height: calc((var(--h) - 0.36) * 100cqw); overflow: hidden; border-radius: 3cqw 3cqw 7cqw 7cqw; }
+.d-perfume { position: absolute; inset: auto 0 0; height: 350cqw; background: linear-gradient(90deg, rgb(20 4 20 / 0.42), rgb(255 255 255 / 0.16) 16%, rgb(255 255 255 / 0.05) 62%, rgb(20 4 20 / 0.34)), linear-gradient(var(--k0), var(--k1) 118cqw, color-mix(in oklab, var(--k1) 60%, var(--k2)) 330cqw); transform: translateY(calc(350cqw - var(--ml) * 33.9cqw)); }
+.d-perfume svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 260%; height: 7cqw; fill: var(--k0); stroke: none; animation: d-ola 2.6s linear infinite; }
+.d-perfume svg + svg { height: 9cqw; opacity: 0.55; animation-duration: 3.7s; animation-direction: reverse; }
+.decant:not(.cae) .d-perfume svg { animation-play-state: paused; }
+@keyframes d-ola { to { transform: translateX(-50%); } }
+.d-vidrio { left: 1.35%; right: 1.35%; bottom: 0; height: calc(var(--h) * 100cqw); border-style: solid; border-width: 46cqw 40cqw 40cqw; border-image: url(/mundo/vidrio.webp) 110 94 92 fill / 46cqw 40cqw 40cqw stretch; transition: height 0.45s cubic-bezier(0.3, 1.2, 0.4, 1); }
+.d-etiqueta { left: 0.8%; right: 0.8%; bottom: 34cqw; height: min(calc((var(--h) - 0.98) * 100cqw), 124cqw); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7cqw; padding: 0 9cqw; color: #1a110a; text-align: center; background: linear-gradient(90deg, rgb(60 38 14 / 0.5), rgb(60 38 14 / 0) 20%, rgb(255 255 255 / 0.5) 34%, rgb(255 255 255 / 0) 58%, rgb(60 38 14 / 0.42)), linear-gradient(#a9762c 0 0) 0 5cqw / 100% 1.6cqw no-repeat, linear-gradient(#a9762c 0 0) 0 calc(100% - 5cqw) / 100% 1.6cqw no-repeat, #f6ecd8; clip-path: inset(0 50%); transition: clip-path 0.34s cubic-bezier(0.16, 1, 0.3, 1); }
+.puesta .d-etiqueta { clip-path: inset(0); }
+.d-etiqueta b { max-width: 100%; font: italic 600 calc(172cqw / var(--l, 9)) / 0.95 Ibarra, Georgia, serif; }
+.d-etiqueta i { font: 500 15cqw/1 Jost, sans-serif; }
+.d-bomba { left: 0; bottom: calc((var(--h) - 0.187) * 100cqw); width: 100%; aspect-ratio: 300 / 245; background: url(/mundo/bomba.webp) 50% 100% / 100% auto no-repeat; transition: transform 0.42s cubic-bezier(0.3, 1.1, 0.4, 1), opacity 0.12s; }
+.d-tapa { left: 1.1%; bottom: calc((var(--h) + 0.085) * 100cqw); width: 97.7%; aspect-ratio: 260 / 315; background: url(/mundo/tapa.webp) 50% 100% / 100% auto no-repeat; transition: transform 0.3s cubic-bezier(0.5, 0, 0.8, 0.6), opacity 0.1s; }
+.decant:not(.abierto) .d-bomba { transition-delay: 0.12s; }
+.decant:not(.abierto) .d-tapa { transition-delay: 0.62s; }
+.abierto .d-bomba { transform: translateY(-190cqw); opacity: 0; }
+.abierto .d-tapa { transform: translateY(-260cqw); opacity: 0; }
+/* el chorro: uno cae desde arriba hasta la boca y el otro sigue adentro del vidrio */
+.chorro { z-index: 0; left: 44%; bottom: calc((var(--h) - 0.12) * 100cqw); width: 12%; height: 100vh; background: linear-gradient(90deg, var(--k1), var(--k0) 40%, #fff6 55%, var(--k0) 70%, var(--k1)); border-radius: 99px; transform: scaleY(0); transform-origin: 50% 0; transition: transform 0.12s; }
+.d-chorro { position: absolute; left: 43%; bottom: 0; width: 14%; height: 100%; background: linear-gradient(90deg, var(--k1), var(--k0) 45%, var(--k1)); transform: scaleY(0); transform-origin: 50% 0; }
+.cae .chorro { transform: scaleY(1); transition: transform 0.18s cubic-bezier(0.6, 0, 1, 0.7); }
+.cae .d-chorro { transform: scaleY(1); transition: transform 0.08s 0.16s linear; }
+.decant:not(.cae) .chorro { transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.13s; }
+.decant:not(.cae) .d-chorro { transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.08s 0.1s; }
+.cohete .d-tapa { transform: translateY(-260cqw); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .decant, .decant * { transition: none !important; } }
