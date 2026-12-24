@@ -144,7 +144,9 @@ function mide() {
   enCine = top - deSol
   aNoche = top + pared.offsetHeight
   // el sol se mete con las secciones: rosa en la votación, morado desde los frascos completos
-  const [y1, y2] = [($('#traemos').hidden ? $('#completos') : $('#traemos')).offsetTop, $('#completos').offsetTop]
+  // si todavía no hay votación, empieza igual de lejos: sin espacio entre uno y otro el cielo se corta en seco
+  const y2 = $('#completos').offsetTop
+  const y1 = Math.min($('#traemos').hidden ? y2 : $('#traemos').offsetTop, y2 - 640)
   pared.style.setProperty('--y1', y1 + 'px')
   pared.style.setProperty('--y2', y2 + 'px')
   tarde = [[0, 234, 219, 199], [y1 - 1500, 234, 219, 199], [y1 - 420, 240, 198, 165], [y1 + 120, 229, 163, 157], [y2 - 170, 220, 154, 156], [y2 + 70, 114, 84, 140], [pared.offsetHeight, 16, 18, 58]]

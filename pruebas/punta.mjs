@@ -89,8 +89,8 @@ try {
     await p.getByRole('button', { name: /Por entregar/ }).click()
     await p.getByText('Prueba Uno').first().waitFor()
     const renglon = await p.locator('.renglon', { hasText: 'Prueba Uno' }).innerText()
-    assert.match(renglon, /Born in Roma Intense, 5 ml/)
-    assert.match(renglon, /Pagado de prueba/)
+    assert.match(renglon, /Born in Roma Intense, 5\sml/)
+    assert.match(renglon, /Falta entregarlo[\s\S]*pagado de prueba/)
     await foto(p, '4-panel')
     assert.equal(await quedan(p), antes - 5, 'el nivel bajó 5 ml')
     await foto(p, '5-frascos')
@@ -109,7 +109,7 @@ try {
     assert.match(texto, /• Born in Roma Intense, 5 ml, \$230/)
     // en «Hoy» le toca su tarjeta: se sirve, y luego se le avisa
     const p = await panel()
-    for (let i = 0; i < 20 && !(await p.getByRole('heading', { name: 'Sírvele a Prueba' }).count()); i++) { await p.getByRole('button', { name: 'Luego', exact: true }).tap(); await p.waitForTimeout(450) }
+    for (let i = 0; i < 20 && !(await p.getByRole('heading', { name: 'Sírvele a Prueba' }).count()); i++) { await p.getByRole('button', { name: /^(Luego|Todavía no llega)$/ }).tap(); await p.waitForTimeout(450) }
     await p.getByRole('heading', { name: 'Sírvele a Prueba' }).waitFor()
     await foto(p, '2-panel')
     await p.getByRole('button', { name: 'Ya lo serví' }).tap()

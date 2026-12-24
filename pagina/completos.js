@@ -14,7 +14,7 @@ export function creaCompletos() {
   $('#vitrina').replaceChildren(...van.map(({ p, c }) => el('figure', { estilo: `--c0:${p.mundo[0]};--c1:${p.mundo[1]}` },
     el('div', { clase: 'pie' }, foto(p, false, { alt: `Frasco de ${p.nombre}, de ${p.casa}`, style: `--mm:${tope(((p.foto?.mm || 120) / 165) ** 0.62, 0.5, 1) * 0.94}` })),
     el('figcaption', {}, p.nombre, el('small', {}, c ? `${c.ml} ml, ${pesos(c.precio)}${c.sobre_pedido ? ', sobre pedido' : ''}` : `${p.casa}, sobre pedido`),
-      el('button', { type: 'button', onclick: () => (c ? lleva(c) : pregunta(p, 'completo')) }, c ? `Apartar con ${pesos(c.anticipo)}` : 'Preguntar cuánto cuesta')))))
+      el('button', { type: 'button', onclick: () => (c ? lleva(c) : pregunta(p, 'completo')) }, c ? `Apartar con ${pesos(c.anticipo)}` : 'Preguntar precio')))))
   S.llevaCompleto = lleva
   $('#dudas').replaceChildren(...(S.v.negocio.dudas || []).map(([q, r], i) => el('details', { name: 'dudas', open: i === 0 }, el('summary', {}, q), el('p', {}, r))))
   // los frascos se mecen tantito al deslizar la vitrina

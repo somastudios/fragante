@@ -373,7 +373,7 @@ export function refresca() {
   q.vacia.hidden = !hay && !lleno
   q.cuenta.classList.remove('ver')
   if (!hay && !lleno && !guardado) {
-    q.guarda.textContent = P.precios ? 'Avísenme cuando haya' : 'Preguntar cuánto cuesta'
+    q.guarda.textContent = P.precios ? 'Avísenme cuando haya' : 'Preguntar precio'
     q.guarda.onclick = () => alPreguntar(P, P.precios ? 'avisa' : 'precio')
     return escribe(P.precios ? 'Se acabó este frasco. Entre más lo pidan, más pronto lo traemos.' : 'Todavía no le ponemos precio.')
   }
