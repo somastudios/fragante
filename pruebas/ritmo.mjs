@@ -16,7 +16,7 @@ let mal = 0
 async function mide(nombre, { ancho, alto, dpr, por, tope, movil }) {
   const c = await b.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: dpr, isMobile: movil, hasTouch: movil, locale: 'es-MX' })
   const p = await c.newPage()
-  await p.addInitScript(() => localStorage.setItem('fragante-visto', '1'))
+  await p.addInitScript(() => sessionStorage.setItem('fragante-visto', '1'))
   await p.goto(s.url)
   await p.waitForFunction(() => document.documentElement.classList.contains('lista'), null, { timeout: 30000 })
   await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.desliza = (de, a, seg) => new Promise((r) => { const t0 = performance.now(); const y = (q) => (typeof q === 'string' ? document.querySelector(q).getBoundingClientRect().top + scrollY : q * innerHeight); const [d, z] = [y(de), y(a)]; const f = () => { const t = Math.min(1, (performance.now() - t0) / 1000 / seg); scrollTo(0, d + (z - d) * t); t < 1 ? requestAnimationFrame(f) : r() }; f() }) })

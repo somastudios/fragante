@@ -57,7 +57,7 @@ await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
     T.v = hasta
   }
   window.__suena = []
-  try { localStorage.setItem('fragante-visto', '1') } catch {}
+  try { sessionStorage.setItem('fragante-visto', '1') } catch {}
 })()` })
 
 const evalua = async (f, ...a) => {

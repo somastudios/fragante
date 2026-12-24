@@ -1,18 +1,23 @@
 /* Intro · la gota. Los cuadros vienen de Blender en grises y la página los pinta del color del perfume que
    está enfrente. Cuando la gota toca, el perfume en vivo sube desde abajo y se traga la película: no hay
-   corte, porque los dos están en la misma pantalla. Sale una vez, se salta con un toque y no estorba:
-   si la red no alcanza a traerla a tiempo, el perfume sube solo.
+   corte, porque los dos están en la misma pantalla.
+   Sale una vez por visita y se salta con un toque. Mientras llega la película se ve un cartel, que es su primer cuadro y aparece
+   junto con la página: la gota se ve siempre. Si la red no alcanza, o el navegador no sabe abrirla, el perfume sube y se la traga.
+   Se puede pedir otra vez con «Volver a llenarlo» o tocando el nombre cuando ya estás arriba, y ahí sí suena.
 
    Se abre cuadro por cuadro con WebCodecs y no con <video>, porque el ahorro de batería de un celular no
    deja que un video empiece solo. */
-import { $, S, guarda, lee, tope } from './estado.js'
+import { $, S, tope } from './estado.js'
 import { suena, vibra } from './sonido.js'
+import { va } from './viaje.js'
 
-const VISTO = 'fragante-visto'
+const VISTO = 'fragante-visto' // vive lo que dura la pestaña: otra visita, otra gota
+const yaVio = () => { try { return sessionStorage.getItem(VISTO) } catch { return true } }
 const raiz = document.documentElement
 // cuelga, se rompe el hilo, cae y truena: [segundo, cuadro, se mezcla]. En cámara lenta la sombra mezcla un cuadro con el
 // que sigue, para que no dé tironcitos; en la caída no, porque se vería doble
 const RITMO = [[0, 0, 1], [0.8, 10, 1], [1.12, 18, 1], [1.24, 22, 0], [2.16, 49, 0], [2.6, 61, 1], [3.28, 74, 1]]
+const SUELTA = 1.12
 const TOCA = 2.16
 const DURA = 3.5
 const ULTIMO = RITMO.at(-1)[1]
@@ -59,7 +64,8 @@ async function abre() {
       P.cortado = o
       P.llegaron = P.abiertos + P.cola.length
       P.abre()
-      if (done || P.fin) break
+      if (P.fin) return void lector.cancel()
+      if (done) break
     }
     P.entera = true
   })().catch(() => (P.mal = true))
@@ -84,26 +90,27 @@ const alcanza = async (P, n) => { while (P && !P.mal && !P.entera && P.llegaron 
 
 const q = new URLSearchParams(location.search)
 const forzada = q.has('intro')
-const toca = () => {
-  const c = navigator.connection
-  return S.L && !S.calma && (forzada || (!lee(VISTO) && !location.hash && !['regalo', 'pedido', 'd', 'simula'].some((k) => q.has(k)) && !c?.saveData && !/2g/.test(c?.effectiveType || '')))
-}
+const toca = () => S.L && !S.calma && (forzada || (!yaVio() && !location.hash && !['regalo', 'pedido', 'd', 'simula'].some((k) => q.has(k))))
+/** Con ahorro de datos o mala señal no se pelea por bajar la película: el cartel cuelga, sube el perfume y ya. */
+const sinDatos = () => { const c = navigator.connection; return !forzada && (c?.saveData || /2g|3g/.test(c?.effectiveType || '') || performance.now() > 3000) }
 // se empieza a bajar desde que abre la página, antes que nada
 let viene = null
-export const prepara = () => { const si = toca(); raiz.classList.toggle('en-intro', !!si); if (si) viene = abre().catch(() => null) }
+export const prepara = () => { const si = toca(); raiz.classList.toggle('en-intro', !!si); if (si) viene = sinDatos() ? Promise.resolve(null) : abre().catch(() => null) }
 
 /** Lo que se ve en cada instante. Sin reloj propio, así se puede revisar cuadro por cuadro. */
 export function guion(P) {
   const { L } = S
   let sube = false
   let golpe = false
+  let suelta = false
   const g = { t: 0, saltada: null }
   L.nivel(-0.2, true)
   g.paso = (t) => {
     g.t = t
     P.pon(cuadroEn(t), L)
     const adios = g.saltada !== null ? 1 - tope((t - g.saltada) / 0.3, 0, 1) : 1 - tope((t - DURA + 0.25) / 0.5, 0, 1)
-    L.intro.ver = tope(t / 0.45, 0, 1) * adios
+    L.intro.ver = adios // la entrada la hace el cartel, que está encima
+    if (!suelta && t >= SUELTA) { suelta = true; suena.suelta() }
     if (!golpe && t >= TOCA) { golpe = true; suena.golpe(); vibra(18) }
     if (!sube && (t >= TOCA + 0.1 || g.saltada !== null)) {
       sube = true
@@ -117,42 +124,102 @@ export function guion(P) {
 }
 export async function intro() {
   if (!viene) return false
+  await corre(viene, forzada ? 8 : 3.6)
+  return true
+}
+/** La gota de principio a fin. paciencia: cuántos segundos se le espera a la película con el cartel puesto. */
+async function corre(pelicula, paciencia) {
   const { L } = S
+  const [caja, cartel] = [$('#intro'), $('#cartel')]
   S.llenando = true
-  S.telon = S.L.letrero.ver = 0
+  S.telon = L.letrero.ver = 0
   L.nivel(-0.2, true)
-  const fin = () => { S.llenando = false; S.telon = L.letrero.ver = 1; L.intro.ver = 0; raiz.classList.remove('en-intro'); $('#intro').hidden = true; guarda(VISTO, 1) }
-  // con la tercera parte ya se puede empezar: lo demás llega mientras cae
-  const P = await Promise.race([viene.then((p) => alcanza(p, 26)), espera(2.4)])
-  if (!P) { viene.then((p) => p?.cierra()); fin(); L.nivel(0.02, true); return true }
-  const caja = $('#intro')
   caja.hidden = false
-  const g = guion(P)
-  const salta = () => { if (g.saltada === null && g.t < TOCA + 0.5) { g.saltada = g.t; raiz.classList.remove('en-intro'); caja.hidden = true } }
-  caja.onclick = salta
+  suena.cuelga()
+  // tocar, deslizar o cualquier tecla la salta, aunque todavía no empiece
+  let g = null
+  let sinVer = null
+  const salto = new Promise((r) => (sinVer = r))
+  const salta = () => { sinVer(null); if (g && g.saltada === null && g.t < TOCA + 0.5) { g.saltada = g.t; raiz.classList.remove('en-intro'); caja.hidden = true } }
   const tecla = (e) => { if (['Escape', ' ', 'Enter', 'ArrowDown', 'Tab'].includes(e.key)) salta() }
+  caja.onclick = salta
   addEventListener('keydown', tecla)
-  addEventListener('wheel', salta, { passive: true, once: true })
-  await new Promise((listo) => {
-    // el reloj es el del motor: si el celular va lento, la película y el líquido se atrasan juntos y no se ve la unión
-    let antes = L.tiempo
-    let t = 0
-    const empezo = performance.now()
-    const va = () => {
-      const dt = L.tiempo - antes
-      antes = L.tiempo
-      if (performance.now() - empezo > 7500) salta() // a nadie se le hace esperar de más
-      // si la red se quedó corta, la gota espera en el aire en vez de brincarse
-      if (P.entera || P.llegaron > cuadroEn(t) + 4) t += dt
-      if (P.mal || g.paso(t)) return listo()
-      if (t > DURA - 0.55 && g.saltada === null) { raiz.classList.remove('en-intro'); caja.hidden = true }
-      requestAnimationFrame(va)
-    }
-    requestAnimationFrame(va)
-  })
+  for (const e of ['wheel', 'touchmove']) addEventListener(e, salta, { passive: true, once: true })
+  const nace = performance.now()
+  // con la tercera parte ya se puede empezar: lo demás llega mientras cae
+  const P = await Promise.race([pelicula.then((p) => alcanza(p, 26)), espera(paciencia), salto])
+  if (P && S.cuelga) await S.cuelga // para grabarla: se suelta cuando se le dice
+  const seVa = (ms) => cartel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' })
+  const velos = []
+  if (P) {
+    g = guion(P)
+    await new Promise((listo) => {
+      // el reloj es el del motor: si el celular va lento, la película y el líquido se atrasan juntos y no se ve la unión
+      let antes = L.tiempo
+      let t = 0
+      let suelta = false
+      // el cartel venía respirando: vuelve a su tamaño, que es el del cuadro que ya está pintado atrás, y hasta entonces se quita
+      const releva = async () => {
+        velos.push(cartel.animate([{ transform: getComputedStyle(cartel).transform }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }))
+        await velos[0].finished
+        velos.push(seVa(90))
+        suelta = true
+      }
+      const empezo = performance.now()
+      const cuadro = () => {
+        const dt = L.tiempo - antes
+        antes = L.tiempo
+        if (performance.now() - empezo > 7500) salta() // a nadie se le hace esperar de más
+        // si la red se quedó corta, la gota espera en el aire en vez de brincarse
+        if (suelta && (P.entera || P.llegaron > cuadroEn(t) + 4)) t += dt
+        if (P.mal || g.paso(t)) return listo()
+        if (P.puestos && !velos.length) releva()
+        if (t > DURA - 0.55 && g.saltada === null) { raiz.classList.remove('en-intro'); caja.hidden = true }
+        requestAnimationFrame(cuadro)
+      }
+      requestAnimationFrame(cuadro)
+    })
+    P.cierra()
+  } else {
+    // sin película: la gota se queda colgando tantito, el perfume sube y se la traga
+    pelicula.then((p) => p?.cierra())
+    await Promise.race([espera(Math.max(0, 1.5 - (performance.now() - nace) / 1000)), salto])
+    L.nivel(S.nivel0, false, 9)
+    L.empuja(0.5, 0.5)
+    velos.push(seVa(620))
+    await velos[0].finished
+  }
   removeEventListener('keydown', tecla)
-  P.cierra()
-  fin()
+  for (const e of ['wheel', 'touchmove']) removeEventListener(e, salta)
+  S.llenando = false
+  S.telon = L.letrero.ver = 1
+  L.intro.ver = 0
+  raiz.classList.remove('en-intro')
+  caja.hidden = true
+  for (const v of velos) v.cancel()
+  try { sessionStorage.setItem(VISTO, 1) } catch {}
+}
+let cayendo = false
+/** Otra gota, porque alguien la pidió. Se apagan las luces, a oscuras se sube hasta arriba y ahí está colgando. Regresa si se pudo. */
+export async function otraGota() {
+  if (!S.L || S.calma || cayendo || raiz.classList.contains('en-intro')) return false
+  cayendo = true
+  const pelicula = abre().catch(() => null)
+  const noche = document.createElement('div')
+  noche.className = 'noche'
+  document.body.append(noche)
+  await noche.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease-in', fill: 'forwards' }).finished
+  S.telon = 0
+  raiz.classList.add('en-intro')
+  raiz.style.scrollBehavior = 'auto'
+  scrollTo(0, 0)
+  raiz.style.scrollBehavior = ''
+  va('inicio')
+  S.L.nivel(-0.2, true)
+  S.L.prende(true)
+  noche.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out', fill: 'forwards' }).finished.then(() => noche.remove())
+  await corre(pelicula, 5)
+  cayendo = false
   return true
 }
 /** Para revisarla en tira: deja la película abierta y regresa el guion. */

@@ -15,7 +15,7 @@ c.setDefaultTimeout(15000)
 const errores = []
 const vigila = (p) => { p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/GL Driver|favicon|ERR_INTERNET_DISCONNECTED/.test(m.text()) && errores.push(m.text())) }
 // la intro tiene su propia prueba, y nada sale a la red: si algo intenta abrir WhatsApp se queda apuntado
-await c.addInitScript(() => { localStorage.setItem('fragante-visto', '1'); window.__abrio = []; window.open = (u) => { const v = { closed: false, close() {}, set location(x) { window.__abrio.push(String(x)) } }; if (u && u !== 'about:blank') window.__abrio.push(String(u)); return v } })
+await c.addInitScript(() => { sessionStorage.setItem('fragante-visto', '1'); window.__abrio = []; window.open = (u) => { const v = { closed: false, close() {}, set location(x) { window.__abrio.push(String(x)) } }; if (u && u !== 'about:blank') window.__abrio.push(String(u)); return v } })
 await c.route(/wa\.me|whatsapp/, (r) => { errores.push('salió a WhatsApp'); r.abort() })
 const foto = (p, n) => p.screenshot({ path: `pruebas/salida/${cual}-${n}.jpg`, type: 'jpeg', quality: 80 })
 

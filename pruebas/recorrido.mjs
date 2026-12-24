@@ -8,7 +8,7 @@ const [w, h] = [+W, +H]
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: w, height: h } })
 p.on('pageerror', (e) => console.log('ERROR', e.message))
-await p.addInitScript(() => localStorage.setItem('fragante-visto', '1'))
+await p.addInitScript(() => sessionStorage.setItem('fragante-visto', '1'))
 await p.goto('http://127.0.0.1:5173/?quieto' + (process.env.SIMULADO ? '&simulado' : ''))
 await p.waitForFunction(() => window.F?.S.L?.listo, null, { timeout: 40000 })
 if (process.env.SIMULADO) await p.evaluate(async () => { const t = await import('/pagina/tienda.js'); await t.vitrinaDeHoy(); await F.S.actualiza?.() })

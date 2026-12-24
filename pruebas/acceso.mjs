@@ -15,7 +15,7 @@ const errores = []
 p.on('pageerror', (e) => errores.push(e.message))
 p.on('console', (m) => m.type() === 'error' && !/GL Driver|favicon|ERR_TUNNEL/.test(m.text()) && errores.push(m.text()))
 await p.addInitScript((cual) => {
-  localStorage.setItem('fragante-visto', '1')
+  sessionStorage.setItem('fragante-visto', '1')
   window.open = () => ({ closed: false, close() {}, set location(x) {} })
   if (cual === 'instagram') { delete Navigator.prototype.share; delete Navigator.prototype.canShare } // su navegador no los trae
   if (cual === 'sin-webgl') HTMLCanvasElement.prototype.getContext = ((g) => function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a) })(HTMLCanvasElement.prototype.getContext)

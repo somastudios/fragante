@@ -40,7 +40,7 @@ const TOMA = () => {
 }
 async function abre({ apagado = false, sin = false, otro = false, roto = false } = {}) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'es-MX' })
-  await c.addInitScript((q) => { window.__pico = 0; localStorage.setItem('fragante-visto', '1'); if (q) localStorage.setItem('fragante-sonido', 'no') }, apagado)
+  await c.addInitScript((q) => { window.__pico = 0; sessionStorage.setItem('fragante-visto', '1'); if (q) localStorage.setItem('fragante-sonido', 'no') }, apagado)
   await c.addInitScript(TOMA)
   if (otro) await c.addInitScript(() => { HTMLMediaElement.prototype.canPlayType = () => '' })
   const p = await c.newPage()
@@ -67,7 +67,7 @@ const partes = [
     await toca(p)
     ve(p.bajo.some((x) => x.startsWith('uno')) && p.bajo.some((x) => x.startsWith('dos')), `al primer toque llegan: ${p.bajo.join(', ')}`)
     const P = "F.S.v.perfumes.find((x) => x.id === 'yara')"
-    const gestos = { toca: '', repisa: '', pasa: P, gota: '', copia: '', papel: '', dobla: '', rocia: '', rociaDe: P, salpica: '', entra: P, sale: '', sirve: '0.2', marca: '10, ' + P, llena: '', vacia: '', bomba: '', enrosca: '', etiqueta: '', tapa: '', destapa: '', cuaja: '', cierraCaja: '', cae: '', quiebra: '', cohete: '2', vuela: '', guarda: P, enjambre: '', huele: P + ", 'fondo', 0", acorde: P, echa: "['vainilla', 'cuero', 'mar']", dispara: '', golpe: '', raspa: '', vaho: '', listo: '', bien: '' }
+    const gestos = { toca: '', repisa: '', pasa: P, gota: '', copia: '', papel: '', dobla: '', rocia: '', rociaDe: P, salpica: '', entra: P, sale: '', sirve: '0.2', marca: '10, ' + P, llena: '', vacia: '', bomba: '', enrosca: '', etiqueta: '', tapa: '', destapa: '', cuaja: '', cierraCaja: '', cae: '', quiebra: '', cohete: '2', vuela: '', guarda: P, enjambre: '', huele: P + ", 'fondo', 0", acorde: P, echa: "['vainilla', 'cuero', 'mar']", dispara: '', cuelga: '', suelta: '', golpe: '', raspa: '', vaho: '', listo: '', bien: '' }
     const no = [...hay].filter((k) => !(k in gestos) && !['calla', 'viaja', 'duerme', 'prende', 'lista'].includes(k))
     ve(!no.length, no.length ? 'gestos sin probar: ' + no.join(', ') : 'se prueban todos los gestos')
     const mudos = []; let fuerte = ['', 0]

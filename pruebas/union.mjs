@@ -10,7 +10,7 @@ mkdirSync('pruebas/salida', { recursive: true })
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: W, height: H } })
 p.on('pageerror', (e) => console.log('ERROR', e.message))
-await p.addInitScript(() => localStorage.setItem('fragante-visto', '1'))
+await p.addInitScript(() => sessionStorage.setItem('fragante-visto', '1'))
 await p.goto('http://127.0.0.1:5173/?quieto')
 await p.waitForFunction(() => window.F?.S.L?.listo, null, { timeout: 40000 })
 const r = await p.evaluate(async () => {

@@ -145,8 +145,10 @@ export function crea(ctx) {
       M.toca('copa2', { tono: 7, en: 0.32, vol: -4, lado: 0.4 })
       for (const [m, en] of [[88, 0.3], [81, 0.46], [93, 0.63], [86, 0.86]]) frasco(m, { en, vol: -13, lado: (m - 87) / 9 })
     },
-    /** La gota que cae al abrir la página. */
-    golpe: () => { uno('hondo', { lado: 0, vol: 2 }); uno('salpica', { lado: 0, vol: -3, en: 0.02 }) },
+    /** La gota del principio: cuelga y el rocío dice el nombre, se rompe el hilo, cae y truena. */
+    cuelga: () => M.toca('firma'),
+    suelta: () => { uno('gota2', { lado: 0, tono: 3, vol: -2 }); M.toca('aire', { tono: -8, vol: 8, en: 0.1 }) },
+    golpe: () => { uno('hondo', { lado: 0, tono: -3, vol: 4 }); uno('salpica', { lado: 0, en: 0.02 }); M.toca('copa', { en: 0.04, vol: -1, dura: 2 }) },
     // ── lo que se descubre ──
     raspa: () => { const t = M.ctx.currentTime; if (t - antes > 0.1) { antes = t; uno(['raspa', 'raspa2']) } },
     vaho: () => { const t = M.ctx.currentTime; if (t - antes > 0.24) { antes = t; uno(['vaho', 'vaho2']) } },

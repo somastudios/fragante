@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const [, , w = '390', h = '844'] = process.argv
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const c = await b.newContext({ viewport: { width: +w, height: +h }, isMobile: +w < 800, hasTouch: +w < 800, locale: 'es-MX' })
-await c.addInitScript(() => localStorage.setItem('fragante-visto', '1'))
+await c.addInitScript(() => sessionStorage.setItem('fragante-visto', '1'))
 const p = await c.newPage()
 await p.goto('http://127.0.0.1:5173/?quieto&simulado')
 await p.waitForFunction(() => document.documentElement.classList.contains('lista'))

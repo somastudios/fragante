@@ -10,7 +10,7 @@ let mal = 0
 async function mide(nombre, { ancho, alto, dpr, lento, visto, ruta = '/', movil = true }) {
   const c = await b.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: dpr, isMobile: movil, hasTouch: movil, locale: 'es-MX' })
   const p = await c.newPage()
-  if (visto) await p.addInitScript(() => localStorage.setItem('fragante-visto', '1'))
+  if (visto) await p.addInitScript(() => sessionStorage.setItem('fragante-visto', '1'))
   await p.addInitScript(() => {
     window.__m = { lcp: 0, cls: 0, largo: 0 }
     new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__m.lcp = e.startTime; window.__m.cual = e.element?.tagName + (e.element?.id ? '#' + e.element.id : '') + ' ' + (e.url || '').split('/').pop() } }).observe({ type: 'largest-contentful-paint', buffered: true })

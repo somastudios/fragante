@@ -18,11 +18,14 @@
 <link rel="preload" href="./fuentes/ibarra-real-nova-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>html{background:#0b0806}body{margin:0}</style>
 <script>
-// la primera visita abre en negro, sin que la página se asome antes de que caiga la gota; app.js decide lo demás
+// cada visita abre con la gota colgando, sin que la página se asome antes; app.js decide lo demás
 try {
-  const r = document.documentElement, q = location.search, c = navigator.connection
-  if ('VideoDecoder' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]quieto/.test(q) && (/[?&]intro/.test(q) || (!localStorage.getItem('fragante-visto') && !location.hash && !/[?&](regalo|pedido|d|simula)=/.test(q) && !(c && (c.saveData || /2g/.test(c.effectiveType)))))) {
+  const r = document.documentElement, q = location.search
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]quieto/.test(q) && (/[?&]intro/.test(q) || (!sessionStorage.getItem('fragante-visto') && !location.hash && !/[?&](regalo|pedido|d|simula)=/.test(q)))) {
     r.classList.add('en-intro')
+    const l = document.createElement('link') // el cartel de la gota viene primero que nada
+    Object.assign(l, { rel: 'preload', as: 'image', href: './intro/cartel-' + (innerWidth > innerHeight ? 'h' : 'v') + '.webp', fetchPriority: 'high' })
+    document.head.append(l)
     setTimeout(() => r.classList.contains('lista') || r.classList.remove('en-intro'), 6000) // si algo falló, que se vea la página
   }
 } catch {}
@@ -44,7 +47,7 @@ try {
 <main id="todo">
   <!-- adentro del frasco: la portada y el viaje por el atomizador, en un solo lienzo que se mueve con el dedo -->
   <section id="inicio" aria-labelledby="titulo">
-    <div class="toma">
+    <div class="toma"><i id="cartel" aria-hidden="true"></i>
       <canvas id="frasco" aria-hidden="true"></canvas>
       <div class="portada">
         <h1 id="titulo">Perfume original, por mililitro.</h1>

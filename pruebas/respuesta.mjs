@@ -8,7 +8,7 @@ const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-un
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'es-MX' })
 const p = await c.newPage()
 await p.addInitScript(() => {
-  localStorage.setItem('fragante-visto', '1')
+  sessionStorage.setItem('fragante-visto', '1')
   window.__e = []
   new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.interactionId || /pointerdown|click/.test(e.name)) window.__e.push({ n: e.name, espera: e.processingStart - e.startTime, trabajo: e.processingEnd - e.processingStart }) }).observe({ type: 'event', durationThreshold: 16, buffered: true })
 })

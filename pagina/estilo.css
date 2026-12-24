@@ -398,8 +398,14 @@ dialog { border: 0; padding: 0; color: inherit; }
 #intro { position: fixed; z-index: 55; inset: 0; cursor: pointer; }
 #intro button { position: absolute; right: var(--margen); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); min-height: 44px; padding: 0 4px; border: 0; background: none; font-weight: 500; color: rgb(251 241 222 / 0.86); opacity: 0; animation: ve 0.5s 0.9s forwards; }
 @keyframes ve { to { opacity: 1; } }
+/* el primer cuadro de la película, ya pintado: se ve desde que abre la página y respira mientras lo demás llega */
+#cartel { display: none; }
+.en-intro #cartel { position: absolute; z-index: 2; inset: 0; display: block; background: #000 url(/intro/cartel-v.webp) 50% 50% / cover no-repeat; transform-origin: 50% 0; animation: cuelga 1.9s ease-in-out infinite alternate; }
+@media (orientation: landscape) { .en-intro #cartel { background-image: url(/intro/cartel-h.webp); } }
+@keyframes cuelga { to { transform: scale(1.012, 1.02); } }
+.noche { position: fixed; z-index: 54; inset: 0; background: #000; }
 .en-intro { overflow: hidden; }
-.en-intro header, .en-intro .portada { opacity: 0; }
+.en-intro header, .en-intro .portada { opacity: 0; transition: none; } /* se van de golpe y regresan despacio */
 .en-intro #inicio .toma { background: linear-gradient(#060405, #090106 50%, #0e020a 75%, #230414); } /* igual que el primer cuadro: que no se asome el perfume antes que la gota */
 header, .portada { transition: opacity 0.9s; }
 #nota { position: fixed; z-index: 80; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(92vw, 460px); padding: 13px 20px 15px; border-radius: 4px; background: var(--marfil); color: var(--tinta); line-height: 1.3; box-shadow: 0 16px 34px -10px rgb(16 18 58 / 0.7); translate: -50% 160%; transition: translate 0.5s var(--salida); }

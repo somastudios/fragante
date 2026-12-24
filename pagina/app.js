@@ -14,7 +14,7 @@ import { pregunta, buscan, miDecant, privacidad } from './aparte.js'
 import { seguimiento } from './pedido.js'
 import { rocian } from './puf.js'
 import { suena } from './sonido.js'
-import { intro, prepara, ensaya } from './intro.js'
+import { intro, otraGota, prepara, ensaya } from './intro.js'
 import LOGO from './logo.svg?raw'
 
 const raiz = document.documentElement
@@ -100,7 +100,7 @@ addEventListener('scroll', alSol, { passive: true })
 
 // ── Botones ───────────────────────────────────────────────────────────────────────────────────
 $('#b-busca').onclick = abreRepisa
-$('#rellena').onclick = rellena
+$('#rellena').onclick = async () => (await otraGota()) || rellena() // una gota lo vuelve a llenar
 // «Sírvete uno» mete al frasco que se está viendo. Si no lo sueltas, llegando ya te estás sirviendo
 {
   const b = $('#b-sirvete')
@@ -125,7 +125,10 @@ bs.onclick = () => bs.setAttribute('aria-pressed', String(suena.cambia()))
 // desde un cuarto, la cajita y el logo cierran el cuarto y te llevan
 $$('.a-cajita, .marca').forEach((a) => a.addEventListener('click', (e) => {
   if (a.classList.contains('a-cajita') && !S.usoCajita) { e.preventDefault(); return void dice('Tu cajita está vacía, sirve tu primer decant.') }
-  if (!abierto()) return
+  if (!abierto()) {
+    if (a.classList.contains('marca') && scrollY < 40) { e.preventDefault(); otraGota() } // ya estás arriba: cae otra
+    return
+  }
   e.preventDefault()
   const a_ = a.classList.contains('marca') ? '#inicio' : '#cajita'
   const ir = () => setTimeout(() => llevaA(a_), 30)

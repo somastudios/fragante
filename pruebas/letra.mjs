@@ -52,7 +52,7 @@ const revisa = () => {
 }
 let malos = 0
 const c = await b.newContext({ locale: 'es-MX' })
-await c.addInitScript(() => { localStorage.setItem('fragante-visto', '1'); localStorage.setItem('fragante-cajita', JSON.stringify([{ id: 'hawas-ice', ml: 10 }, { id: 'born-in-roma-intense', ml: 5 }, { id: 'acqua-di-gio-profondo-parfum', ml: 3 }])) })
+await c.addInitScript(() => { sessionStorage.setItem('fragante-visto', '1'); localStorage.setItem('fragante-cajita', JSON.stringify([{ id: 'hawas-ice', ml: 10 }, { id: 'born-in-roma-intense', ml: 5 }, { id: 'acqua-di-gio-profondo-parfum', ml: 3 }])) })
 const p = await c.newPage()
 const dice = (w, donde, l) => { malos += l.length; for (const x of l) console.log(`${String(w).padStart(5)} ${donde}: ${x}`) }
 if (cual === 'pagina') {

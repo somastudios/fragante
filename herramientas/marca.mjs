@@ -84,7 +84,7 @@ await p.screenshot({ path: aqui + 'aviso.png', omitBackground: true })
 const c = await b.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 })
 const t = await c.newPage()
 t.on('pageerror', (e) => console.log('✗', e.message))
-await t.addInitScript(() => localStorage.setItem('fragante-visto', '1'))
+await t.addInitScript(() => sessionStorage.setItem('fragante-visto', '1'))
 await t.goto(sitio + '/')
 await t.waitForFunction(() => window.F?.S.L?.listo && document.documentElement.classList.contains('lista'), null, { timeout: 40000 })
 await t.addStyleTag({ content: `header, .c-quien, .c-regresa, .c-dice, .sirve { opacity: 0 !important } .escala span { display: none !important }

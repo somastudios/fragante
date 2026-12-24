@@ -20,7 +20,7 @@ const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: 
 c.setDefaultTimeout(20000)
 const errores = []
 const vigila = (p, n) => { p.on('pageerror', (e) => errores.push(`${n}: ${e.message}`)); p.on('console', (m) => m.type() === 'error' && !/GL Driver|favicon/.test(m.text()) && errores.push(`${n}: ${m.text().slice(0, 200)}`)) }
-await c.addInitScript(() => { localStorage.setItem('fragante-visto', '1'); window.open = () => ({ closed: false, close() {}, set location(x) {} }) })
+await c.addInitScript(() => { sessionStorage.setItem('fragante-visto', '1'); window.open = () => ({ closed: false, close() {}, set location(x) {} }) })
 const foto = (p, n) => p.screenshot({ path: `pruebas/salida/real-${cual}-${n}.jpg`, type: 'jpeg', quality: 82 })
 const panel = async (donde = '') => { const p = await c.newPage(); vigila(p, 'panel'); await p.goto(`${sitio}/panel/${SIM}${donde}`); await p.waitForFunction(() => !document.querySelector('[aria-busy="true"]') && document.querySelector('.app, form'), null, { timeout: 60000 }); return p }
 const quedan = async (p) => { await ve(p, '#/frascos'); const x = p.locator('.repisa button').filter({ has: p.locator(`text="${X.nombre}"`) }).first(); await x.waitFor(); return Number((await x.getAttribute('aria-label')).match(/([\d.]+) ml/)[1]) }
