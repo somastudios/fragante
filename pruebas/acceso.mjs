@@ -41,27 +41,41 @@ try {
     for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); if ((await p.evaluate(() => document.activeElement.textContent.trim())) === 'Sírvete uno') break }
     assert.equal(await p.evaluate(() => document.activeElement.textContent.trim()), 'Sírvete uno')
     await p.keyboard.press('Enter')
-    await p.waitForTimeout(1600)
-    for (let i = 0; i < 30; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(() => document.activeElement.classList.contains('sirve'))) break }
+    await p.waitForTimeout(2200)
+    // del catálogo, Enter mete al cuarto y el foco se va adentro
+    for (let i = 0; i < 40; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(() => !!document.activeElement.closest('#gotas'))) break }
+    assert.ok(await p.evaluate(() => !!document.activeElement.closest('#gotas')), 'con Tab se llega a las gotas')
+    await foto('2-gota')
+    await p.keyboard.press('Enter')
+    await p.waitForFunction(() => document.activeElement.id === 'c-nombre')
+    for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(() => document.activeElement.classList.contains('sirve'))) break }
     assert.ok(await p.evaluate(() => document.activeElement.classList.contains('sirve')), 'con Tab se llega al botón de servir')
+    for (let i = 0; i < 16; i++) { await p.keyboard.press('Tab'); assert.ok(await p.evaluate(() => !!document.activeElement.closest('#cuarto')), 'el Tab no se sale del cuarto') }
+    await p.locator('#cuarto .sirve').focus()
     await foto('2-foco')
     await p.keyboard.down('Space')
-    await p.waitForFunction(() => F.S.servidos[F.S.viendo].ml >= 4.5, null, { timeout: 25000 })
+    await p.waitForFunction(() => F.cuarto().ml >= 4.5, null, { timeout: 25000 })
     await p.keyboard.up('Space')
   } else {
-    await p.evaluate(() => document.querySelector('#sirvete').scrollIntoView({ behavior: 'instant' }))
+    await p.evaluate(() => document.querySelector('#gotas').scrollIntoView({ behavior: 'instant' }))
     await p.waitForTimeout(700)
-    await p.locator('.vuelta:not([inert]) [data-ml="5"]').tap()
+    await foto('2-gotas')
+    await p.locator('#gotas a').first().tap()
+    await p.waitForFunction(() => !document.querySelector('#cuarto').hidden)
+    await p.waitForTimeout(600)
+    await p.locator('#cuarto [data-ml="5"]').tap()
   }
-  await p.waitForFunction(() => F.S.servidos[F.S.viendo].estado === 'lleno', null, { timeout: 25000 })
+  await p.waitForFunction(() => F.cuarto().estado === 'lleno', null, { timeout: 25000 })
   await foto('3-servido')
   await revisa('servir')
   if (cual === 'teclado') {
     for (let i = 0; i < 8; i++) { if ((await p.evaluate(() => document.activeElement.textContent.trim())) === 'Guardar en cajita') break; await p.keyboard.press('Tab') }
     await p.keyboard.press('Enter')
-  } else await p.locator('.vuelta:not([inert]) .listo .boton').tap()
+  } else await p.locator('#cuarto .listo .boton').tap()
   await p.waitForFunction(() => F.S.cajita.length === 1)
   await p.waitForTimeout(900)
+  if (cual === 'teclado') { await p.keyboard.press('Escape'); await p.waitForFunction(() => document.querySelector('#cuarto').hidden); assert.ok(await p.evaluate(() => !!document.activeElement.closest('#gotas')), 'al salir el foco regresa a su gota') } else await p.getByRole('button', { name: 'Ver mi cajita' }).tap()
+  await p.waitForTimeout(400)
   await p.evaluate(() => document.querySelector('#cajita').scrollIntoView({ behavior: 'instant' }))
   await p.waitForTimeout(500)
   await foto('4-cajita')

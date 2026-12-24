@@ -20,8 +20,8 @@ export function creaGotas() {
     return li
   }))
   $('#aromas').replaceChildren(...AROMAS.filter((a) => S.v.perfumes.some((p) => trae(p, a))).map((a) => el('button', { type: 'button', 'aria-pressed': 'false', 'data-a': a.id, onclick: () => echa(a.id) }, el('img', { src: `./aromas/${a.id}.webp`, alt: '', width: 104, height: 104, loading: 'lazy', decoding: 'async' }), el('span', {}, a.nombre))))
-  $('#para').replaceChildren(...[['', 'Todos'], ['dama', 'Dama'], ['caballero', 'Caballero']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(v === f.para), 'data-p': v, onclick: () => { f.para = v; suena.toca(1500); ordena() } }, t)))
-  $('#receta-otra').onclick = () => { f.aromas = []; ordena() }
+  $('#para').replaceChildren(...[['', 'Todos'], ['dama', 'Dama'], ['caballero', 'Caballero']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(v === f.para), 'data-p': v, onclick: () => { f.para = v; suena.toca(1500); luego() } }, t)))
+  $('#receta-otra').onclick = () => { f.aromas = []; luego() }
   caja.onclick = (e) => {
     const a = e.target.closest('a')
     if (!a || e.metaKey || e.ctrlKey) return
@@ -41,6 +41,8 @@ export function refrescaGotas() {
     s.textContent = !p.precios ? 'Pregunta el precio' : q < 3 ? 'Se acabó' : q < 10 ? `Quedan ${num(q)} ml` : `Desde ${pesos(p.precios[3])}`
     li.classList.toggle('acabo', !!p.precios && q < 3)
     s.classList.toggle('poco', q >= 3 && q < 10)
+    // lo que de verdad más se ha entregado en 30 días; con pocas ventas la base no manda nada y no se presume
+    li.classList.toggle('lo-mas', S.v.lo_mas?.[0] === p.id && q >= 3)
   }
 }
 // donde el navegador no sabe animar con el scroll, la gota entra cuando se asoma
@@ -55,14 +57,24 @@ function echa(id) {
   if (i >= 0) f.aromas.splice(i, 1)
   else { if (f.aromas.length === 3) f.aromas.shift(); f.aromas.push(id); suena.rocia(); vibra(12) }
   if (i >= 0) suena.gota()
-  ordena()
+  luego()
+}
+/** Primero contesta el botón y en el cuadro que sigue se acomodan las gotas: el dedo nunca espera. */
+let turno = 0
+function luego() {
+  marca()
+  cancelAnimationFrame(turno)
+  turno = requestAnimationFrame(() => setTimeout(() => ordena()))
+}
+function marca() {
+  for (const b of $$('#aromas button')) b.setAttribute('aria-pressed', String(f.aromas.includes(b.dataset.a)))
+  for (const b of $$('#para button')) b.setAttribute('aria-pressed', String(b.dataset.p === f.para))
 }
 /** Los que quedan se acomodan de mejor a peor, y cada gota viaja de donde estaba a donde le toca. */
 function ordena(anima = true) {
   const caja = $('#gotas')
   const quiere = f.aromas.map((id) => AROMAS.find((a) => a.id === id))
-  for (const b of $$('#aromas button')) b.setAttribute('aria-pressed', String(f.aromas.includes(b.dataset.a)))
-  for (const b of $$('#para button')) b.setAttribute('aria-pressed', String(b.dataset.p === f.para))
+  marca()
   $('#receta-otra').hidden = !f.aromas.length
   const v = S.v.perfumes.map((p, i) => {
     const c = quiere.map((a) => trae(p, a))
@@ -97,7 +109,7 @@ function ordena(anima = true) {
   else {
     const tres = losTres(S.v.perfumes, f.aromas, f.para)
     if (!tres.length) d.textContent = `Ninguno trae ${une(nombres)}, prueba con otra cosa.`
-    else d.replaceChildren(`Con ${une(nombres)}, deberías probar `, el('b', {}, tres[0].p.nombre), '.')
+    else d.replaceChildren(`Con ${une(nombres)}, deberías probar `, el('b', {}, `${tres[0].p.nombre}.`))
     avisa(d.textContent)
   }
 }

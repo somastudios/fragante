@@ -63,7 +63,7 @@ function acomoda(v) {
       lotes: (p.lotes || []).map((l) => ({ ...l, foto: l.foto && publica(l.foto) })),
       frasco: Number(p.frasco_ml || 100),
       foto: p.foto && { ...p.foto, ...(p.foto.local
-        ? { g: `./frascos/${p.foto.local}.webp`, c: `./frascos/${p.foto.local}-c.webp`, gota: `./gotas/${p.foto.local}.webp`, ...(import.meta.env.VITE_SIMULADO === '1' ? {} : { ga: `./frascos/${p.foto.local}.avif`, ca: `./frascos/${p.foto.local}-c.avif` }) }
+        ? { g: `./frascos/${p.foto.local}.webp`, c: `./frascos/${p.foto.local}-c.webp`, gota: p.foto.gota ? publica(p.foto.gota) : `./gotas/${p.foto.local}.webp`, ...(import.meta.env.VITE_SIMULADO === '1' ? {} : { ga: `./frascos/${p.foto.local}.avif`, ca: `./frascos/${p.foto.local}-c.avif` }) }
         : { g: publica(p.foto.g), c: publica(p.foto.c || p.foto.g), gota: p.foto.gota ? publica(p.foto.gota) : null }) },
     })),
     completos: (v.completos || []).map((c) => ({ ...c, precio: c.centavos && p$(c.centavos), anticipo: c.anticipo_centavos && p$(c.anticipo_centavos) })),
@@ -80,7 +80,7 @@ export function vitrinaDeAntes() {
 async function fotosDelSimulador(v) {
   const s = await elSimulador()
   const trae = async (o, k) => { if (o?.[k] && !/^https?:|^\.?\//.test(o[k])) o[k] = await s.archivo(o[k]) }
-  for (const p of v.perfumes) for (const [o, k] of [[p.foto, 'g'], [p.foto, 'c'], [p.foto, 'gota'], ...(p.lotes || []).map((l) => [l, 'foto'])]) if (!o?.local) await trae(o, k)
+  for (const p of v.perfumes) for (const [o, k] of [[p.foto, 'g'], [p.foto, 'c'], [p.foto, 'gota'], ...(p.lotes || []).map((l) => [l, 'foto'])]) if (!o?.local || k === 'gota') await trae(o, k)
 }
 export async function vitrinaDeHoy() {
   const v = await rpc('vitrina')

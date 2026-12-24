@@ -1,7 +1,8 @@
 /* Foto · de la foto del celular a un frasco recortado, listo para meterse en el perfume. Todo pasa en el
    teléfono: quitar el fondo (U²-Net-p), afinar la orilla con la foto en grande, recortar y proponer el color
    del líquido comparándolo con la pared de atrás. */
-import { aOklch, hex, lineal, limpia, luz } from '../compartido/color.js'
+import { aOklch, hex, lineal, limpia, luz, mundo } from '../compartido/color.js'
+import { pintaGota } from '../compartido/gota.js'
 
 const N = 320
 let red = null
@@ -208,4 +209,31 @@ export async function empaca(c) {
   }
   const [g, ch] = await Promise.all([hazla(1040, 0.86), hazla(320, 0.82)])
   return { g: g.b, c: ch.b, w: g.w, h: g.h }
+}
+
+// ── Su gota ───────────────────────────────────────────────────────────────────────────────────
+const abreImagen = async (u) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = u; await i.decode(); return i }
+let mapas = null
+/** Mete el frasco adentro de una gota de su perfume, igual que las del catálogo. imagen: un canvas o la dirección de su foto. */
+export async function gotaEn(imagen, p, n = 640) {
+  mapas ||= Promise.all(['cuerpo', 'pared'].map((x) => abreImagen(new URL(`../mundo/${x}-0.webp`, location.href.split(/[?#]/)[0]).href)))
+  const [cuerpo, pared] = await mapas
+  const datos = (i, w, h) => { const c = lienzo(w, h); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height); return x.getImageData(0, 0, c.width, c.height) }
+  let frasco = null
+  if (imagen) {
+    const i = typeof imagen === 'string' ? await abreImagen(imagen) : imagen
+    const [w, h] = [i.naturalWidth || i.width, i.naturalHeight || i.height]
+    const alto = Math.round(n * 0.97)
+    const d = datos(i, (w * alto) / h, alto)
+    frasco = { d: d.data, w: d.width, h: d.height }
+  }
+  const s = pintaGota({ n, cuerpo: datos(cuerpo, n, n).data, pared: datos(pared, n, n).data, frasco, color: mundo(p) })
+  const c = lienzo(n, n)
+  c.getContext('2d').putImageData(new ImageData(s, n, n), 0, 0)
+  return c
+}
+export async function empacaGota(imagen, p) {
+  const c = await gotaEn(imagen, p)
+  const b = await new Promise((r) => c.toBlob(r, 'image/webp', 0.8))
+  return b?.type === 'image/webp' ? b : new Promise((r) => c.toBlob(r, 'image/png')) // Safari viejo
 }

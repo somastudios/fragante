@@ -1,7 +1,7 @@
 /* Entrar · el mismo perfume de la página, tranquilo, atrás de una etiqueta. Con una invitación se crea la cuenta, y con una
    liga de contraseña se escoge otra. */
 import { useEffect, useRef, useState } from 'react'
-import { creaLiquido } from '../../motor/liquido.js'
+import { creaAgua } from '../../motor/agua.js'
 import logo from '../../pagina/logo.svg?raw'
 import { entra, funcionPublica } from '../base.js'
 import { Boton, Campo } from '../piezas.jsx'
@@ -9,22 +9,23 @@ import { Boton, Campo } from '../piezas.jsx'
 function Fondo() {
   const c = useRef(null)
   useEffect(() => {
-    let L
+    let A
     try {
-      L = creaLiquido(c.current, { pixeles: 5e5 })
-      const tono = ['#ffc862', '#c26f05', '#2e0d02']
-      L.mezcla(tono, tono, 0, 1)
-      L.nivel(0.02, true)
-      L.nivel(0.7)
-      L.arranca()
+      A = creaAgua(c.current, { pixeles: 4.5e5, luz: '../mundo/adentro.webp', calma: matchMedia('(prefers-reduced-motion: reduce)').matches })
+      A.cielo = [[0.93, 0.87, 0.79], [0.99, 0.92, 0.82]]
+      A.colores(['#ffb167', '#e0405a', '#2b0027'], true)
+      A.nivel(0.02, true)
+      A.nivel(0.62, false, 3)
+      A.prende(true)
     } catch {}
-    const mueve = (e) => L?.toca(e.clientX, e.clientY, e.movementX * 50, e.movementY * 50)
-    const mide = () => L?.mide()
+    let u = null
+    const mueve = (e) => { if (A && u) A.toca(e.clientX, e.clientY, Math.min(1, Math.hypot(e.clientX - u[0], e.clientY - u[1]) / 40)); u = [e.clientX, e.clientY] }
+    const mide = () => A?.mide()
     addEventListener('resize', mide)
     addEventListener('pointermove', mueve, { passive: true })
-    return () => { removeEventListener('pointermove', mueve); removeEventListener('resize', mide); if (L) L.oculta = true }
+    return () => { removeEventListener('pointermove', mueve); removeEventListener('resize', mide); A?.prende(false) }
   }, [])
-  return <canvas ref={c} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', background: 'linear-gradient(#120d09 30%, #c26f05 31%, #2e0d02)' }} />
+  return <canvas ref={c} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', background: 'linear-gradient(#eadbc7 36%, #ffb167 36.4%, #e0405a 70%, #2b0027)' }} />
 }
 export function Entrar() {
   const codigo = new URLSearchParams(location.search).get('invitacion')
@@ -48,7 +49,7 @@ export function Entrar() {
     <main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', padding: 20 }}>
       <Fondo />
       <form className="tarjeta" onSubmit={manda} style={{ position: 'relative', width: 'min(400px, 100%)', padding: '30px 26px 26px', display: 'grid', gap: 18 }}>
-        <span className="oro" role="img" aria-label="Fragante" style={{ width: 148 }}><style>{'form svg{fill:currentColor;stroke:none;width:100%;height:auto;overflow:visible}'}</style><span dangerouslySetInnerHTML={{ __html: logo }} /></span>
+        <span role="img" aria-label="Fragante" style={{ width: 148 }}><style>{'form svg{fill:currentColor;stroke:none;width:100%;height:auto;overflow:visible}'}</style><span dangerouslySetInnerHTML={{ __html: logo }} /></span>
         <h1 className="titulo" style={{ fontSize: 32 }}>{i ? `Hola, ${i.nombre}` : 'Entra a tu negocio'}</h1>
         {i && <p className="nota">{i.renueva ? 'Escoge tu contraseña nueva. La de antes deja de servir.' : 'Te invitaron al equipo. Escoge con qué correo y contraseña vas a entrar.'}</p>}
         {!i?.renueva && <Campo t="Correo" name="correo" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" required />}

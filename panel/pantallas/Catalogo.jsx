@@ -1,7 +1,7 @@
 /* Catálogo · los perfumes como los ven tus clientes. Una foto nueva se recorta sola y propone el color del
    líquido; quien lo tiene enfrente lo ajusta viéndolo moverse. */
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { aOklch, cabe, lineal, limpia, tonos, AMBAR } from '../../compartido/color.js'
+import { aOklch, cabe, lineal, limpia, mundo, tonos, AMBAR } from '../../compartido/color.js'
 import { rpc, foto, traeFotos, subeFoto } from '../base.js'
 import { usa, usaAccion, p$, ml, plural, refresca, nuevaLlave } from '../datos.js'
 import { Boton, Campo, Carga, Chip, Error1, Gota, Hoja, Icono, Interruptor, Pesos, Pregunta, Selector, Vacio, usaAviso } from '../piezas.jsx'
@@ -105,6 +105,15 @@ function Perfume({ p, cierra }) {
       await Promise.all([subeFoto(`${base}.${ext}`, x.g), subeFoto(`${base}-c.${ext}`, x.c)])
       f = { g: `${base}.${ext}`, c: `${base}-c.${ext}`, w: x.w, h: x.h, mm: Number(d.mm) || 108 }
     } else if (f) f = { ...f, mm: Number(d.mm) || f.mm }
+    // su gota se vuelve a pintar si cambió la foto o el color
+    const nuevo = { muestra: d.muestra, color, vivo: d.vivo }
+    if (f && (img || mundo(p.id ? p : {}).join() !== mundo(nuevo).join())) {
+      const F = await import('../foto.js')
+      const b = await F.empacaGota(img || foto(f), nuevo)
+      const ruta = `${p.id || 'nuevo'}-${nuevaLlave().slice(0, 8)}-g.${b.type === 'image/webp' ? 'webp' : 'png'}`
+      await subeFoto(ruta, b)
+      f = { ...f, gota: ruta }
+    }
     return rpc('guardar_perfume', { p: { ...(p.id ? { id: p.id } : {}), nombre: d.nombre, casa: d.casa, concentracion: d.concentracion, para: d.para, momento: d.momento, familias: d.familias, notas: d.notas, muestra: d.muestra, color, color_origen: d.color_origen, vivo: d.vivo, foto: f, activo: d.activo, precios: { 3: d.precios[3] || null, 5: d.precios[5] || null, 10: d.precios[10] || null } } })
   }, [d, img, color, p.id]))
   const listo = async () => {
@@ -116,7 +125,7 @@ function Perfume({ p, cierra }) {
   const u = img || foto(d.foto)
   return (
     <Hoja llena titulo={nuevo ? 'Un perfume nuevo' : p.nombre} bajo={nuevo ? 'Empieza por la foto, lo demás se llena rápido.' : undefined} cierra={cierra} pie={<>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} disabled={d.nombre.trim().length < 2} onClick={listo}>{va ? 'Guardando…' : nuevo ? 'Agregarlo a mi página' : 'Guardar'}</Boton></>}>
-      <Suspense fallback={<div className="cuadro-carga" style={{ aspectRatio: '1.35' }} />}><Vista nombre={d.nombre} casa={d.casa} color={color} imagen={u} mm={Number(d.mm) || 108} /></Suspense>
+      <Suspense fallback={<div className="cuadro-carga" style={{ aspectRatio: '1.35' }} />}><Vista nombre={d.nombre} casa={d.casa} color={color} imagen={u} muestra={d.muestra} vivo={d.vivo} /></Suspense>
       <div className="fila"><Boton tipo="chica" icono="camara" va={!!dice && dice.endsWith('…')} onClick={() => entrada.current.click()}>{u ? 'Cambiar la foto' : 'Subir una foto'}</Boton><span className="chico crece" role="status">{dice || (!u ? 'El frasco solo, de frente y contra una pared lisa.' : '')}</span><input ref={entrada} type="file" accept="image/*" hidden onChange={(e) => { nuevaFoto(e.target.files[0]); e.target.value = '' }} /></div>
       {malF && <p className="aviso mal" role="alert">{malF}</p>}
 

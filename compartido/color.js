@@ -74,6 +74,7 @@ export function tonos(muestra, blanco) {
 /** El color del mundo de un perfume: la gota donde vive y su cuarto. Es el de su líquido; si nadie lo ha visto porque el
     frasco es opaco, se usa el del frasco, y si el frasco es negro o gris se queda en ámbar. */
 export function mundo(p) {
+  if (!p?.color) return tonos(p?.muestra || AMBAR)
   const conocido = p.muestra && p.muestra.toLowerCase() !== AMBAR
   if (conocido || !esHex(p.vivo)) return p.color
   const [L, C] = aOklch(lineal(p.vivo))

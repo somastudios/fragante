@@ -101,6 +101,8 @@ header nav { display: flex; align-items: center; gap: 2px; margin-right: -4px; }
 #inicio { height: 640svh; }
 #inicio .toma { position: sticky; top: 0; height: 100vh; height: 100lvh; }
 .sin-agua #inicio, .sin-viaje #inicio { height: auto; }
+.q-frasco { position: absolute; right: -4vw; top: 38%; width: auto; height: 44svh; }
+.sin-agua .portada { z-index: 1; }
 .portada { position: absolute; inset: 0 0 auto; height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: calc(24px + 15svh) var(--margen) calc(26px + env(safe-area-inset-bottom, 0px)); color: var(--marfil); }
 h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-spacing: -0.02em; max-width: 6.4em; margin-left: -0.03em; }
 #titulo, #t-final { color: transparent; } /* las pinta el lienzo, adentro del perfume */
@@ -131,7 +133,7 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
   var(--cal) url(/mundo/pared.webp) 0 0 / 760px; }
 .pared h2 { font-size: clamp(54px, 16vw, 150px); line-height: 0.86; letter-spacing: -0.02em; margin-left: -0.02em; }
 .pared section { position: relative; }
-.bajada { margin-top: 16px; max-width: 24em; font-size: 20px; line-height: 1.35; }
+.bajada { text-wrap: balance; margin-top: 16px; max-width: 24em; font-size: 20px; line-height: 1.35; }
 
 /* esto es un decant: se arma con el dedo */
 #decant { height: 330svh; }
@@ -212,6 +214,7 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 @keyframes salta-tapa { 0%, 100% { transform: none; opacity: 1; } 18%, 76% { transform: translateY(-60%); opacity: 0; } }
 @keyframes presiona-bomba { 0%, 26%, 70%, 100% { transform: none; } 38%, 54% { transform: translateY(5%); } }
 #cajita .etiqueta { width: 100%; max-width: 540px; margin: 0 auto; }
+#regalo { text-wrap: balance; }
 
 /* ── ¿Cuál traemos? y los completos ── */
 .carrera { display: flex; align-items: flex-end; gap: clamp(4px, 1.6vw, 34px); margin: 18px calc(-1 * var(--margen)) 0; padding: 20px var(--margen) 26px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -229,7 +232,7 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 .carrera .ya span:last-child { text-decoration: underline; text-decoration-color: var(--c0); text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .su-gota { position: absolute; left: 50%; bottom: 150cqw; width: 24cqw; height: 30cqw; border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%; background: linear-gradient(var(--k0), var(--k1)); }
 #traemos, #completos, #dudas-de { padding: 60px var(--margen) 70px; color: #fff3e2; } /* ya se está metiendo el sol */
-.vitrina { display: flex; align-items: flex-end; gap: clamp(8px, 3vw, 40px); margin: 6px calc(-1 * var(--margen)) 0; padding: 40px var(--margen) 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+.vitrina { display: flex; align-items: flex-start; gap: clamp(8px, 3vw, 40px); margin: 6px calc(-1 * var(--margen)) 0; padding: 40px var(--margen) 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
 .vitrina::-webkit-scrollbar { display: none; }
 .vitrina figure { flex: none; width: clamp(176px, 48vw, 250px); scroll-snap-align: center; }
 .vitrina .pie { position: relative; display: grid; grid-template: 100% / 100%; place-items: end center; height: clamp(250px, 66vw, 360px); }
@@ -408,6 +411,15 @@ header, .portada { transition: opacity 0.9s; }
   .c-huele { padding-bottom: 8svh; }
 }
 @media (min-width: 1500px) { #gotas { grid-template-columns: repeat(5, minmax(0, 1fr)); } #gotas li:nth-child(n) { top: 0; } #gotas li:nth-child(even) { top: 96px; } }
+/* el celular acostado: el frasco de un lado y servir del otro */
+@media (max-height: 560px) and (min-width: 560px) and (max-width: 899px) {
+  .c-frente { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(270px, 340px); column-gap: 26px; min-height: 0; }
+  .c-quien { grid-area: 1 / 1; }
+  #c-nombre, #c-nombre.largo { font-size: 34px; }
+  .c-quien p { display: none; }
+  .c-mesa { grid-area: 2 / 1; min-height: 0; margin: 0; }
+  .c-sirve { grid-area: 1 / 2 / 3 / 3; align-self: end; }
+}
 /* celulares chaparros o muy angostos */
 @media (max-height: 660px) and (max-width: 899px) {
   h1 { font-size: 15.4vw; }

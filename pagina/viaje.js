@@ -2,7 +2,7 @@
    Bajar presiona la bomba: te hundes en el perfume, entras por el tubo, subes por el resorte, das vuelta en la boquilla y
    sales rociado a la pared. La película viene de Blender y se mueve con el dedo; el disparo no: ése sale solo, como el de
    verdad. El mismo lienzo se usa al final de la página y en el cuarto de cada perfume. */
-import { $, $$, S, tope, tramo, mix, aprox, enRato } from './estado.js'
+import { $, $$, S, el, tope, tramo, mix, aprox, enRato } from './estado.js'
 import { creaAgua } from '../motor/agua.js'
 import { creaCinta } from '../motor/cinta.js'
 import { calca } from './etiquetas.js'
@@ -51,7 +51,7 @@ export function creaViaje() {
   b.onclick = () => { b.classList.add('ya'); paseo() }
 }
 /** Sin tarjeta de video o con calma: una sola imagen, igual de cuidada. */
-function quieta(toma) { toma.classList.add('quieta') }
+function quieta(toma) { const p = S.v.perfumes[0]; if (p?.foto) toma.append(el('img', { clase: 'q-frasco', src: p.foto.g, alt: '', width: p.foto.w, height: p.foto.h })) }
 
 const letreros = {}
 function poneLetrero(q) {
@@ -69,7 +69,7 @@ export function elFrasco(p = S.v.perfumes[0]) {
   frascoDe = p.id
   const i = new Image()
   i.crossOrigin = 'anonymous'
-  i.onload = () => { if (frascoDe !== p.id) return; A.ponFrasco(i); acomodaFrasco(p); A.frasco.ver = 1 }
+  i.onload = () => { if (frascoDe !== p.id) return; A.ponFrasco(i); acomodaFrasco(p); esta = true; A.despierta() }
   i.onerror = () => { i.onerror = null; i.src = p.foto.g }
   i.src = p.foto.ga || p.foto.g
 }
@@ -86,6 +86,8 @@ function acomodaFrasco(p) {
   }
 }
 let base = { x: 0, y: 0 }
+let esta = false // ya llegó su foto
+let entra = S.calma || S.manual ? 0 : 1 // de 1 a 0: sale a flote desde el fondo
 
 /** Manda el lienzo a donde se necesita. Es uno solo: abrir otro costaría el doble. */
 export function va(a, cont) {
@@ -95,8 +97,8 @@ export function va(a, cont) {
   if (A.lienzo.parentElement !== c) c.prepend(A.lienzo)
   A.mide()
   Object.assign(A.pelicula, { peso: 0 })
-  if (a === 'inicio') { A.cielo = SOMBRA; A.colores(COLOR, true); A.aire = 1; A.frasco.ver = 0; frascoDe = ''; poneLetrero('#titulo'); A.letrero.ver = S.telon; elFrasco(); f = -1 }
-  if (a === 'cuarto') { A.frasco.ver = 0; frascoDe = ''; A.letrero.ver = 0 }
+  if (a === 'inicio') { A.cielo = SOMBRA; A.colores(COLOR, true); A.aire = 1; A.frasco.ver = 0; frascoDe = ''; esta = false; poneLetrero('#titulo'); A.letrero.ver = S.telon; elFrasco(); f = -1 }
+  if (a === 'cuarto') { A.frasco.ver = 0; esta = false; frascoDe = ''; A.letrero.ver = 0 }
   if (a === 'final') { A.cielo = NOCHE; A.colores(COLOR, true); A.aire = 1; A.frasco.ver = 0; poneLetrero('#t-final'); A.letrero.ver = 1 }
 }
 const ve = (q) => !!$(q)?.dataset.ve
@@ -135,8 +137,10 @@ function cadaCuadro(dt) {
   if (!S.llenando) A.nivel(mix(ENTRA, 1.07, tramo(s, 0, 0.6)), false, 14)
   // el frasco flota, y al bajar se queda atrás
   const fr = A.frasco
-  if (!S.calma) { fr.x = base.x + Math.sin(reloj * 0.7) * 3; fr.y = base.y + Math.sin(reloj * 0.95) * 6 + s * H * 0.5 } else fr.y = base.y
-  if (S.telon >= 1) fr.ver = 1 - tramo(s, 0.35, 0.7)
+  if (S.telon <= 0) entra = 1 // la intro la esconde
+  if (S.telon > 0 && esta) entra = Math.max(0, entra - dt * 0.95)
+  if (!S.calma) { fr.x = base.x + Math.sin(reloj * 0.7) * 3; fr.y = base.y + Math.sin(reloj * 0.95) * 6 + s * H * 0.5 + entra ** 2.6 * H * 0.6 } else fr.y = base.y
+  fr.ver = esta && S.telon > 0 ? 1 - tramo(s, 0.35, 0.7) : 0
   if (S.telon >= 1) A.letrero.ver = 1 - tramo(s, 0.12, 0.5)
   if (!cinta?.n) return
   const quiere = enPaso(s)
