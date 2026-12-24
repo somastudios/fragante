@@ -1,8 +1,9 @@
 /* Cinta · una película hecha en Blender que se mueve con el dedo.
-   Todos los cuadros vienen en un solo archivo y en orden de prisa: primero 1 de cada 8, luego los de en medio, y así. Con
+   Todos los cuadros vienen en un solo archivo y en orden de prisa: primero 1 de cada 16, luego los de en medio, y así. Con
    lo que haya llegado ya se puede ver completa, nada más con menos pasos. Los cuadros se abren en otro hilo, y solo los
-   que están cerca de donde va la persona: abiertos pesan mucho. */
-export function creaCinta(url, { cerca = 7, alLlegar } = {}) {
+   que están cerca de donde va la persona: abiertos pesan mucho.
+   Si viene en dos partes, la segunda se baja hasta que `luego` se cumple: con la primera ya se puede recorrer. */
+export function creaCinta(url, { cerca = 7, alLlegar, luego = null } = {}) {
   const C = { n: 0, w: 0, h: 0, llegaron: 0, entera: false, mal: false }
   const blobs = []
   const abiertos = new Map() // cuadro → ImageBitmap
@@ -11,9 +12,10 @@ export function creaCinta(url, { cerca = 7, alLlegar } = {}) {
   let cierra = false
 
   C.lista = (async () => {
-    const r = await fetch(url)
-    if (!r.ok || !r.body) throw new Error('no llegó')
-    const lector = r.body.getReader()
+    let lector = null
+    const pide = async (u) => { const r = await fetch(u); if (!r.ok || !r.body) throw new Error('no llegó'); lector = r.body.getReader() }
+    await pide(url)
+    let falta = !!luego
     let b = new Uint8Array(1 << 16)
     let hay = 0
     let cab = null
@@ -45,7 +47,13 @@ export function creaCinta(url, { cerca = 7, alLlegar } = {}) {
         abre()
         alLlegar?.(C)
       }
-      if (done) break
+      if (done) {
+        if (!falta) break
+        falta = false
+        await luego
+        if (cierra) return
+        await pide(url.replace('.bin', '.2.bin'))
+      }
     }
     C.entera = k === cab?.n
     return C

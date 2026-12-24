@@ -66,6 +66,8 @@ function arma() {
     if (e.key === 'Tab') { const l = $$('button, a[href], [tabindex="0"]', caja).filter((x) => x.offsetParent && !x.disabled); const [a, z] = [l[0], l.at(-1)]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() } }
   })
 }
+/** Se arma en un rato libre: al tocar la primera gota ya nada más se abre. */
+export const preparaCuarto = arma
 const maximo = () => Math.min(10, quedan(P))
 /** Hasta dónde llega el perfume en la pantalla, según lo que queda en su frasco. */
 const altura = (ml = 0) => 0.27 + 0.47 * tope((quedan(P) - ml) / P.frasco, 0, 1)
@@ -171,7 +173,8 @@ function moja(lado) {
     Object.assign(L.frasco, { hunde: 0.72, luz: 1.02, ver: 1 })
     S.enCuarto(0)
   }
-  i.src = p.foto.g
+  i.onerror = () => { i.onerror = null; i.src = p.foto.g }
+  i.src = p.foto.ga || p.foto.g
 }
 function mideFrasco() {
   const img = $('.c-foto img', caja)

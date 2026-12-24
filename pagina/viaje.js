@@ -37,8 +37,10 @@ export function creaViaje() {
   va('inicio')
   // la película se baja cuando la portada ya se ve; con mala red o si la persona pidió calma no se baja
   const c = navigator.connection
+  // con la primera parte ya se puede recorrer; la otra viene en cuanto la persona da la primera seña de que va a bajar
+  const empieza = new Promise((r) => { const e = ['scroll', 'touchstart', 'wheel', 'keydown', 'pointerdown']; const y = () => { e.forEach((x) => removeEventListener(x, y)); r() }; if (scrollY > 40 || S.manual) r(); else e.forEach((x) => addEventListener(x, y, { passive: true })) })
   if (!S.calma && !c?.saveData && !/2g/.test(c?.effectiveType || '')) {
-    const pide = () => { if (!cinta) cinta = creaCinta(`./viaje/${innerWidth > innerHeight ? 'h' : 'v'}.bin`, { alLlegar: () => A.despierta() }) }
+    const pide = () => { if (!cinta) cinta = creaCinta(`./viaje/${innerWidth > innerHeight ? 'h' : 'v'}.bin`, { luego: empieza, alLlegar: () => A.despierta() }) }
     S.manual ? pide() : enRato(pide)
   } else document.documentElement.classList.add('sin-viaje')
   new IntersectionObserver((l) => { for (const e of l) { e.target.dataset.ve = e.isIntersecting ? 1 : ''; decide() } }, { rootMargin: '12% 0px' }).observe($('#inicio'))
@@ -68,7 +70,8 @@ export function elFrasco(p = S.v.perfumes[0]) {
   const i = new Image()
   i.crossOrigin = 'anonymous'
   i.onload = () => { if (frascoDe !== p.id) return; A.ponFrasco(i); acomodaFrasco(p); A.frasco.ver = 1 }
-  i.src = p.foto.g
+  i.onerror = () => { i.onerror = null; i.src = p.foto.g }
+  i.src = p.foto.ga || p.foto.g
 }
 function acomodaFrasco(p) {
   if (!A || !p?.foto) return
@@ -156,6 +159,8 @@ function cadaCuadro(dt) {
   if (d !== dichos) { dichos = d; $$('.dichos li').forEach((l, i) => l.classList.toggle('ve', i === d)) }
 }
 export const enQueCuadro = () => f
+/** A qué altura de la página pasa el disparo. Sin película, nunca. */
+export const alDisparo = () => (A && !document.documentElement.classList.contains('sin-viaje') ? PASO[6][0] * H + 40 : Infinity)
 
 /** Tocar el atomizador: el viaje se hace solo. Cualquier toque lo detiene. */
 export function paseo() {

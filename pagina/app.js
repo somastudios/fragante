@@ -1,10 +1,10 @@
 /* App · el arranque. Primero se ve la página con la última vitrina que conoce; lo de hoy llega después. */
 import { $, $$, S, guardaCajita, leeCajita, delPerfume, enRato } from './estado.js'
 import { SIMULADO, vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
-import { creaViaje, mideViaje, elFrasco, rellena, enQueCuadro } from './viaje.js'
+import { creaViaje, mideViaje, elFrasco, rellena, enQueCuadro, alDisparo } from './viaje.js'
 import { creaDecant } from './decant.js'
 import { creaGotas, refrescaGotas } from './gotas.js'
-import { abre, abierto, estadoDe, refresca, cuandoGuarde, cuandoPregunte, entraYSirve } from './cuarto.js'
+import { abre, abierto, estadoDe, refresca, cuandoGuarde, cuandoPregunte, entraYSirve, preparaCuarto } from './cuarto.js'
 import { creaCajita, pintaCajita, llego, alCambiar } from './cajita.js'
 import { creaCompletos } from './completos.js'
 import { creaTraemos } from './traemos.js'
@@ -72,8 +72,15 @@ S.actualiza = async () => {
 let cual = ''
 const pared = $('.pared')
 const tarde = $('#traemos') // de aquí para abajo ya se está metiendo el sol
-let [deSol, aSol, aNoche] = [0, 0, 0]
-const alSol = () => { const y = scrollY + 40; const c = y < deSol || y > aNoche ? '' : y < aSol ? 'al-sol' : 'de-tarde'; if (c === cual) return; if (cual) raiz.classList.remove(cual); if (c) raiz.classList.add(c); cual = c }
+let [deSol, enCine, aSol, aNoche] = [0, 0, 0, 0]
+const alSol = () => {
+  const y = scrollY + 40
+  const c = y < deSol || y > aNoche ? '' : y < deSol + enCine ? 'al-sol' : y < aSol ? 'al-sol en-pared' : 'de-tarde'
+  if (c === cual) return
+  raiz.classList.remove('al-sol', 'en-pared', 'de-tarde')
+  if (c) raiz.classList.add(...c.split(' '))
+  cual = c
+}
 addEventListener('scroll', alSol, { passive: true })
 
 // ── Botones ───────────────────────────────────────────────────────────────────────────────────
@@ -102,9 +109,12 @@ let antes = [0, 0]
 function mide() {
   mideViaje()
   S.mideDecant?.()
-  deSol = pared.offsetTop
-  aSol = deSol + (tarde.hidden ? $('#completos') : tarde).offsetTop
-  aNoche = deSol + pared.offsetHeight
+  // desde que sales rociado ya es de día, aunque todavía sea la película
+  const top = pared.offsetTop
+  deSol = Math.min(top, alDisparo())
+  enCine = top - deSol
+  aSol = top + (tarde.hidden ? $('#completos') : tarde).offsetTop
+  aNoche = top + pared.offsetHeight
   alSol()
 }
 addEventListener('resize', () => {
@@ -143,6 +153,7 @@ else if (q.get('pedido')) {
 }
 else if (q.get('d')) miDecant(q.get('d'), abre, entraYSirve)
 if (!S.manual) {
+  enRato(preparaCuarto)
   enRato(preparaRepisa)
   S.primera = S.actualiza()
   reintenta(llego)

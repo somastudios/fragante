@@ -53,7 +53,7 @@ main { position: relative; }
 header { position: fixed; z-index: 40; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: calc(9px + env(safe-area-inset-top, 0px)) var(--margen) 0; color: var(--marfil); pointer-events: none; transition: color 0.3s; }
 header::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -26px; background: linear-gradient(rgb(234 219 199 / 0.98) 52%, rgb(234 219 199 / 0)); opacity: 0; transition: opacity 0.3s; }
 header::after { content: ''; position: absolute; z-index: -1; inset: 0 0 -26px; background: linear-gradient(rgb(74 44 104 / 0.94) 46%, rgb(74 44 104 / 0)); opacity: 0; transition: opacity 0.3s; }
-.al-sol header::before, .de-tarde header::after { opacity: 1; }
+.en-pared header::before, .de-tarde header::after { opacity: 1; }
 .en-cuarto header::before, .en-cuarto header::after { opacity: 0; }
 .al-sol header, .en-cuarto header { color: var(--tinta); }
 .huele header { color: var(--marfil); }
@@ -135,7 +135,7 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 
 /* esto es un decant: se arma con el dedo */
 #decant { height: 330svh; }
-.fijo { position: sticky; top: 0; height: 100svh; overflow: clip; padding: calc(24px + 7svh) var(--margen) 0; }
+.fijo { position: sticky; top: 0; height: 100svh; padding: calc(24px + 7svh) var(--margen) 0; }
 #t-decant { position: relative; max-width: 5em; }
 .arma { position: absolute; left: 50%; bottom: -1svh; height: 80svh; aspect-ratio: 651 / 880; translate: -41%; }
 .arma canvas { display: block; width: 100%; height: 100%; -webkit-mask: linear-gradient(#0000, #000 9%); mask: linear-gradient(#0000, #000 9%); }
@@ -201,6 +201,7 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 
 /* ── Tu cajita ── */
 #cajita { display: flex; flex-direction: column; padding: 90px var(--margen) 90px; scroll-margin-top: 0; }
+.puestos, .carrera { content-visibility: auto; contain-intrinsic-size: auto 300px; } /* sus frasquitos no se bajan hasta que se asoman */
 .puestos { position: relative; z-index: 2; display: flex; justify-content: center; align-items: flex-end; gap: clamp(10px, 4vw, 26px); min-height: 236px; margin-bottom: -8px; }
 .puestos button { padding: 0; border: 0; background: none; }
 .puestos .decant { width: clamp(40px, 12.5vw, 54px); filter: drop-shadow(18px 13px 4px rgb(70 82 160 / 0.6)); }

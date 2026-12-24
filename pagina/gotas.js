@@ -14,7 +14,7 @@ export function creaGotas() {
   const caja = $('#gotas')
   caja.replaceChildren(...S.v.perfumes.map((p, i) => {
     const g = suGota(p)
-    const img = g ? el('img', { src: g, alt: '', width: 640, height: 640, loading: i < 4 ? 'eager' : 'lazy', decoding: 'async' }) : el('span', { clase: 'lisa' }, p.foto && el('img', { src: p.foto.c, alt: '', loading: 'lazy' }))
+    const img = g ? el('img', { src: g, alt: '', width: 640, height: 640, loading: 'lazy', decoding: 'async' }) : el('span', { clase: 'lisa' }, p.foto && el('img', { src: p.foto.c, alt: '', loading: 'lazy' }))
     const li = el('li', { 'data-id': p.id, estilo: `--c0:${p.mundo[0]};--c1:${p.mundo[1]};--i:${i % 7}` },
       el('a', { href: '#' + p.id }, el('span', { clase: 'letrero' }, el('b', {}, p.nombre), el('small', {})), el('span', { clase: 'bola' }, img)))
     return li

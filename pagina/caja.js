@@ -1,6 +1,5 @@
 /* Caja · cuando el pedido ya quedó, los frasquitos se acuestan en su papel, baja la tapa y se amarra el moño.
    Las piezas de la caja vienen de Blender, tomadas desde el mismo lugar: por eso embonan. */
-import { ofreceHistoria } from './historia.js'
 import { S, el, dice, delPerfume } from './estado.js'
 import { altoDe, nivelDe } from '../motor/medidas.js'
 import { suena, vibra } from './sonido.js'
@@ -58,4 +57,5 @@ export async function cierraCaja(x, caja) {
     } }, 'Mandar el regalo')))
   }
 }
-export { ofreceHistoria }
+/** La imagen para presumirlo usa el motor grande, que no se baja hasta aquí. */
+export const ofreceHistoria = (...x) => import('./historia.js').then((m) => m.ofreceHistoria(...x)).catch(() => {})
