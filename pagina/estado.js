@@ -73,6 +73,8 @@ export function el(tipo, at = {}, ...hijos) {
   e.append(...hijos.flat().filter((h) => h != null && h !== false))
   return e
 }
+/** Lleva a una parte de la página. Lo que estaba dormido despierta al pasar y puede moverla tantito: se vuelve a cuadrar. */
+export function llevaA(q) { const va = () => $(q).scrollIntoView({ behavior: 'instant' }); va(); requestAnimationFrame(() => requestAnimationFrame(va)) }
 export const avisa = (t) => ($('#avisa').textContent = t)
 let nota, reloj
 /** Un avisito de papel que sube, dice algo y se va. */

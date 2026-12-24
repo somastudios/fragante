@@ -1,7 +1,7 @@
 /* Cuarto · tocas una gota y te mete. Adentro el perfume llega hasta donde de verdad queda en su frasco.
    Rociarlo enseña a qué huele; mantener el botón sirve, y lo que te sirves le baja al frasco.
    El frasquito pasa por: vacio → sirviendo → cerrando → lleno → guardado, o lleno → tirando → vacio. */
-import { $, $$, S, el, foto, num, tope, mix, suave, quedan, guardaCajita, avisa, dice, enRato } from './estado.js'
+import { $, $$, S, el, foto, num, tope, mix, suave, quedan, guardaCajita, avisa, dice, enRato, llevaA } from './estado.js'
 import { TAMAÑOS, pesos, vaCosta, ajusta, dura } from '../compartido/cuentas.js'
 import { lineal, aSrgb } from '../compartido/color.js'
 import { AROMAS } from './aromas.js'
@@ -603,7 +603,8 @@ function guarda() {
   vial.animate([{ transform: 'none' }, { transform: 'translateY(8%) scale(1.04, .95)', offset: 0.14 }, { transform: `translate(${dx * 0.35}px, ${dy * 0.72 - 60}px) scale(.62) rotate(-60deg)`, offset: 0.62 }, { transform: `translate(${dx}px, ${dy}px) scale(.08) rotate(-170deg)`, opacity: 1, offset: 0.98 }, { transform: `translate(${dx}px, ${dy}px) scale(.05)`, opacity: 0 }], { duration: 760, easing: 'cubic-bezier(.4,0,.4,1)', fill: 'forwards' }).finished.then(llega)
 }
 function verCajita() {
-  const ir = () => $('#cajita').scrollIntoView({ behavior: 'instant' })
+  alGuardar() // por si el frasquito todavía viene volando
+  const ir = () => llevaA('#cajita')
   desde = null
   if (history.state?.cuarto) { addEventListener('popstate', () => setTimeout(ir, 30), { once: true }); history.back() } else { cierra(); ir() }
 }

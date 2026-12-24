@@ -41,7 +41,11 @@ export function creaGotas() {
   if (f.aromas.length || f.para) ordena(false)
 }
 /** Lejos de la pantalla las 33 no cuentan para nada. Antes se ven un cuadro completas, para que el navegador se aprenda cuánto miden. */
-function duermen() { const c = $('#gotas'); c.classList.remove('duermen'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('duermen'))) }
+function duermen() {
+  const c = $('#gotas')
+  c.classList.remove('duermen')
+  requestAnimationFrame(() => { c.style.containIntrinsicBlockSize = `auto ${c.offsetHeight - parseFloat(getComputedStyle(c).paddingBottom)}px`; requestAnimationFrame(() => c.classList.add('duermen')) })
+}
 export function refrescaGotas() {
   for (const li of $$('#gotas li')) {
     const p = S.v.perfumes.find((x) => x.id === li.dataset.id)

@@ -188,7 +188,7 @@ h1, #t-final { font-size: clamp(54px, 17.3vw, 172px); line-height: 0.93; letter-
 #receta:not(:empty) { padding: 12px 0 6px; }
 #receta b { font-weight: 500; color: #b02f1d; }
 #gotas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; margin: 14px calc(var(--margen) * -1) 0; padding: 0 calc(var(--margen) * 0.65) 92px; }
-#gotas.duermen { content-visibility: auto; contain-intrinsic-size: auto 5400px; }
+#gotas.duermen { content-visibility: auto; }
 #gotas li { position: relative; margin-bottom: 44%; } /* cabe su sombra antes del letrero que sigue */
 #gotas li:nth-child(even) { top: 92px; }
 #gotas a { display: block; text-decoration: none; border-radius: 18px; }

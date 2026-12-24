@@ -1,5 +1,5 @@
 /* App · el arranque. Primero se ve la página con la última vitrina que conoce; lo de hoy llega después. */
-import { $, $$, S, guardaCajita, leeCajita, delPerfume, enRato, dice } from './estado.js'
+import { $, $$, S, guardaCajita, leeCajita, delPerfume, enRato, dice, llevaA } from './estado.js'
 import { SIMULADO, vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
 import { creaViaje, mideViaje, elFrasco, rellena, enQueCuadro, alDisparo } from './viaje.js'
 import { creaDecant } from './decant.js'
@@ -125,7 +125,7 @@ $$('.a-cajita, .marca').forEach((a) => a.addEventListener('click', (e) => {
   if (!abierto()) return
   e.preventDefault()
   const a_ = a.classList.contains('marca') ? '#inicio' : '#cajita'
-  const ir = () => setTimeout(() => $(a_).scrollIntoView({ behavior: 'instant' }), 30)
+  const ir = () => setTimeout(() => llevaA(a_), 30)
   if (history.state?.cuarto) { addEventListener('popstate', ir, { once: true }); history.back() } else ir()
 }))
 addEventListener('keydown', (e) => {
