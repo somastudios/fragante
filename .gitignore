@@ -16,3 +16,4 @@ fotos/
 
 # Lo que sale de las pruebas
 pruebas/salida/
+__pycache__/
