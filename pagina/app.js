@@ -4,7 +4,7 @@ import { SIMULADO, vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
 import { creaViaje, mideViaje, elFrasco, rellena, enQueCuadro } from './viaje.js'
 import { creaDecant } from './decant.js'
 import { creaGotas, refrescaGotas } from './gotas.js'
-import { abre, abierto, refresca, cuandoGuarde, cuandoPregunte, entraYSirve } from './cuarto.js'
+import { abre, abierto, estadoDe, refresca, cuandoGuarde, cuandoPregunte, entraYSirve } from './cuarto.js'
 import { creaCajita, pintaCajita, llego, alCambiar } from './cajita.js'
 import { creaCompletos } from './completos.js'
 import { creaTraemos } from './traemos.js'
@@ -69,11 +69,11 @@ S.actualiza = async () => {
 }
 
 // ── El encabezado: claro adentro del frasco, azul en la pared ─────────────────────────────────
-let sol = false
+let cual = ''
 const pared = $('.pared')
-const tarde = $('#completos') // de aquí para abajo ya no pega el sol
-let [deSol, aSol] = [0, 0]
-const alSol = () => { const y = scrollY + 40; const si = y > deSol && y < aSol; if (si !== sol) raiz.classList.toggle('al-sol', (sol = si)) }
+const tarde = $('#traemos') // de aquí para abajo ya se está metiendo el sol
+let [deSol, aSol, aNoche] = [0, 0, 0]
+const alSol = () => { const y = scrollY + 40; const c = y < deSol || y > aNoche ? '' : y < aSol ? 'al-sol' : 'de-tarde'; if (c === cual) return; if (cual) raiz.classList.remove(cual); if (c) raiz.classList.add(c); cual = c }
 addEventListener('scroll', alSol, { passive: true })
 
 // ── Botones ───────────────────────────────────────────────────────────────────────────────────
@@ -103,7 +103,8 @@ function mide() {
   mideViaje()
   S.mideDecant?.()
   deSol = pared.offsetTop
-  aSol = deSol + tarde.offsetTop
+  aSol = deSol + (tarde.hidden ? $('#completos') : tarde).offsetTop
+  aNoche = deSol + pared.offsetHeight
   alSol()
 }
 addEventListener('resize', () => {
@@ -140,11 +141,11 @@ else if (q.get('pedido')) {
   // que recargar no repita el pago
   history.replaceState(null, '', `${location.pathname}?${new URLSearchParams([['pedido', llave], ...(q.has('simulado') ? [['simulado', '']] : [])])}`)
 }
-else if (q.get('d')) miDecant(q.get('d'), entraYSirve)
+else if (q.get('d')) miDecant(q.get('d'), abre, entraYSirve)
 if (!S.manual) {
   enRato(preparaRepisa)
   S.primera = S.actualiza()
   reintenta(llego)
   if ('serviceWorker' in navigator && import.meta.env.PROD && !SIMULADO) navigator.serviceWorker.register('./sw.js').catch(() => {})
 }
-if (S.manual || import.meta.env.DEV) window.F = { S, abre, mide, ensaya, enQueCuadro }
+if (S.manual || import.meta.env.DEV) window.F = { S, abre, mide, ensaya, enQueCuadro, cuarto: estadoDe }

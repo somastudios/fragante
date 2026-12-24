@@ -25,6 +25,7 @@ function arma({ h, pedidos, apartados, escribir, dueno, avisar }) {
     else t.push({ k, que: 'entregar', p, u: 5 })
   }
   for (const x of porPersona(escribir)) t.push({ k: x.k, que: 'escribir', x, u: x.q === 'llego' ? 4 : 7 })
+  for (const g of escribir?.gracias || []) t.push({ k: 'g' + g.id, que: 'gracias', g, u: 4 })
   if (h?.votos_llenos > 0) t.push({ k: 'votos', que: 'votos', n: h.votos_llenos, u: 4 })
   if (h?.sin_nivel > 0) t.push({ k: 'nivel', que: 'nivel', n: h.sin_nivel, u: 8 })
   if (h?.poco?.length) t.push({ k: 'poco', que: 'poco', l: h.poco, u: 9 })
@@ -152,6 +153,16 @@ function Una({ t, di, acaba, ponA, abre, punto }) {
       <div className="t-frascos" aria-hidden="true">{x.cuales.slice(0, 4).map((q) => <Decant key={q.perfume_id} color={q.color} ml={x.q === 'llego' ? 9 : 0.7} tam={q.ml || 10} nombre={q.perfume} />)}</div>
       <p style={{ fontSize: 19 }}>{x.q === 'llego' ? `Ya hay ${x.perfume}.` : `Ya casi se le ${x.cuales.length > 1 ? 'acaban' : 'acaba'} su ${x.perfume}.`}</p>
       <Pie t={t} acaba={acaba}><Escribir tel={x.telefono} que={x.q} x={{ nombre: x.nombre, perfume: x.perfume, ml: x.ml, liga: pagina() }} tipo="pri todo grande" alTocar={() => { setTimeout(() => acaba(t), 500); Promise.all(x.cuales.map((q) => rpc('ya_le_escribi', { p_cliente: x.cliente_id, p_que: x.q, p_perfume: q.perfume_id }))).then(() => refresca('panel_hoy', 'panel_escribir')).catch(() => {}) }}>Escribirle</Escribir></Pie>
+    </>
+  }
+  if (t.que === 'gracias') {
+    const { g } = t
+    return <>
+      <p className="etiq">Te trajo un cliente</p>
+      <h2 className="titulo">Dale las gracias a {pila(g.nombre)}</h2>
+      <div className="t-frascos" aria-hidden="true"><Decant color={g.color} ml={4} tam={5} nombre={g.perfume} /></div>
+      <p style={{ fontSize: 18 }}>Alguien escaneó su decant, le gustó y ya te compró {g.perfume}. Le toca {g.pct} % menos.</p>
+      <Pie t={t} acaba={acaba}><Escribir tel={g.telefono} que="gracias" x={{ nombre: g.nombre, perfume: g.perfume, premio: `${g.pct} % menos`, codigo: g.codigo }} tipo="pri todo grande" alTocar={() => { setTimeout(() => acaba(t), 500); rpc('ya_di_gracias', { p_id: g.id }).then(() => refresca('panel_escribir')).catch(() => {}) }}>Mandarle su código</Escribir></Pie>
     </>
   }
   const [titulo, dice, boton, a] = {

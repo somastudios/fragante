@@ -1,5 +1,5 @@
 /* Aparte · una etiqueta que se despega y se pone enfrente: preguntas, regalos y seguimiento. */
-import { $, S, el, delPerfume, dice, num, abreHoja, cierraHoja } from './estado.js'
+import { $, S, el, delPerfume, dice, num, abreHoja, cierraHoja, guarda, lee } from './estado.js'
 import { liga, soloDiez, pesos } from '../compartido/cuentas.js'
 import { rpc, Falla } from './tienda.js'
 import { suena } from './sonido.js'
@@ -10,7 +10,7 @@ export function abreAparte(titulo, cosas) {
   let alCerrar = () => {}
   const fin = () => { d.removeEventListener('close', fin); alCerrar() }
   d.replaceChildren(el('div', { clase: 'etiqueta' }, el('button', { clase: 'cierra', type: 'button', 'aria-label': 'Cerrar', onclick: () => d.close() }, '×'), titulo && el('h2', {}, titulo), cosas))
-  d.onclick = (e) => e.target === d && d.close()
+  d.onclick = (e) => { if (e.target === d) d.close() } // con llaves: si regresa false, el navegador ya no manda el formulario
   d.addEventListener('close', fin)
   abreHoja(d)
   suena.papel()
@@ -77,16 +77,29 @@ export function buscan(texto = '') {
   const a = abreAparte('¿Cuál buscas?', f)
   $('input', f).focus()
 }
-/** Quien escanea la etiqueta de su decant: cuánto le ha de quedar y otro igual a un toque. */
-export async function miDecant(ficha, alServir) {
+/** Alguien escaneó la etiqueta de un decant. Puede ser su dueño, o alguien que le preguntó «¿qué traes?»: los dos tienen a
+    dónde ir. Si es el segundo y compra, el negocio le puede dar las gracias a quien lo presumió. */
+export async function miDecant(ficha, abre, sirve) {
   let d
   try { d = await rpc('mi_decant', { p_ficha: ficha }) } catch { return }
   const p = d && delPerfume(d.perfume_id)
   if (!p) return dice('No reconocimos esa etiqueta.')
   const dias = Math.max(0, (Date.now() - new Date(d.servido_en)) / 864e5)
   const resta = Math.max(0, d.ml - dias / 3.2)
+  const suyo = lee('fragante-mios')?.includes(ficha)
+  const trae = S.v.promos.trae
+  const mio = () => {
+    guarda('fragante-mios', [...new Set([ficha, ...(lee('fragante-mios') || [])])].slice(0, 20))
+    a.cierra()
+    const b = abreAparte(p.nombre, el('div', {},
+      el('p', {}, resta < 0.3 ? `Te servimos ${d.ml} ml hace ${num(Math.round(dias))} días, ya se te ha de haber acabado.` : `Te servimos ${d.ml} ml hace ${num(Math.round(dias))} días, te han de quedar como ${num(resta, 1)}.`),
+      trae ? el('p', { clase: 'aviso-trae' }, `Cuando te pregunten «¿qué traes?», enséñales este código. Si alguien lo escanea y compra, te toca ${trae} % menos.`) : null,
+      el('button', { clase: 'boton', type: 'button', onclick: () => { b.cierra(); sirve(p, d.ml) } }, `Servirme otro de ${d.ml} ml`),
+      p.precios ? el('p', { clase: 'chico', estilo: 'margin-top:12px' }, `Cuesta ${pesos(p.precios[d.ml])}.`) : null))
+  }
   const a = abreAparte(p.nombre, el('div', {},
-    el('p', {}, resta < 0.3 ? `Te servimos ${d.ml} ml hace ${num(Math.round(dias))} días, ya se te ha de haber acabado.` : `Te servimos ${d.ml} ml hace ${num(Math.round(dias))} días, te han de quedar como ${num(resta, 1)}.`),
-    el('button', { clase: 'boton', type: 'button', onclick: () => { a.cierra(); alServir(p, d.ml) } }, `Servirme otro de ${d.ml} ml`),
-    p.precios ? el('p', { clase: 'chico', estilo: 'margin-top:10px' }, `Cuesta ${pesos(p.precios[d.ml])}.`) : null))
+    el('p', {}, `Eso es lo que trae: ${p.nombre}, de ${p.casa}.`),
+    el('button', { clase: 'boton', type: 'button', onclick: () => { if (!suyo) guarda('fragante-trajo', { ficha, vence: Date.now() + 30 * 864e5 }); a.cierra(); abre(p, null, { salta: false }) } }, 'Quiero uno igual'),
+    el('button', { clase: 'liga', type: 'button', onclick: mio }, 'Es mío')))
+  if (suyo) mio()
 }

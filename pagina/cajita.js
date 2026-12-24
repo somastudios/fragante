@@ -246,6 +246,9 @@ async function exito(x) {
   avisa(`Listo, tu pedido es el ${x.folio}.`)
   suena.listo()
   vibra([12, 40, 12])
+  // si llegó porque alguien le enseñó su decant, se le reconoce a quien lo trajo
+  const trajo = lee('fragante-trajo')
+  if (trajo?.vence > Date.now()) rpc('vengo_de', { p_llave: x.llave, p_ficha: trajo.ficha }).then(() => guarda('fragante-trajo', null), () => {})
   D.llave = null
   Object.assign(D, { esRegalo: false, para: '', de: '', mensaje: '' })
   const n = hoja('listo', el('div', {},

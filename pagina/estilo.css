@@ -51,6 +51,10 @@ main { position: relative; }
 
 /* ── Arriba: marfil adentro del frasco, azul en la pared ── */
 header { position: fixed; z-index: 40; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: calc(9px + env(safe-area-inset-top, 0px)) var(--margen) 0; color: var(--marfil); pointer-events: none; transition: color 0.3s; }
+header::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -26px; background: linear-gradient(rgb(234 219 199 / 0.98) 52%, rgb(234 219 199 / 0)); opacity: 0; transition: opacity 0.3s; }
+header::after { content: ''; position: absolute; z-index: -1; inset: 0 0 -26px; background: linear-gradient(rgb(74 44 104 / 0.94) 46%, rgb(74 44 104 / 0)); opacity: 0; transition: opacity 0.3s; }
+.al-sol header::before, .de-tarde header::after { opacity: 1; }
+.en-cuarto header::before, .en-cuarto header::after { opacity: 0; }
 .al-sol header, .en-cuarto header { color: var(--tinta); }
 .huele header { color: var(--marfil); }
 header a, header button { pointer-events: auto; }
@@ -168,9 +172,9 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 #receta:not(:empty) { padding: 12px 0 6px; }
 #receta b { font-weight: 500; color: #b02f1d; }
 #gotas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; margin: 14px calc(var(--margen) * -0.35) 0; }
-#gotas li { position: relative; margin-bottom: 58px; }
+#gotas li { position: relative; margin-bottom: 44%; } /* cabe su sombra antes del letrero que sigue */
 #gotas li:nth-child(even) { top: 92px; }
-#gotas a { display: block; text-decoration: none; }
+#gotas a { display: block; text-decoration: none; border-radius: 18px; }
 .letrero { display: flex; flex-direction: column; justify-content: flex-end; min-height: 74px; padding: 0 8px 8px 10px; }
 .letrero b { font: italic 500 clamp(23px, 6.4vw, 30px)/0.95 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
 .letrero small { margin-top: 4px; font-size: 16px; line-height: 1.2; }
@@ -183,7 +187,7 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 .acabo .bola { opacity: 0.55; }
 .lisa { position: absolute; inset: 3%; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 28% 24%, #fff 0 4%, #fff0 9%), radial-gradient(circle at 60% 64%, var(--c0) 30%, var(--c1) 100%); box-shadow: 34px 30px 14px -6px rgb(70 82 160 / 0.85); }
 .lisa img { position: static; width: auto; height: 74%; max-width: 70%; object-fit: contain; }
-#gotas .mero { grid-column: 1 / -1; top: 0; width: 82%; margin-bottom: 96px; }
+#gotas .mero { grid-column: 1 / -1; top: 0; width: 80%; margin-bottom: 34%; }
 #gotas .mero .letrero b { font-size: clamp(40px, 11vw, 64px); }
 #gotas .mero .letrero small { font-size: 18px; }
 #gotas .mero ~ li:nth-child(odd) { top: 92px; }
@@ -192,7 +196,7 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 @supports (animation-timeline: view()) { #gotas:not(.ordenada) li { animation: brota linear both; animation-timeline: view(); animation-range: entry -6% entry 72%; } }
 .por-asomar li { opacity: 0; transform: translateY(60px) scale(0.6); }
 .por-asomar li.ya { opacity: 1; transform: none; transition: transform 0.8s var(--pesa), opacity 0.4s; }
-.no-esta { margin-top: 74px; font-size: 20px; }
+.no-esta { margin-top: 40px; font-size: 20px; }
 .no-esta .liga { font-weight: 600; }
 
 /* ── Tu cajita ── */
@@ -373,7 +377,7 @@ header, .portada { transition: opacity 0.9s; }
   .portada { padding-top: min(19svh, 200px); padding-bottom: clamp(30px, 6svh, 56px); }
   h1, #t-final { font-size: clamp(84px, min(12.4vw, 20svh), 200px); }
   .pared h2 { font-size: clamp(90px, 9.4vw, 158px); }
-  .bajada { font-size: 23px; }
+  .bajada { margin-top: 26px; font-size: 23px; }
   .dichos li { padding-bottom: 74px; padding-right: 40vw; }
   #presiona .bomba { width: 92px; }
   .arma { left: 62%; bottom: 0; height: 96svh; }
@@ -386,7 +390,7 @@ header, .portada { transition: opacity 0.9s; }
   #gotas { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 3.4vw; margin-inline: 0; }
   #gotas li, #gotas li:nth-child(even), #gotas .mero ~ li:nth-child(odd), #gotas .mero ~ li:nth-child(even) { top: 0; }
   #gotas li:nth-child(4n + 2), #gotas li:nth-child(4n + 4) { top: 96px; }
-  #gotas .mero { grid-column: span 2; grid-row: span 2; width: 100%; margin-bottom: 0; }
+  #gotas .mero { grid-column: span 2; grid-row: span 2; width: 88%; margin-bottom: 0; }
   #cajita { flex-direction: row-reverse; justify-content: center; align-items: flex-end; gap: 6vw; }
   #cajita .etiqueta { margin: 0; }
   .puestos { flex: 0 1 420px; margin-bottom: 40px; }

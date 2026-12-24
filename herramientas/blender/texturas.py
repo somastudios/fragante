@@ -1,5 +1,5 @@
-"""Texturas hechas a mano con números: el encalado de la pared, la luz que cruza el frasco, la que se cuela por el tubo, el
-adentro del perfume y la mancha de luz que deja una gota al sol. Todas las que se repiten dan la vuelta sin costura.
+"""Texturas hechas a mano con números: el encalado de la pared, la luz que cruza el frasco y el adentro del perfume. Todas las
+que se repiten dan la vuelta sin costura.
 
    python texturas.py <carpeta> [publico/mundo]   la segunda es para las que usa la página"""
 import os, sys
@@ -38,26 +38,15 @@ def adentro(g, N=1024):
     """R: la luz que baja en rayos y se pierde en lo hondo. G: la red de brillos que hace el agua. B: polvo y burbujas fuera de foco."""
     y = np.linspace(0, 1, N)[:, None]; rayos = ruido(g, N, N, 1.2, 9, .7, -9); rayos = np.clip(rayos * .16 + .5, 0, 1)
     R = np.clip((1 - y) ** .8 * .62 + rayos * (1 - y) ** 1.1 * .42 + ruido(g, N, N, 2, 2, .8) * .03, 0, 1)
-    n, m = ruido(g, N, N, 5, 5, .5), ruido(g, N, N, 8, 8, .5); G = np.clip(red(n + .35 * m, 1.9, 3.) * .8 + red(m, 2.2, 3.) * .35, 0, 1)
+    n, m = ruido(g, N, N, 3.4, 3.4, .5), ruido(g, N, N, 5.5, 5.5, .5); G = red(n + .35 * m, 1.25, 2.4) * .8 + red(m, 1.5, 2.6) * .32; F = np.fft.rfft2(G); y_, x_ = np.fft.fftfreq(N)[:, None], np.fft.rfftfreq(N)[None]; G = np.clip(np.fft.irfft2(F * np.exp(-2 * (np.pi * 2.6) ** 2 * (x_ ** 2 + y_ ** 2)), s=(N, N)), 0, 1)
     B = np.zeros((N, N)); yy, xx = np.mgrid[0:N, 0:N]
     for _ in range(90):
         r = g.choice([3, 4, 6, 9, 14, 20], p=[.3, .25, .2, .12, .08, .05]); a, b = g.integers(0, N, 2); dx = (xx - a + N / 2) % N - N / 2; dy = (yy - b + N / 2) % N - N / 2; q = np.hypot(dx, dy) / r; B += np.clip((1.05 - q) * 5, 0, 1) * (.35 + .65 * np.clip(q, 0, 1) ** 4) * g.uniform(.15, .8) * (4 / r) ** .6
     return np.stack([R, G, np.clip(B, 0, 1)], -1)
-
-def mancha(g, N=512, rayos=5_000_000):
-    """La luz de una gota al sol, trazada rayo por rayo: entran paralelos, el perfume los dobla y se juntan en la pared."""
-    x, y = g.uniform(-1, 1, rayos), g.uniform(-1, 1, rayos); s = x * x + y * y < .985; x, y = x[s], y[s]; z = np.sqrt(1 - x * x - y * y)
-    n = np.stack([x, y, z], -1); n += np.stack([.030 * np.sin(5 * y + 2 * x), .035 * np.sin(4 * x - 3 * y + 1), 0 * z], -1); n /= np.linalg.norm(n, axis=1)[:, None]
-    d = np.array([-.34, .30, -1.]); d /= np.linalg.norm(d); ior = 1.36
-    def dobla(d, n, e): c = -(d * n).sum(-1); k = 1 - e * e * (1 - c * c); return e * d + (e * c - np.sqrt(np.maximum(k, 0)))[:, None] * n, k > 0
-    p = np.stack([x, y, z], -1); d1, _ = dobla(np.broadcast_to(d, p.shape), n, 1 / ior); t = -2 * (p * d1).sum(-1); q = p + d1 * t[:, None]; d2, bien = dobla(d1, -q / np.linalg.norm(q, axis=1)[:, None], ior)
-    t = (-2.3 - q[:, 2]) / d2[:, 2]; w = q + d2 * t[:, None]; w = w[bien & (t > 0)]; H, _, _ = np.histogram2d(-w[:, 1], w[:, 0], bins=N, range=[[-2.7, 1.3], [-2.9, 1.1]]); H = H / np.percentile(H[H > 0], 97)
-    im = Image.fromarray(np.clip(H * 90, 0, 255).astype('uint8')); from PIL import ImageFilter; a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.2)), float) / 255; b = np.asarray(im.filter(ImageFilter.GaussianBlur(9)), float) / 255; return np.clip(a * .8 + b * .6, 0, 1)
 
 if __name__ == '__main__':
     sale = sys.argv[1]; os.makedirs(sale, exist_ok=True); g = np.random.default_rng(8)
     h = encalado(g); Image.fromarray((h * 65535).astype('uint16')).save(f'{sale}/encalado.png'); guarda(f'{sale}/vidriera.png', srgb(vidriera(g)))
     if len(sys.argv) > 2:
         w = sys.argv[2]; os.makedirs(w, exist_ok=True); guarda(f'{w}/adentro.webp', adentro(g), quality=78, method=6)
-        m = mancha(g); guarda(f'{sale}/mancha.png', m); a = np.zeros((*m.shape, 4)); a[..., :3] = 1; a[..., 3] = m; guarda(f'{w}/mancha.webp', a, quality=60, method=6)
     print({f: os.path.getsize(os.path.join(sale, f)) // 1024 for f in os.listdir(sale)})

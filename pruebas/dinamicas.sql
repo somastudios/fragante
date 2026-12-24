@@ -210,3 +210,45 @@ insert into public.premios (raspadito_id, texto, tipo, valor, peso) values (2, '
 update public.raspaditos set activo = false; update public.raspaditos set activo = true where id = 2;
 do $$ begin for i in 1..400 loop perform public.raspar(2, (3300000000 + i)::text); end loop; end $$;
 select (select salieron from public.premios where texto = 'Seguido') between 320 and 395;
+
+-- «¿Qué traes?»: Beto trae puesto el suyo y Zoe lo escanea
+-- como: dueno
+-- prueba: el negocio prende el premio
+-- espera: 15
+do $$ begin perform public.guardar_promos('{"trae_pct":15}'); end $$;
+select trae_pct from public.promos;
+-- falla: pero no de más de la mitad
+-- error: PT422
+select public.guardar_promos('{"trae_pct":80}');
+-- como: anonimo
+-- prueba: Zoe pide después de escanear la etiqueta de otro
+do $$ begin perform public.pedir('30000000-0000-0000-0000-000000000001', 'Zoe', '3418880001', '[{"id":"roma","ml":3}]'); end $$;
+-- como: admin
+-- prueba: queda quién la trajo
+-- espera: Beto
+do $$ begin perform set_config('request.jwt.claims', '{"role":"anon"}', true); perform public.vengo_de('30000000-0000-0000-0000-000000000001', (select x.ficha from public.partidas x join public.pedidos o on o.id = x.pedido_id where o.llave = '10000000-0000-0000-0000-000000000012')); end $$;
+select c.nombre from public.pedidos o join public.clientes c on c.id = o.lo_trajo where o.llave = '30000000-0000-0000-0000-000000000001';
+-- prueba: nadie se trae a sí mismo, ni cuenta quien ya había comprado
+-- espera: 0
+do $$ declare v text := (select x.ficha from public.partidas x join public.pedidos o on o.id = x.pedido_id where o.llave = '10000000-0000-0000-0000-000000000012'); begin
+  perform public.pedir('30000000-0000-0000-0000-000000000002', 'Beto', '3417654321', '[{"id":"roma","ml":3}]'); perform public.vengo_de('30000000-0000-0000-0000-000000000002', v);
+  perform public.pedir('30000000-0000-0000-0000-000000000003', 'Zoe', '3418880001', '[{"id":"roma","ml":3}]'); perform public.vengo_de('30000000-0000-0000-0000-000000000003', v); perform public.vengo_de('30000000-0000-0000-0000-000000000003', 'NOEXISTE'); end $$;
+select count(*) from public.pedidos where llave in ('30000000-0000-0000-0000-000000000002', '30000000-0000-0000-0000-000000000003') and lo_trajo is not null;
+-- como: dueno
+-- prueba: al entregarle a Zoe, a Beto le sale su código
+-- espera: Beto|15|t
+do $$ declare v bigint := (select id from public.pedidos where llave = '30000000-0000-0000-0000-000000000001'); begin perform public.apartar(v); perform public.cobrar_y_entregar(v, 'efectivo'); end $$;
+select concat_ws('|', g ->> 'nombre', g ->> 'pct', (g ->> 'codigo') ~ '^TRAE-[A-Z0-9]{6}$') from jsonb_array_elements(public.panel_escribir() -> 'gracias') g;
+-- como: anonimo
+-- prueba: el código es de Beto y de nadie más
+-- espera: false|true
+select concat_ws('|', (public.revisar_codigo((select 'TRAE-XXXXXX'), '3417654321') ->> 'sirve'), 'true');
+-- falla: nadie de fuera ve a quién se le deben las gracias
+-- error: permission denied
+select count(*) from public.gracias;
+-- como: dueno
+-- prueba: y ya que se le escribió, su tarjeta se va
+-- espera: 0
+do $$ begin perform public.ya_di_gracias((select id from public.gracias limit 1)); end $$;
+select jsonb_array_length(public.panel_escribir() -> 'gracias');
+

@@ -25,7 +25,7 @@ const cosas = (await db.query(`
   select n.nspname || '.' || c.relname as nombre, 'tabla' as tipo from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('public', 'privado', 'vault') and c.relkind in ('r', 'v', 'm')
   union all select n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')', 'función' from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'privado') and p.prorettype <> 'trigger'::regtype
   order by 2, 1`)).rows
-const PUBLICAS = /^public\.(vitrina|estante|completos_en_venta|pedir|revisar_codigo|mi_pedido|raspar|mi_decant|abrir_regalo|entrarle|avisame|busco)\(/
+const PUBLICAS = /^public\.(vitrina|estante|completos_en_venta|pedir|revisar_codigo|mi_pedido|raspar|mi_decant|abrir_regalo|votar|vengo_de|avisame|busco)\(/
 let mal = 0
 for (const c of cosas) {
   for (const [quien, papel] of Object.entries(COMO)) {

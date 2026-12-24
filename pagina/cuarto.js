@@ -41,7 +41,7 @@ function arma() {
         (q.cuenta = el('p', { clase: 'c-cuenta', 'aria-hidden': 'true' }, el('b'), el('span'))),
         (q.escala = el('div', { clase: 'escala', role: 'group' }, TAMAÑOS.map((t) => boton({ 'data-ml': t, onclick: () => empieza(t) }, el('b', {}, `${t} ml`), el('span'))))),
         (q.sirve = boton({ clase: 'boton sirve' }, el('i'), el('span', {}, 'Mantén para servir'))),
-        (q.listo = el('div', { clase: 'listo', hidden: true }, (q.guarda = boton({ clase: 'boton', onclick: guarda }, 'Guardar en cajita')), (q.vacia = boton({ clase: 'liga', onclick: () => tira() }, 'Vaciar')))),
+        (q.listo = el('div', { clase: 'listo', hidden: true }, (q.guarda = boton({ clase: 'boton' }, 'Guardar en cajita')), (q.vacia = boton({ clase: 'liga' }, 'Vaciar')))),
         (q.dice = el('p', { clase: 'c-dice' })))),
     (q.mas = el('div', { clase: 'c-mas' })))
   piezas = q
@@ -276,7 +276,7 @@ const fases = () => [['Al inicio', 'salida'], ['Después', 'corazon'], ['Al fina
 }).filter((x) => x.l.length)
 function preparaNube() {
   if (S.calma || !piezas) return
-  if (!nube) nube = creaNube(piezas.nube, { cuantas: S.conDedo ? 7000 : 11000 })
+  if (!nube) nube = creaNube(piezas.nube, { cuantas: S.conDedo ? 10000 : 16000 })
   nube?.prepara([...new Set(fases().flatMap((x) => x.formas.map((a) => `./aromas/${a.id}.webp`)))])
 }
 const espera = (yo, seg) => new Promise((r) => { const t = setTimeout(() => { sigue = null; r(oliendo === yo) }, seg * 1000); sigue = () => { clearTimeout(t); sigue = null; r(oliendo === yo) } })
@@ -471,6 +471,7 @@ function verCajita() {
   desde = null
   if (history.state?.cuarto) { addEventListener('popstate', () => setTimeout(ir, 30), { once: true }); history.back() } else { cierra(); ir() }
 }
+export const estadoDe = () => ({ ...f, id: P?.id })
 export const abierto = () => (caja.hidden ? null : P)
 /** Para quien llega de la etiqueta de su decant: entra y se lo sirve. */
 export const entraYSirve = async (p, ml) => { await abre(p); setTimeout(() => empieza(ml), 1100) }

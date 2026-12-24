@@ -73,8 +73,8 @@ function Privacidad({ v, cierra }) {
   const [t, pon] = useState(v.privacidad || '')
   return <Guarda titulo="Aviso de privacidad" bajo="Lo ve quien toca «Tus datos» o «Qué hacemos con tus datos» en tu página." cierra={cierra} valores={{ privacidad: t }}><Campo largo t="Qué dice" rows={14} style={{ minHeight: 340 }} value={t} maxLength={3000} onChange={(e) => pon(e.target.value)} ayuda="Tiene que decir quién eres, qué guardas, para qué y cómo pedir que lo borres. Si lo cambias, que siga siendo verdad." /></Guarda>
 }
-const MENSAJES = [['confirmar', 'Al apartar un pedido', ['nombre', 'folio', 'cosas', 'total']], ['cobrar', 'Para cobrar lo que falta', ['nombre', 'folio', 'saldo', 'total']], ['acabando', 'Cuando se le está acabando', ['nombre', 'perfume', 'ml']], ['llego', 'Cuando llega el que esperaba', ['nombre', 'perfume']], ['junta', 'Cuando se junta la vaquita', ['nombre', 'perfume', 'ml', 'total']]]
-const EJ = { nombre: 'Ana', folio: '12', cosas: 'Le Male Elixir, 5 ml', total: '$150', saldo: '$150', perfume: 'Le Male Elixir', ml: '5' }
+const MENSAJES = [['confirmar', 'Al apartar un pedido', ['nombre', 'folio', 'cosas', 'total']], ['cobrar', 'Para cobrar lo que falta', ['nombre', 'folio', 'saldo', 'total']], ['acabando', 'Cuando se le está acabando', ['nombre', 'perfume', 'ml']], ['llego', 'Cuando llega el que esperaba', ['nombre', 'perfume']], ['gracias', 'A quien te trajo un cliente', ['nombre', 'perfume', 'premio', 'codigo']]]
+const EJ = { nombre: 'Ana', folio: '12', cosas: 'Le Male Elixir, 5 ml', total: '$150', saldo: '$150', perfume: 'Le Male Elixir', ml: '5', premio: '10 % menos', codigo: 'TRAE-8K2M4P' }
 function Mensajes({ v, cierra }) {
   const [d, pon] = useState(v.mensajes)
   return <Guarda titulo="Mensajes" bajo="Lo que está entre llaves se llena solo. Tú siempre los lees antes de mandarlos." dice="Se guardaron tus mensajes." cierra={cierra} valores={{ mensajes: d }}>

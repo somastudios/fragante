@@ -27,9 +27,9 @@ void main(){
   if(den>0.){
     vec3 l=vec3(0.);
     if(uFi.x<1.){
-      vec3 m=texture(uAd,vec2(u.x*.72+.14,1.-u.y)).rgb; float red=texture(uAd,vec2(u.x*1.1+uT*.006,u.y*.62-uT*.011)).g*texture(uAd,vec2(u.x*.8-uT*.008,u.y*.5+uT*.007)+.37).g;
+      vec3 m=texture(uAd,vec2(u.x*.72+.14,clamp(1.-u.y,.004,.996))).rgb; float red=texture(uAd,vec2(u.x*1.1+uT*.006,u.y*.62-uT*.011)).g*texture(uAd,vec2(u.x*.8-uT*.008,u.y*.5+uT*.007)+.37).g;
       float h=clamp(d/uR.y,0.,1.); float lu=m.r*.90+.16*exp(-h*9.)+red*(.95-.6*h);
-      l=tinte(lu)+uC0*red*.55*(1.-h)+vec3(1.,.95,.88)*m.b*.10;
+      l=tinte(lu)+uC0*red*.55*(1.-h)+vec3(1.,.95,.88)*m.b*.07;
     }
     if(uFi.x>0.){ vec2 f=(vec2(u.x,1.-u.y)-.5)*uFi.zw+.5; vec3 a=texture(uA,f).rgb; if(uFi.y>.004) a=mix(a,texture(uB,f).rgb,uFi.y); l=mix(l,a,uFi.x); }
     // el borde de la ola: una línea de luz y el grueso del perfume visto de canto

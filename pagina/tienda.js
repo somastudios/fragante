@@ -67,7 +67,7 @@ function acomoda(v) {
         : { g: publica(p.foto.g), c: publica(p.foto.c || p.foto.g), gota: p.foto.gota ? publica(p.foto.gota) : null }) },
     })),
     completos: (v.completos || []).map((c) => ({ ...c, precio: c.centavos && p$(c.centavos), anticipo: c.anticipo_centavos && p$(c.anticipo_centavos) })),
-    promos: { regaloDesde: { monto: p$(v.promos.regalo_desde_centavos), regalo: v.promos.regalo_desde }, dosDeDiez: { descuento: v.promos.dos_de_diez_pct }, tresDeDiez: { regalo: v.promos.tres_de_diez }, anticipo: v.promos.anticipo_pct },
+    promos: { regaloDesde: { monto: p$(v.promos.regalo_desde_centavos), regalo: v.promos.regalo_desde }, dosDeDiez: { descuento: v.promos.dos_de_diez_pct }, tresDeDiez: { regalo: v.promos.tres_de_diez }, anticipo: v.promos.anticipo_pct, trae: v.promos.trae_pct || 0 },
     vaquitas: (v.vaquitas || []).map((q) => ({ ...q, porMl: p$(q.centavos_por_ml) })),
   }
 }

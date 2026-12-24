@@ -44,7 +44,7 @@ export default function Dinamicas() {
 
       <section className="pila">
         <h2 className="subtitulo">Promociones que se ponen solas</h2>
-        <button type="button" className="tarjeta renglon" style={{ borderRadius: 'var(--r2)' }} onClick={() => abre({ que: 'promos' })}><span className="crece"><span className="nota">Desde {p$(v.promos.regalo_desde_centavos)}: {v.promos.regalo_desde || 'sin regalo'}</span><span className="nota">Dos de 10 ml: {v.promos.dos_de_diez_pct ? `${v.promos.dos_de_diez_pct} % menos` : 'sin descuento'}</span><span className="nota">Tres de 10 ml: {v.promos.tres_de_diez || 'sin regalo'}</span></span><Icono n="lapiz" /></button>
+        <button type="button" className="tarjeta renglon" style={{ borderRadius: 'var(--r2)' }} onClick={() => abre({ que: 'promos' })}><span className="crece"><span className="nota">Desde {p$(v.promos.regalo_desde_centavos)}: {v.promos.regalo_desde || 'sin regalo'}</span><span className="nota">Dos de 10 ml: {v.promos.dos_de_diez_pct ? `${v.promos.dos_de_diez_pct} % menos` : 'sin descuento'}</span><span className="nota">Tres de 10 ml: {v.promos.tres_de_diez || 'sin regalo'}</span><span className="nota">Por traer a alguien: {v.promos.trae_pct ? `${v.promos.trae_pct} % menos` : 'apagado'}</span></span><Icono n="lapiz" /></button>
       </section>
 
       <section className="pila">
@@ -155,12 +155,13 @@ function Llego({ k, cierra }) {
 function Promos({ p, cierra }) {
   const [d, pon] = useState(p)
   const di = usaAviso()
-  const [guarda, va, error] = usaAccion(useCallback(() => rpc('guardar_promos', { p: { ...d, dos_de_diez_pct: Number(d.dos_de_diez_pct) || 0 } }), [d]))
+  const [guarda, va, error] = usaAccion(useCallback(() => rpc('guardar_promos', { p: { ...d, dos_de_diez_pct: Number(d.dos_de_diez_pct) || 0, trae_pct: Number(d.trae_pct) || 0 } }), [d]))
   return (
     <Hoja titulo="Promociones" bajo="Se aplican solas en la página y en el mostrador. Los frascos completos no cuentan." cierra={cierra} pie={(quita) => <>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} onClick={async () => { if (await guarda()) { di('Tus clientes ya las ven.'); quita() } }}>Guardar</Boton></>}>
       <div className="dos"><Pesos t="Desde" valor={d.regalo_desde_centavos} cambia={(v) => pon({ ...d, regalo_desde_centavos: v })} /><Campo t="Se lleva" value={d.regalo_desde} maxLength={80} onChange={(e) => pon({ ...d, regalo_desde: e.target.value })} /></div>
       <Campo t="Dos de 10 ml" unidad="% menos" inputMode="numeric" value={d.dos_de_diez_pct} onChange={(e) => pon({ ...d, dos_de_diez_pct: e.target.value.replace(/\D/g, '').slice(0, 2) })} />
       <Campo t="Tres o más de 10 ml, se lleva" value={d.tres_de_diez} maxLength={80} onChange={(e) => pon({ ...d, tres_de_diez: e.target.value })} ayuda="Déjalo vacío si no quieres dar regalo." />
+      <Campo t="A quien te trae un cliente nuevo" unidad="% menos" inputMode="numeric" value={d.trae_pct ?? 0} onChange={(e) => pon({ ...d, trae_pct: e.target.value.replace(/\D/g, '').slice(0, 2) })} ayuda="Cuando alguien escanea la etiqueta de un decant ajeno y compra por primera vez, al entregárselo te sale a quién darle las gracias con un código. En 0 está apagado." />
     </Hoja>
   )
 }
