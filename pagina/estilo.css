@@ -393,17 +393,30 @@ header, .portada { transition: opacity 0.9s; }
   #t-decant { padding-top: 6svh; }
   .partes b { max-width: 210px; padding: 8px 16px 10px; font-size: 19px; }
   .partes li::before { width: 54px; }
-  .aromas { flex-wrap: wrap; gap: 8px 14px; overflow: visible; }
-  .aromas button { flex-basis: 112px; }
-  .aromas img { width: 96px; height: 96px; }
+  .aromas { justify-content: space-between; gap: 0; overflow: visible; }
+  .aromas button { flex: 0 1 112px; }
+  .aromas img { width: min(100%, 100px); height: auto; aspect-ratio: 1; }
   #gotas { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 3.4vw; margin-inline: 0; }
   #gotas li, #gotas li:nth-child(even), #gotas .mero ~ li:nth-child(odd), #gotas .mero ~ li:nth-child(even) { top: 0; }
   #gotas li:nth-child(4n + 2), #gotas li:nth-child(4n + 4) { top: 96px; }
   #gotas .mero { grid-column: span 2; grid-row: span 2; width: 88%; margin-bottom: 0; }
-  #cajita { flex-direction: row-reverse; justify-content: center; align-items: flex-end; gap: 6vw; }
-  #cajita .etiqueta { margin: 0; }
-  .puestos { flex: 0 1 420px; margin-bottom: 40px; }
-  .puestos .decant { width: 64px; }
+  #cajita { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-end; gap: 6vw; overflow-x: clip; }
+  #cajita .etiqueta { flex: 0 0 min(540px, 46vw); margin: 0; }
+  /* parados en una repisa que se sale de la pantalla, como los frascos completos */
+  .puestos { position: sticky; top: 15svh; align-self: flex-start; flex: 1 1 0; gap: 3vw; padding: 0 calc(3vw + var(--margen)) 44px 3vw; margin: 0 calc(-1 * var(--margen)) 0 0; } /* acompañan al formulario */
+  .puestos::after { content: ''; position: absolute; left: 0; right: 0; bottom: 29px; height: 15px; background: linear-gradient(#fff8ea, #dcc9b1 30%, #c3ad97); box-shadow: 16px 20px 13px -4px rgb(70 82 160 / 0.6); }
+  .puestos .decant { width: clamp(64px, 6.2vw, 104px); }
+  /* la pregunta de un lado y lo que va subiendo del otro */
+  #traemos:not([hidden]) { display: grid; grid-template: auto auto 1fr / minmax(0, 5fr) minmax(0, 7fr); column-gap: 5vw; }
+  #traemos .carrera { grid-area: 1 / 2 / 4 / 3; margin: 0; padding-inline: 0; overflow: visible; }
+  .carrera button { max-width: none; }
+  .carrera .decant { width: clamp(74px, 7vw, 118px); }
+  .carrera b { font-size: 21px; }
+  .carrera span:last-child { font-size: 27px; }
+  #traemos .no-esta { grid-area: 3 / 1; align-self: end; }
+  #dudas-de { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 5vw; align-items: start; }
+  #dudas { max-width: none; margin-top: 0; }
+  #dudas summary { font-size: 34px; min-height: 82px; }
   .vitrina { padding-inline: var(--margen); }
   .c-frente { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 420px); column-gap: 5vw; padding-top: 104px; padding-bottom: 5svh; }
   .c-regresa { top: 96px; }
