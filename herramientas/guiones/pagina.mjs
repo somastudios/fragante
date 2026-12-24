@@ -1,5 +1,5 @@
 /* El video de la página, para mandarlo y para subirlo de reel: la gota, servirte sin soltar, a qué huele, el viaje por el
-   atomizador, el catálogo y el final. Un solo recorrido, sin cortes, con los precios de verdad. */
+   atomizador, el catálogo, la cajita y el final. Un solo recorrido, sin cortes, con los precios de verdad. */
 export default async (m) => {
   const pantallas = (f) => m.evalua(`(${f})() / innerHeight`)
   await m.abre('http://127.0.0.1:5173/?intro')
@@ -47,7 +47,10 @@ export default async (m) => {
   await m.toca('.c-regresa')
   await m.pasa(0.75)
 
-  // baja el sol y se acaba el frasco
-  await m.baja('#final', 3.6, (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2))
+  // las demás, tu cajita con lo que cuesta, baja el sol y se acaba el frasco
+  const parejo = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
+  await m.baja(await pantallas(() => document.querySelector('#cajita').getBoundingClientRect().top + scrollY - 6), 2.7, parejo)
+  await m.pasa(1.35)
+  await m.baja('#final', 2.4, parejo)
   await m.pasa(1.9)
 }

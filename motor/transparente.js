@@ -1,11 +1,11 @@
 /* Transparente · pinta cuadros que traen el color arriba y la máscara abajo, encima de lo que haya en la página.
    Mezcla el cuadro de antes con el que sigue, así con la mitad de los cuadros se mueve igual de parejo. Hacia abajo y a la
-   derecha, que es a donde se va la sombra, se desvanece: si no, se corta con regla donde se acaba el cuadro. */
+   derecha, que es a donde se va la sombra, se desvanece como penumbra: con la orilla recta parecía cortada con regla. */
 const VER = '#version 300 es\nlayout(location=0) in vec2 a; out vec2 p; void main(){ p=a*.5+.5; gl_Position=vec4(a,0.,1.); }'
 const FRA = `#version 300 es
 precision mediump float; in vec2 p; out vec4 o; uniform sampler2D A,B; uniform float m;
 vec4 lee(sampler2D t){ float y=1.-p.y; vec3 c=texture(t,vec2(p.x,y*.5)).rgb; float a=texture(t,vec2(p.x,.5+max(y,.002)*.5)).g; return vec4(min(c,vec3(a)),a); }
-void main(){ vec4 a=lee(A); if(m>.004) a=mix(a,lee(B),m); o=a*smoothstep(0.,.14,p.y)*smoothstep(1.,.70,p.x); }`
+void main(){ vec4 a=lee(A); if(m>.004) a=mix(a,lee(B),m); o=a*smoothstep(0.,.14,p.y)*smoothstep(.88,.55,p.x); }`
 export function creaTransparente(lienzo) {
   const gl = lienzo.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' })
   if (!gl) return null
