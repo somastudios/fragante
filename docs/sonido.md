@@ -15,6 +15,7 @@
 | Guardar, cajita, regalo, raspadito, quiebre | Papel, cartón, corcho, vaho, moneda, vidrio roto |
 | Tocar tu frasquito en la cajita | Rocía y dice su nombre |
 | Pedido listo | La firma |
+| Cae un pedido, con el panel abierto | La firma. Con la pestaña atrás también, en menos de un minuto. Se apaga en Ajustes |
 
 Suena del lado donde está el dedo, y nada se repite igual dos veces: hay varias tomas de lo que más se oye y cada una sale con un poquito de variación.
 

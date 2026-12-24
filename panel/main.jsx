@@ -56,7 +56,7 @@ function Armazon({ yo }) {
     di(p.por_confirmar === 1 ? 'Entró un pedido.' : `Entró un pedido, tienes ${p.por_confirmar} por servir.`, { boton: 'Verlo', alTocar: () => { location.hash = '#/hoy' } })
     navigator.vibrate?.([40, 60, 40])
     timbre.suena()
-  }), [])
+  }, () => timbre.prendido), [])
   useEffect(() => {
     const va = async () => {
       const { bien, mal } = await mandaCola()

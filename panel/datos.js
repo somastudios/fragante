@@ -43,14 +43,16 @@ export const olvida = () => cache.clear()
 // ── El pulso ────────────────────────────────────────────────────────────────────────────────
 const pulso = { v: null, oyen: new Set() }
 export const usaPulso = () => useSyncExternalStore((f) => { pulso.oyen.add(f); return () => pulso.oyen.delete(f) }, () => pulso.v)
-export function late(alLlegar) {
+/** Pregunta cada nueve segundos si algo cambió. atras: si también con la pestaña escondida, y entonces una vez por minuto. */
+export function late(alLlegar, atras = () => false) {
   let vivo = true
   let t
   let otra = false
   const va = async () => {
     clearTimeout(t)
     if (!vivo) return
-    if (document.visibilityState === 'visible' && navigator.onLine) {
+    const seVe = document.visibilityState === 'visible'
+    if ((seVe || atras()) && navigator.onLine) {
       try {
         const p = await rpc('panel_pulso')
         const antes = pulso.v
@@ -63,7 +65,7 @@ export function late(alLlegar) {
         if (antes && p.por_confirmar > antes.por_confirmar) alLlegar?.(p)
       } catch {}
     }
-    t = setTimeout(va, 9000)
+    t = setTimeout(va, seVe ? 9000 : 60000)
   }
   va()
   const ve = () => document.visibilityState === 'visible' && va()
