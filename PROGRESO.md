@@ -43,7 +43,8 @@ Está en `ENTREGA.md`, con quién hace cada paso. Lo primero es probarla en tel�
 | Que todo se lea sobre la pared, que cambia de color | `node pruebas/contraste.mjs` |
 | Teclado, movimiento reducido, sin WebGL, Instagram | `node pruebas/acceso.mjs teclado` (también `calma`, `sin-webgl`, `instagram`) |
 | El recorrido en una tira de cuadros | `SIMULADO=1 node pruebas/recorrido.mjs salida.jpg 390 844` |
-| La página y el panel contra el servidor de verdad, en un navegador | `pruebas/en-vivo-antes.sql`, `node pruebas/navegador-real.mjs entra` (también `cobros`, `compra`, `transfiere`, `catalogo` y `copia`) y `pruebas/en-vivo-despues.sql`, que borra todo. Nada más antes de que haya pedidos de verdad: si encuentra uno, se detiene. **Pasó en la primera vuelta; sus pasos por la página hay que ponerlos al día con la nueva** |
+| La página y el panel contra el servidor de verdad, en un navegador | `pruebas/en-vivo-antes.sql`, `node pruebas/navegador-real.mjs entra` (también `cobros`, `compra`, `transfiere`, `catalogo` y `copia`) y `pruebas/en-vivo-despues.sql`, que borra todo. Nada más antes de que haya pedidos de verdad: si encuentra uno, se detiene. Con `SIMULADO=1` ensaya los mismos pasos contra la base de práctica. **Contra el servidor pasó en la primera vuelta; en la segunda se puso al día y pasó el ensayo, falta repetirla en el servidor** |
+| Grabar el video de la página, con su sonido | `node herramientas/video.mjs herramientas/guiones/pagina.mjs video.mp4 60` y `node herramientas/video-sonido.mjs video.mp4 video-con-sonido.mp4` |
 | El servidor de verdad, desde la base | `pruebas/en-vivo-antes.sql`, `en-vivo.sql`, `en-vivo-dos.sql`, `en-vivo-despues.sql` y `en-vivo-acceso.sql`. Necesitan la extensión `http`, que se instala para eso y se quita al terminar |
 
 Las de navegador piden `npm run dev` corriendo y Playwright. Corren mejor de una en una: con varias a la vez la máquina se atrasa y fallan por tiempo.

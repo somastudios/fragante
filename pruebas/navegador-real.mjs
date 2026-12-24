@@ -67,10 +67,11 @@ try {
   }
   if (cual === 'cobros') {
     const p = await panel('#/cobros')
-    await p.getByRole('switch', { name: 'Cobrar en línea' }).tap()
-    await p.getByText('Tus clientes ya la pueden escoger.').waitFor()
+    const linea = p.getByRole('switch', { name: 'Cobrar en línea' })
+    await linea.waitFor()
+    if ((await linea.getAttribute('aria-checked')) !== 'true') { await linea.tap(); await p.getByText('Tus clientes ya la pueden escoger.').waitFor() }
     await p.waitForTimeout(800)
-    await p.getByRole('button', { name: 'Poner mis datos' }).tap()
+    await p.getByRole('button', { name: /^(Poner mis datos|Cambiar los datos)$/ }).tap()
     await p.getByLabel('CLABE').first().fill('032180000118359719')
     await p.getByLabel('A nombre de').fill('Cuenta de prueba')
     await p.waitForTimeout(400)
