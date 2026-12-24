@@ -7,7 +7,7 @@ import { lineal, aSrgb } from '../compartido/color.js'
 import { AROMAS } from './aromas.js'
 import { frasquito } from './frasquito.js'
 import { creaNube } from '../motor/nube.js'
-import { va as mandaLienzo, regresa as regresaLienzo } from './viaje.js'
+import { va as mandaLienzo, regresa as regresaLienzo, lienzoALaVista } from './viaje.js'
 import { suena, vibra } from './sonido.js'
 
 const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1)
@@ -73,7 +73,31 @@ const maximo = () => Math.min(10, quedan(P))
 const altura = (ml = 0) => 0.27 + 0.47 * tope((quedan(P) - ml) / P.frasco, 0, 1)
 
 // ── Entrar y salir ────────────────────────────────────────────────────────────────────────────
-/** La gota crece hasta llenar la pantalla, o al revés. Nada más se mueve un círculo: no cuesta nada. */
+/* El frasco que tocaste no desaparece nunca: sale de su gota y vuela a su lugar, mientras el color de la gota crece hasta
+   taparlo todo. Atrás, tapado, se acomoda el cuarto. Todo lo que se mueve es transform: no le pide nada al procesador. */
+let vuelo = null
+const cuadro = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)))
+/** Dónde cae el frasco adentro de su gota (compartido/gota.js lo pone igual). */
+function enGota(r) {
+  const k = Math.min((0.87 * r.height) / P.foto.h, (0.64 * r.width) / P.foto.w)
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: P.foto.h * k }
+}
+/** Dónde cae parado en el cuarto. */
+function enMesa() {
+  const r = $('.c-foto img', caja)?.getBoundingClientRect()
+  if (!r?.width) return null
+  const k = Math.min(r.width / P.foto.w, r.height / P.foto.h)
+  return { x: r.left + r.width / 2, y: r.bottom - (P.foto.h * k) / 2, h: P.foto.h * k }
+}
+const pose = (a, b) => `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${a.h / b.h})`
+/** Pone el frasco en el aire. Va de tamaño final y se encoge, para que llegue nítido. */
+function despega(de, grande, ya) {
+  const w = (grande.h * P.foto.w) / P.foto.h
+  const i = el('img', { clase: 'vuela', src: P.foto.ga || P.foto.g, alt: '', decoding: ya ? 'sync' : 'async', estilo: `left:${grande.x - w / 2}px;top:${grande.y - grande.h / 2}px;width:${w}px;height:${grande.h}px;transform:${pose(de, grande)}` })
+  document.body.append(i)
+  return i
+}
+/** La gota crece hasta llenar la pantalla, o al revés. */
 function salto(r, abre) {
   if (S.calma || !r) return Promise.resolve()
   const g = el('div', { clase: 'salto', estilo: `--c0:${P.mundo[0]};--c1:${P.mundo[1]};left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px` })
@@ -81,7 +105,8 @@ function salto(r, abre) {
   const chico = r.width / 100
   const grande = (Math.hypot(Math.max(r.left + r.width / 2, innerWidth - r.left), Math.max(r.top + r.height / 2, innerHeight - r.top)) * 2.1) / 100
   const de = [{ transform: `translate(-50%, -50%) scale(${chico})` }, { transform: `translate(-50%, -50%) scale(${grande})` }]
-  const a = g.animate(abre ? de : de.reverse(), { duration: abre ? 460 : 400, easing: abre ? 'cubic-bezier(.5,0,.6,1)' : 'cubic-bezier(.3,.7,.3,1)', fill: 'both' })
+  if (abre) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, fill: 'both' }) // la gota se vuelve color, no se cambia de golpe
+  const a = g.animate(abre ? de : de.reverse(), { duration: abre ? 460 : 470, easing: abre ? 'cubic-bezier(.5,0,.6,1)' : 'cubic-bezier(.45,.1,.25,1)', fill: 'both' })
   return a.finished.then(() => { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: abre ? 240 : 160, fill: 'both' }).finished.then(() => g.remove()) })
 }
 const dondeEsta = (b) => { if (!b?.isConnected) return null; const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width ? r : null }
@@ -96,18 +121,57 @@ export async function abre(p, gota, { salta = true, empuja = true } = {}) {
   if (empuja) history.pushState({ cuarto: p.id }, '', '#' + p.id)
   suena.gota(1.2)
   vibra(10)
-  const brinca = salto(salta ? dondeEsta(desde) : null, true)
-  await brinca
+  const r = salta && !S.calma ? dondeEsta(desde) : null
+  const de = r && p.foto && enGota(r)
+  vuelo = de && { i: despega(de, { x: innerWidth * 0.36, y: innerHeight * 0.56, h: innerHeight * 0.44 }), llega: null }
+  // casi siempre ya llegó, porque se pide desde que baja el dedo; si no, se le espera tantito para que no se quede sola la gota
+  if (vuelo) await Promise.race([vuelo.i.decode().catch(() => {}), new Promise((r) => setTimeout(r, 140))])
+  const tapa = salto(r, true)
+  if (r) await cuadro() // primero se mueve; lo demás se arma sin que se note
+  if (r && lienzoALaVista()) await tapa
+  if (P !== p) return
+  caja.classList.add('por-verse')
   caja.hidden = false
   caja.scrollTop = 0
-  raiz.classList.add('en-cuarto')
   $('#todo').inert = true
   mandaLienzo('cuarto', $('.c-escena', caja))
   const { L } = S
   if (L) { L.prende(true); L.nivel(1.08, true); L.letrero.ver = 0; L.cielo = [[0.93, 0.87, 0.79], [0.99, 0.92, 0.82]]; L.aire = 0.6; L.mece = 1; L.colores(P.mundo, true) }
   pinta(true)
+  const a = vuelo && enMesa()
+  if (a) {
+    const { i } = vuelo
+    const w = (a.h * p.foto.w) / p.foto.h
+    Object.assign(i.style, { left: a.x - w / 2 + 'px', top: a.y - a.h / 2 + 'px', width: w + 'px', height: a.h + 'px' })
+    vuelo.llega = i.animate([{ transform: pose(de, a) }, { transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.42,.02,.2,1.14)', fill: 'both' }).finished
+    vuelo.llega.then(() => aterriza(i, p))
+  }
+  await tapa
+  if (P !== p || caja.hidden) return
+  caja.classList.remove('por-verse')
+  raiz.classList.add('en-cuarto')
+  L?.nivel(altura(), false, 4.2)
+  L?.empuja(0.5, 0.35)
+  if (r) entran()
   piezas.nombre.focus({ preventScroll: true })
   document.title = `${p.nombre}, ${p.casa} · Fragante`
+}
+/** Llegó: el del lienzo ya está en su lugar y se queda en vez del que voló, por eso parece que se moja. */
+function aterriza(i, p) {
+  const { L } = S
+  const fuera = () => i.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'both' }).finished.then(() => i.remove())
+  if (vuelo?.i === i) vuelo = null
+  if (!L || P !== p || caja.hidden) return fuera()
+  const releva = () => { L.frasco.ver = 1; S.enCuarto(0); L.empuja(tope(fr.x / innerWidth + 0.2, 0, 1), 0.5); cuadro().then(fuera) }
+  if (fr.id === p.id) releva()
+  else fr.recibe = releva // su foto todavía no baja: el de afuera lo espera
+}
+/** Lo que se toca llega después del frasco, una cosa tras otra. */
+function entran() {
+  const q = piezas
+  const l = [q.nombre, q.de, q.oler, ...$$('button', q.escala), q.sirve, q.listo, q.dice].filter((e) => !e.hidden)
+  l.forEach((e, i) => e.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: 60 + i * 42, easing: 'cubic-bezier(.2,1.15,.35,1)', fill: 'backwards' }))
+  vial.animate([{ transform: 'translateY(-46%) rotate(9deg)', opacity: 0 }, { opacity: 1, offset: 0.45 }, { transform: 'none', opacity: 1 }], { duration: 760, delay: 200, easing: 'cubic-bezier(.3,1.3,.45,1)', fill: 'backwards' })
 }
 export async function cierra(sinHistoria) {
   if (caja.hidden) return
@@ -117,6 +181,15 @@ export async function cierra(sinHistoria) {
   if (!sinHistoria) history.replaceState(null, '', location.pathname + location.search)
   suena.toca(700)
   const g = dondeEsta(desde) || dondeEsta($(`#gotas li[data-id="${CSS.escape(P.id)}"] .bola`))
+  const de = g && !S.calma && P.foto && caja.scrollTop < 40 && enMesa()
+  vuelo?.i.remove()
+  vuelo = null
+  if (de) {
+    const i = despega(de, de, true)
+    if (S.L) S.L.frasco.ver = 0
+    i.animate([{ transform: 'none' }, { transform: pose(enGota(g), de) }], { duration: 520, easing: 'cubic-bezier(.55,-.08,.25,1)', fill: 'both' }).finished
+      .then(() => i.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 190, fill: 'both' }).finished).then(() => i.remove())
+  }
   S.L?.nivel(1.08, false, 13)
   raiz.classList.remove('en-cuarto')
   $('#todo').inert = false
@@ -157,21 +230,25 @@ async function cambia(p, n = 1) {
 }
 
 // ── El frasco: lo pinta el mismo lienzo que el perfume, por eso se moja y se dobla ────────────
-const fr = { dx: 0, v: 0, sube: 0, x: 0, y: 0, reloj: 0, id: '' }
+const fr = { dx: 0, v: 0, sube: 0, x: 0, y: 0, reloj: 0, id: '', recibe: null }
 function moja(lado) {
   const { L } = S
   const p = P
   if (!L || !p.foto) return
   L.frasco.ver = 0
+  fr.id = ''
   const i = new Image()
   i.crossOrigin = 'anonymous'
   i.onload = () => {
     if (P !== p || caja.hidden) return
     L.ponFrasco(i)
     mideFrasco()
-    Object.assign(fr, { dx: lado * innerWidth * 0.5, v: 0, sube: lado ? 0 : 1, id: p.id })
-    Object.assign(L.frasco, { hunde: 0.72, luz: 1.02, ver: 1 })
+    const viene = vuelo || fr.recibe // el que voló ya trae su lugar: éste nada más lo releva
+    Object.assign(fr, { dx: lado * innerWidth * 0.5, v: 0, sube: lado || viene ? 0 : 1, id: p.id })
+    Object.assign(L.frasco, { hunde: 0.72, luz: 1.02, ver: vuelo ? 0 : 1 })
     S.enCuarto(0)
+    fr.recibe?.()
+    fr.recibe = null
   }
   i.onerror = () => { i.onerror = null; i.src = p.foto.g }
   i.src = p.foto.ga || p.foto.g
@@ -217,8 +294,7 @@ function pinta(entra, lado = 0) {
   Object.assign(f, { estado: 'vacio', ml: 0, hasta: null })
   $$('button', q.escala).forEach((b) => (b.lastChild.textContent = p.precios ? pesos(p.precios[b.dataset.ml]) : ''))
   q.escala.setAttribute('aria-label', `Servir ${p.nombre}`)
-  S.L?.nivel(altura(), false, entra ? 4.2 : 6)
-  if (entra) S.L?.empuja(0.5, 0.35)
+  if (!entra) S.L?.nivel(altura(), false, 6)
   moja(entra ? 0 : lado)
   pintaMas()
   refresca()

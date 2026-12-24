@@ -102,6 +102,7 @@ export function va(a, cont) {
   if (a === 'final') { A.cielo = NOCHE; A.colores(COLOR, true); A.aire = 1; A.frasco.ver = 0; poneLetrero('#t-final'); A.letrero.ver = 1 }
 }
 const ve = (q) => !!$(q)?.dataset.ve
+export const lienzoALaVista = () => ve('#inicio') || ve('#final')
 export function decide() {
   if (!A || donde === 'cuarto') return
   if (ve('#inicio')) { va('inicio'); A.prende(true) } else if (ve('#final')) { va('final'); A.prende(true) } else A.prende(false)

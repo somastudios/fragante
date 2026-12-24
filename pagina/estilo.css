@@ -269,6 +269,8 @@ footer .liga { min-height: 44px; font-size: inherit; font-weight: inherit; }
 #cuarto { position: fixed; z-index: 30; inset: 0; overflow: hidden auto; overscroll-behavior: contain; color: var(--marfil); background: linear-gradient(var(--c0), var(--c1) 55%, var(--c2)); scrollbar-width: none; }
 #cuarto::-webkit-scrollbar { display: none; }
 .salto { position: fixed; z-index: 35; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 42% 36%, var(--c0) 40%, var(--c1)); pointer-events: none; will-change: transform; }
+.vuela { position: fixed; z-index: 36; pointer-events: none; will-change: transform; }
+.por-verse { visibility: hidden; }
 .c-escena { position: sticky; top: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; background: none; }
 .c-velo { position: absolute; inset: 0; background: linear-gradient(rgb(20 4 22 / 0.94), rgb(20 4 22 / 0.86) 60%, rgb(20 4 22 / 0.94)); opacity: 0; transition: opacity 0.45s; }
 .c-nube { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

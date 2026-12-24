@@ -10,6 +10,7 @@ const f = { aromas: [], para: '' }
 /** La gota ya pintada; si el perfume es nuevo y todavía no la tiene, va su foto sobre una gota lisa. */
 export const suGota = (p) => p.foto?.gota || null
 
+const pedidas = new Set()
 export function creaGotas() {
   const caja = $('#gotas')
   caja.replaceChildren(...S.v.perfumes.map((p, i) => {
@@ -22,6 +23,10 @@ export function creaGotas() {
   $('#aromas').replaceChildren(...AROMAS.filter((a) => S.v.perfumes.some((p) => trae(p, a))).map((a) => el('button', { type: 'button', 'aria-pressed': 'false', 'data-a': a.id, onclick: () => echa(a.id) }, el('img', { src: `./aromas/${a.id}.webp`, alt: '', width: 104, height: 104, loading: 'lazy', decoding: 'async' }), el('span', {}, a.nombre))))
   $('#para').replaceChildren(...[['', 'Todos'], ['dama', 'Dama'], ['caballero', 'Caballero']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(v === f.para), 'data-p': v, onclick: () => { f.para = v; suena.toca(1500); luego() } }, t)))
   $('#receta-otra').onclick = () => { f.aromas = []; luego() }
+  // en lo que el dedo baja y sube ya viene la foto grande: es la que vuela al cuarto
+  const pide = (e) => { const id = e.target.closest('li')?.dataset.id; const p = id && S.v.perfumes.find((x) => x.id === id); if (p?.foto && !pedidas.has(id)) { pedidas.add(id); new Image().src = p.foto.ga || p.foto.g } }
+  caja.addEventListener('pointerdown', pide, { passive: true })
+  if (matchMedia('(hover: hover)').matches) caja.addEventListener('pointerover', pide, { passive: true })
   caja.onclick = (e) => {
     const a = e.target.closest('a')
     if (!a || e.metaKey || e.ctrlKey) return
