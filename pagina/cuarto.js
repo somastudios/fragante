@@ -427,14 +427,17 @@ async function huele() {
   caja.scrollTo({ top: 0, behavior: 'smooth' })
   const van = fases()
   const escena = $('.c-escena', caja).getBoundingClientRect()
-  const r = q.foto.getBoundingClientRect()
+  const r = $('.bomba', q.oler).getBoundingClientRect()
   const [W, H] = [escena.width, escena.height]
+  // sale del atomizador que presionaste y va hacia donde se va a formar
+  const [x0, y0] = [r.left + r.width / 2, r.top - escena.top + r.height * 0.35]
+  const [lx, ly] = [W / 2 - x0, H * 0.4 - y0]
   nube?.mide()
   caja.classList.add('oliendo')
   raiz.classList.add('huele')
   q.huele.onclick = () => sigue?.()
   const claros = P.mundo.slice(0, 2).map((c) => lineal(c).map(aSrgb))
-  if (nube) { await nube.dispara(r.left + r.width / 2, r.top - escena.top + r.height * 0.06, W > H ? -0.5 : -1.25, claros); if (oliendo !== yo) return }
+  if (nube) { await nube.dispara(x0, y0, Math.atan2(ly, lx), claros, Math.hypot(lx, ly) * 1.75); if (oliendo !== yo) return }
   for (const [i, x] of van.entries()) {
     q.huele.replaceChildren(el('p', { clase: 'h-que' }, el('b', {}, x.t), el('span', {}, mayus(y(x.l)) + '.')), el('p', { clase: 'h-van', 'aria-hidden': 'true' }, van.map((_, k) => el('i', { clase: k <= i ? 'ya' : '' }))))
     if (nube) {

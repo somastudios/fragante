@@ -65,11 +65,11 @@ export function creaNube(lienzo, { cuantas = 9000, calma = false } = {}) {
     /** Corta lo que esté pasando y limpia. */
     calla() { viva++; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT) },
     /** El disparo: todas salen de la boquilla y se abren. dir: hacia dónde, en radianes. */
-    dispara(x, y, dir, colores) {
+    dispara(x, y, dir, colores, largo = Math.max(W, H) * 0.62) {
       const [a, ca, b, cb, s] = D
       for (let i = 0; i < N; i++) {
         const q = i * 4
-        const lejos = (0.25 + 0.75 * s[q + 1] ** 0.6) * Math.max(W, H) * 0.62
+        const lejos = (0.25 + 0.75 * s[q + 1] ** 0.6) * largo
         const g = dir + (s[q + 2] - 0.5) * 1.05 * (0.4 + s[q + 3])
         a[q] = x; a[q + 1] = y; a[q + 2] = 1.2
         b[q] = x + Math.cos(g) * lejos; b[q + 1] = y + Math.sin(g) * lejos; b[q + 2] = 1.4 + 2.6 * s[q + 3] ** 3
@@ -78,7 +78,7 @@ export function creaNube(lienzo, { cuantas = 9000, calma = false } = {}) {
         ca[q + 3] = 0.9; cb[q + 3] = 0.55
       }
       for (let i = 0; i < 4; i++) sube(i)
-      return Q.anda(0.62, 26, 1, 1)
+      return Q.anda(0.5, 26, 1, 1)
     },
     /** Se acomoda en una o varias formas. formas: [{ src, x, y, tam }] en px. */
     async forma(formas, seg = 1.15) {
