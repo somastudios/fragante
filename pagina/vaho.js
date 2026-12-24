@@ -56,11 +56,11 @@ export function creaVaho(c) {
       const lejos = Math.hypot(W, H) * 1.1 * sale.t
       if (sale.t < 0.86) for (let i = 0; i < 11; i++) {
         const [a, d] = [azar(0, 7), lejos * Math.sqrt(Math.random())]
-        const s = azar(150, 330)
+        const s = azar(0.4, 0.88) * Math.min(W, H)
         x.drawImage(nube, sale.x + Math.cos(a) * d - s / 2, sale.y + Math.sin(a) * d - s / 2, s, s)
       }
       // al final se empareja y le salen sus gotitas
-      if (sale.t > 0.55 && sale.t < 0.86) { x.fillStyle = 'rgb(241 231 221 / 0.14)'; x.fillRect(0, 0, W, H) }
+      if (sale.t > 0.5 && sale.t < 0.86) { x.fillStyle = 'rgb(241 231 221 / 0.2)'; x.fillRect(0, 0, W, H) }
       if (antesT < 0.86 && sale.t >= 0.86) { fino = x.createPattern(rocio(), 'repeat'); x.fillStyle = fino; x.fillRect(0, 0, W, H) }
       if (sale.t >= 1) { const f = sale.luego; sale = null; f?.() }
     }

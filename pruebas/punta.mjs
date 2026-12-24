@@ -13,7 +13,7 @@ const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-un
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-MX', timezoneId: 'America/Mexico_City' })
 c.setDefaultTimeout(15000)
 const errores = []
-const vigila = (p) => { p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/GL Driver|favicon/.test(m.text()) && errores.push(m.text())) }
+const vigila = (p) => { p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/GL Driver|favicon|ERR_INTERNET_DISCONNECTED/.test(m.text()) && errores.push(m.text())) }
 // la intro tiene su propia prueba, y nada sale a la red: si algo intenta abrir WhatsApp se queda apuntado
 await c.addInitScript(() => { localStorage.setItem('fragante-visto', '1'); window.__abrio = []; window.open = (u) => { const v = { closed: false, close() {}, set location(x) { window.__abrio.push(String(x)) } }; if (u && u !== 'about:blank') window.__abrio.push(String(u)); return v } })
 await c.route(/wa\.me|whatsapp/, (r) => { errores.push('salió a WhatsApp'); r.abort() })
@@ -166,7 +166,7 @@ try {
     // o se lo dices: hawas puede ser dos, así que pregunta cuál
     await p.getByRole('button', { name: 'Vender', exact: true }).tap()
     await p.locator('.dile input').fill('dos yara de 5 y hawas 10, transferencia')
-    await p.getByRole('button', { name: 'Hawas Malibu' }).tap()
+    await p.getByRole('button', { name: 'Hawas Malibu', exact: true }).tap()
     await p.getByRole('button', { name: /^Eso es, \$300 por transferencia/ }).tap()
     await p.locator('.boton.pri', { hasText: 'Transferencia' }).tap()
     await p.getByText('Yara, 5 ml, Yara, 5 ml y Hawas Malibu, 10 ml').waitFor()
