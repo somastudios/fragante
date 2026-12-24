@@ -549,7 +549,8 @@ function para(cierra_) {
   raiz.classList.remove('suena')
   escurre(vial)
   piezas.cuenta.classList.remove('ver')
-  piezas.mesa.classList.remove('sirviendo')
+  // primero se va el precio que corría y luego regresan los de cada tamaño, para que no se encimen
+  setTimeout(() => f.estado === 'sirviendo' || piezas.mesa.classList.remove('sirviendo'), S.calma ? 0 : 110)
   piezas.sirve.classList.remove('va-llenando')
   piezas.sirve.style.setProperty('--v', 0)
   if (!cierra_) { f.estado = 'vacio'; f.ml = 0; vial?.nivel(0); return }

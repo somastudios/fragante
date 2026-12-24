@@ -3,9 +3,11 @@
 export default async (m) => {
   const pantallas = (f) => m.evalua(`(${f})() / innerHeight`)
   await m.abre('http://127.0.0.1:5173/?intro')
+  // el primer cuadro es la portada del video: la gota ya se ve, con el nombre adentro
+  await m.hasta('F.S.L.intro.ver > 0.9', 4)
   await m.graba()
   await m.hasta(`!document.documentElement.classList.contains('en-intro')`, 9)
-  await m.pasa(0.55)
+  await m.pasa(0.6)
 
   // se sirve desde la portada, sin soltar
   const suelta = await m.presiona('#b-sirvete')
@@ -41,11 +43,11 @@ export default async (m) => {
   await m.baja(await pantallas(() => document.querySelector('#gotas').getBoundingClientRect().top + scrollY - 40), 1.7)
   await m.pasa(0.15)
   await m.toca('#gotas li[data-id="9am-dive"] .bola')
-  await m.pasa(2.1)
+  await m.pasa(1.7)
   await m.toca('.c-regresa')
-  await m.pasa(0.8)
+  await m.pasa(0.75)
 
   // baja el sol y se acaba el frasco
-  await m.baja('#final', 3.4, (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2))
+  await m.baja('#final', 3.6, (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2))
   await m.pasa(1.9)
 }

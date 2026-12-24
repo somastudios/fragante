@@ -47,3 +47,11 @@ Un perfume nuevo no necesita Blender: al guardarlo, el panel pinta su gota en el
 ## La intro
 
 La gota y la corona se abren cuadro por cuadro con WebCodecs, porque el ahorro de batería de un iPhone no deja que un video empiece solo. La pinta el mismo lienzo del perfume, así que el último cuadro y la página son el mismo líquido (`pruebas/union.mjs` lo mide). `?intro` la repite.
+
+«Fragante» se lee adentro de la gota porque el letrero está atrás y de cabeza: una gota voltea lo que tiene detrás. Para rehacerla: `corona.py` simula el golpe, `gota_render.py <mallas> <salida> vertical 1 56 0-73` renderiza (medio cuadro también se vale: `16.5`) y `herramientas/pelicula.py` la empaca. Los cuadros 0 a 4 no van: con el cuello tan grueso el nombre sale cortado en rayas. Si cambia cuántos cuadros son, hay que ajustar `RITMO` en `pagina/intro.js`.
+
+## El video
+
+`herramientas/video.mjs` graba la página de verdad cuadro por cuadro. El navegador no avanza hasta que cada cuadro está listo, así que sale a 60 aunque la máquina sea lenta. El recorrido está en `herramientas/guiones/pagina.mjs`: qué se toca, cuánto se espera y cuándo se baja. Al terminar deja junto al video una lista de qué sonó y en qué segundo, y `herramientas/video-sonido.mjs` lo vuelve a tocar con el mismo código de la página.
+
+Dos cosas que costaron: el reloj de las animaciones tiene que ir adelante del de verdad, porque cuando la página está quieta el navegador lo pone a la hora real y se queda esperando; y `scrollTo` regresa una promesa que se cumple hasta el cuadro que sigue, así que no se le espera.

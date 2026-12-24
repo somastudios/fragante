@@ -36,7 +36,7 @@ self.addEventListener('push', (e) => {
     const abiertas = await self.clients.matchAll({ type: 'window' })
     if ('setAppBadge' in navigator) navigator.setAppBadge().catch(() => {})
     await self.registration.showNotification(d.titulo || 'Fragante', {
-      body: d.dice || 'Hay algo nuevo en tu panel.', icon: 'marca/icono-192.png', badge: 'marca/aviso.png', tag: d.id ? `aviso-${d.id}` : undefined, data: { liga: d.liga || '' }, vibrate: [60, 80, 60],
+      body: d.dice || 'Hay algo nuevo en tu panel.', icon: 'marca/panel-192.webp', badge: 'marca/aviso.png', tag: d.id ? `aviso-${d.id}` : undefined, data: { liga: d.liga || '' }, vibrate: [60, 80, 60],
       silent: abiertas.some((c) => c.focused && c.url.includes('/panel/')),
     })
   })())

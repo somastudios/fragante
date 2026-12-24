@@ -168,8 +168,11 @@ antes = [innerWidth, innerHeight]
 mide()
 const p0 = enLiga()
 if (S.L) {
-  S.L.nivel(S.calma || S.manual ? S.nivel0 : 0.02, true)
-  if (!S.manual && !S.calma) S.L.nivel(S.nivel0, false, 3.4)
+  // si viene la gota se empieza en negro: ni el título ni el perfume se asoman un cuadro antes
+  if (raiz.classList.contains('en-intro')) { S.telon = S.L.letrero.ver = 0; S.L.nivel(-0.2, true) } else {
+    S.L.nivel(S.calma || S.manual ? S.nivel0 : 0.02, true)
+    if (!S.manual && !S.calma) S.L.nivel(S.nivel0, false, 3.4)
+  }
   S.L.simula(0)
   S.L.pinta()
 }

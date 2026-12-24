@@ -12,7 +12,7 @@ const VISTO = 'fragante-visto'
 const raiz = document.documentElement
 // cuelga, se rompe el hilo, cae y truena: [segundo, cuadro, se mezcla]. En cámara lenta la sombra mezcla un cuadro con el
 // que sigue, para que no dé tironcitos; en la caída no, porque se vería doble
-const RITMO = [[0, 0, 1], [0.8, 15, 1], [1.12, 23, 1], [1.24, 27, 0], [2.16, 54, 0], [2.6, 66, 1], [3.28, 79, 1]]
+const RITMO = [[0, 0, 1], [0.8, 10, 1], [1.12, 18, 1], [1.24, 22, 0], [2.16, 49, 0], [2.6, 61, 1], [3.28, 74, 1]]
 const TOCA = 2.16
 const DURA = 3.5
 const ULTIMO = RITMO.at(-1)[1]

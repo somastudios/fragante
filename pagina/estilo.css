@@ -338,7 +338,7 @@ footer .liga { min-height: 44px; font-size: inherit; font-weight: inherit; }
 .sirviendo .escala button { background: none; box-shadow: none; color: transparent; }
 .sirviendo .escala button.paso::after { animation: pasa-raya 0.5s; }
 @keyframes pasa-raya { 0% { transform: scaleY(5); background: var(--c0); } }
-.c-cuenta { position: absolute; right: calc(var(--der) + var(--w) + 16px); bottom: calc(var(--w) * 0.14); padding: 5px 12px 7px; border-radius: 9px; background: var(--marfil); color: var(--tinta); line-height: 1.1; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transform: translateY(calc(50% - var(--w) * var(--ml, 0) * 0.339)); transition: opacity 0.2s; box-shadow: 0 10px 18px -8px rgb(16 4 20 / 0.7); }
+.c-cuenta { position: absolute; right: calc(var(--der) + var(--w) + 16px); bottom: calc(var(--w) * 0.14); padding: 5px 12px 7px; border-radius: 9px; background: var(--marfil); color: var(--tinta); line-height: 1.1; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transform: translateY(calc(50% - var(--w) * var(--ml, 0) * 0.339)); transition: opacity 0.1s; box-shadow: 0 10px 18px -8px rgb(16 4 20 / 0.7); }
 .c-cuenta::after { content: ''; position: absolute; left: 100%; top: 50%; border: 7px solid transparent; border-left-color: var(--marfil); margin-top: -7px; }
 .c-cuenta.ver { opacity: 1; }
 .c-cuenta b { display: block; font-weight: 600; font-size: 25px; }
@@ -402,6 +402,7 @@ dialog { border: 0; padding: 0; color: inherit; }
 @keyframes ve { to { opacity: 1; } }
 .en-intro { overflow: hidden; }
 .en-intro header, .en-intro .portada { opacity: 0; }
+.en-intro #inicio .toma { background: linear-gradient(#060405, #090106 50%, #0e020a 75%, #230414); } /* igual que el primer cuadro: que no se asome el perfume antes que la gota */
 header, .portada { transition: opacity 0.9s; }
 #nota { position: fixed; z-index: 80; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(92vw, 460px); padding: 13px 20px 15px; border-radius: 4px; background: var(--marfil); color: var(--tinta); line-height: 1.3; box-shadow: 0 16px 34px -10px rgb(16 18 58 / 0.7); translate: -50% 160%; transition: translate 0.5s var(--salida); }
 #nota.ve { translate: -50% 0; }
