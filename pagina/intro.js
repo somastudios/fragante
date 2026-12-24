@@ -104,7 +104,7 @@ export function guion(P) {
     P.pon(cuadroEn(t), L)
     const adios = g.saltada !== null ? 1 - tope((t - g.saltada) / 0.3, 0, 1) : 1 - tope((t - DURA + 0.25) / 0.5, 0, 1)
     L.intro.ver = tope(t / 0.45, 0, 1) * adios
-    if (!golpe && t >= TOCA) { golpe = true; suena.gota(1.4); vibra(18) }
+    if (!golpe && t >= TOCA) { golpe = true; suena.golpe(); vibra(18) }
     if (!sube && (t >= TOCA + 0.1 || g.saltada !== null)) {
       sube = true
       L.nivel(S.nivel0, false, g.saltada !== null ? 26 : 8)

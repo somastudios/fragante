@@ -55,7 +55,7 @@ async function vota(c, q) {
     c.votos = r.votos
     q.f.classList.add('cae')
     setTimeout(() => q.f.classList.remove('cae'), 1200)
-    suena.salpica(0.8)
+    c.votos >= c.meta ? suena.listo() : suena.salpica()
     vibra([10, 30, 14])
     q.pinta()
     avisa(`Votaste por ${c.nombre}.`)

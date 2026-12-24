@@ -162,7 +162,7 @@ function cadaCuadro(dt) {
   // de adentro a afuera no hay cuadro de en medio: es un corte
   if (n > FUERA - 1 && n < FUERA) n = quiere >= FUERA ? FUERA : FUERA - 1
   if (Math.abs(n - f) > 0.002) A.quieta = false
-  suena.viaja(s > 0.4 && n < FUERA ? tope(Math.abs(n - f) / Math.max(dt, 0.004) / 42, 0, 1) : 0, tope(n / FUERA, 0, 1))
+  suena.viaja(s > 0.4 && n < FUERA ? tope(Math.abs(n - f) / Math.max(dt, 0.004) / 42, 0, 1) : 0, n)
   f = n
   const peso = tramo(s, 0.36, 0.72)
   const x = peso ? cinta.en(f) : null
@@ -182,7 +182,7 @@ export const alDisparo = () => (A && !document.documentElement.classList.contain
 /** Tocar el atomizador: el viaje se hace solo. Cualquier toque lo detiene. */
 export function paseo() {
   if (S.calma || !cinta) return void $('#decant').scrollIntoView({ behavior: S.calma ? 'auto' : 'smooth' })
-  suena.toca(900)
+  suena.toca()
   const de = scrollY
   const a = PASO.at(-1)[0] * H + H * 0.18
   const seg = 6.2 * (1 - de / a) + 0.6
@@ -221,13 +221,9 @@ function pideTocar() {
 export function rellena() {
   if (!A || S.calma) return scrollTo({ top: 0, behavior: S.calma ? 'auto' : 'smooth' })
   S.llenando = true
-  suena.sirve(0.2, 0.1)
+  suena.llena()
   A.nivel(1.12, false, 2.6)
-  let q = 0
-  const t = setInterval(() => { suena.sirve((q += 0.045), 0.05) }, 50)
   setTimeout(() => {
-    clearInterval(t)
-    suena.calla()
     document.documentElement.style.scrollBehavior = 'auto'
     scrollTo(0, 0)
     document.documentElement.style.scrollBehavior = ''

@@ -21,7 +21,7 @@ export function creaGotas() {
     return li
   }))
   $('#aromas').replaceChildren(...AROMAS.filter((a) => S.v.perfumes.some((p) => trae(p, a))).map((a) => el('button', { type: 'button', 'aria-pressed': 'false', 'data-a': a.id, onclick: () => echa(a.id) }, el('img', { src: `./aromas/${a.id}.webp`, alt: '', width: 104, height: 104, loading: 'lazy', decoding: 'async' }), el('span', {}, a.nombre))))
-  $('#para').replaceChildren(...[['', 'Todos'], ['dama', 'Dama'], ['caballero', 'Caballero']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(v === f.para), 'data-p': v, onclick: () => { f.para = v; suena.toca(1500); luego() } }, t)))
+  $('#para').replaceChildren(...[['', 'Todos'], ['dama', 'Dama'], ['caballero', 'Caballero']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(v === f.para), 'data-p': v, onclick: () => { f.para = v; suena.toca(); luego() } }, t)))
   $('#receta-otra').onclick = () => { f.aromas = []; luego() }
   // en lo que el dedo baja y sube ya viene la foto grande: es la que vuela al cuarto
   const pide = (e) => { const id = e.target.closest('li')?.dataset.id; const p = id && S.v.perfumes.find((x) => x.id === id); if (p?.foto && !pedidas.has(id)) { pedidas.add(id); new Image().src = p.foto.ga || p.foto.g } }
@@ -69,7 +69,7 @@ function asoma() {
 function echa(id) {
   const i = f.aromas.indexOf(id)
   if (i >= 0) f.aromas.splice(i, 1)
-  else { if (f.aromas.length === 3) f.aromas.shift(); f.aromas.push(id); suena.rocia(); vibra(12) }
+  else { if (f.aromas.length === 3) f.aromas.shift(); f.aromas.push(id); suena.echa(f.aromas); vibra(12) }
   if (i >= 0) suena.gota()
   luego()
 }

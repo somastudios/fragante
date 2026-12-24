@@ -8,19 +8,20 @@ from paleta import *
 import organo, taller as W
 
 # nombre: (cómo se hace, qué tan fuerte va en dB, cuánto cuarto, cuántas tomas, a qué debe sonar)
-AGUA, FEO = ('Pour', 'Trickle, dribble', 'Fill (with liquid)', 'Liquid', 'Water'), ('Gunshot, gunfire', 'Cap gun', 'Slap, smack', 'Fart', 'Oink', 'Toilet flush', 'Beep, bleep', 'Synthesizer', 'Whip')
+AGUA, FEO = ('Pour', 'Trickle, dribble', 'Fill (with liquid)', 'Liquid', 'Water'), ('Gunshot, gunfire', 'Cap gun', 'Slap, smack', 'Fart', 'Oink', 'Toilet flush', 'Beep, bleep', 'Synthesizer', 'Whip', 'Sneeze', 'Ringtone', 'Marimba, xylophone')
 UNO = {
     'rocio': (rocio, 0, .14, 14, ('Spray', 'Hiss', 'Steam')), 'rocio2': (lambda: rocio(.27), 0, .14, 14, ('Spray', 'Hiss', 'Steam')), 'fss': (lambda: rocio(.13, 1, .06), -3, .13, 10, ('Spray', 'Hiss')), 'fss2': (lambda: rocio(.11, 1, .06), -3, .13, 10, ('Spray', 'Hiss')),
-    'vidrio': (vidrio, -8, .16, 1, ()), 'vidrio2': (lambda: vidrio(3420, .26, .5, semi=8), -8, .16, 1, ()), 'vidrio3': (lambda: vidrio(2790, .32, .65, semi=12), -8, .16, 1, ()), 'choque': (choque, -7, .18, 1, ()),
+    'vidrio': (vidrio, -13, .16, 1, ()), 'vidrio2': (lambda: vidrio(3420, .26, .5, semi=8), -13, .16, 1, ()), 'vidrio3': (lambda: vidrio(2790, .32, .65, semi=12), -13, .16, 1, ()), 'choque': (choque, -11, .18, 1, ()),
     'gota': (gota, -4, .26, 10, ('Drip', 'Water', 'Plop')), 'gota2': (lambda: gota(1040, .08, 1.2), -4, .26, 10, ('Drip', 'Water', 'Plop')), 'gota3': (lambda: gota(700, .11, 1.25), -4, .26, 10, ('Drip', 'Water', 'Plop')), 'hondo': (lambda: suma((0, gota(330, .20, 1.5, .02, 10)), (.05, gota(520, .12, 1.4, .02, 6), .5)), -2, .26, 6, ('Water', 'Plop', 'Liquid')),
     'sirve': (sirve, -5, .11, 14, AGUA), 'escurre': (escurre, -9, .20, 6, ('Drip', 'Water', 'Liquid')), 'bomba': (bomba, -7, .14, 4, ()), 'rosca': (rosca, -9, .13, 10, ('Ratchet, pawl', 'Gears', 'Mechanisms', 'Clicking')), 'etiqueta': (etiqueta, -13, .10, 10, ('Rub', 'Rustle', 'Sanding', 'Tearing')), 'tapa': (tapa, -1, .15, 4, ('Knock', 'Tap', 'Door')), 'destapa': (destapa, -4, .16, 4, ()),
     'papel': (papel, -13, .10, 14, ('Crumpling, crinkling', 'Rustle', 'Tearing')), 'papel2': (lambda: papel(.36, .3, 0), -13, .10, 14, ('Crumpling, crinkling', 'Rustle', 'Tearing')), 'doblez': (doblez, -9, .12, 6, ('Crumpling, crinkling', 'Tap')), 'caja': (cae_en_caja, -5, .14, 6, ('Thump, thud', 'Crumpling, crinkling', 'Tap')), 'raspa': (raspa, -11, .08, 6, ('Scratch', 'Scrape', 'Rub', 'Sanding')), 'raspa2': (lambda: raspa(.15), -11, .08, 6, ('Scratch', 'Scrape', 'Rub', 'Sanding')),
-    'vaho': (vaho, -15, .14, 8, ('Squeak', 'Rub')), 'vaho2': (lambda: vaho(.28, 850), -15, .14, 8, ('Squeak', 'Rub')), 'salpica': (salpica, -4, .22, 12, ('Splash, splatter', 'Water', 'Liquid', 'Slosh')), 'quiebra': (quiebra, -4, .20, 6, ('Shatter', 'Glass', 'Breaking')), 'aire': (aire, -14, .10, 6, ('Whoosh, swoosh, swish',)), 'enjambre': (enjambre, -13, .16, 6, ('Spray', 'Rustle', 'Whoosh, swoosh, swish')),
+    'vaho': (vaho, -15, .14, 8, ('Squeak', 'Rub')), 'vaho2': (lambda: vaho(.28, 850), -15, .14, 8, ('Squeak', 'Rub')), 'salpica': (salpica, -4, .22, 12, ('Splash, splatter', 'Water', 'Liquid', 'Slosh')), 'quiebra': (quiebra, -4, .20, 6, ('Shatter', 'Glass', 'Breaking')), 'aire': (aire, -14, .10, 6, ('Whoosh, swoosh, swish',)), 'enjambre': (enjambre, -13, .16, 6, ('Glass', 'Chink, clink', 'Jingle, tinkle')),
 }
-REG = dict(cuero=45, madera=48, mar=50, caramelo=57, vainilla=60, coco=64, canela=67, rosa=69, manzana=72, lavanda=72, menta=79, limon=81) # la nota en la que se graba cada familia: lo pesado grave, lo filoso agudo
+REG = dict(cuero=48, madera=48, mar=50, caramelo=57, vainilla=60, coco=64, canela=67, rosa=69, manzana=72, lavanda=72, menta=79, limon=81) # la nota en la que se graba cada familia: lo pesado grave, lo filoso agudo
 DOS = {'corriente': (corriente, -12, 0, 6, ('Stream', 'Water', 'Gurgling')), 'espira': (espira, -13, .20, 1, ()), 'dispara': (dispara, 3, .18, 10, ('Spray', 'Whoosh, swoosh, swish', 'Splash, splatter', 'Steam')),
-    'frasco': (lambda: organo.frasco(74, .7, 1.7), -8, .20, 1, ()), 'frasco2': (lambda: organo.frasco(86, .7, 1.5), -9, .20, 1, ()), 'copa': (lambda: organo.armonica(50, 2.2, .40, 1.3), -12, .22, 1, ()), 'copa2': (lambda: organo.armonica(69, 2.0, .32, 1.2), -13, .22, 1, ()),
-    **{'o_' + k: ((lambda k=k, m=m: organo.FAMILIAS[k](m)), dict(cuero=-9, mar=-10, menta=-11, limon=-10).get(k, -8), .20, 1, ()) for k, m in REG.items()}}
+    'firma': (firma, 0, .16, 14, ('Spray', 'Whispering', 'Speech', 'Singing bowl')),
+    'frasco': (lambda: organo.frasco(74), -8, .20, 6, ('Glass', 'Chink, clink')), 'frascob': (lambda: organo.frasco(74, .62), -8, .20, 6, ('Glass', 'Chink, clink')), 'copa': (lambda: organo.armonica(50, 2.2, .40, 1.3), -12, .22, 1, ()), 'copa2': (lambda: organo.armonica(69, 2.0, .32, 1.2), -13, .22, 1, ()),
+    **{'o_' + k: ((lambda k=k, m=m: organo.FAMILIAS[k](m)), dict(cuero=-7, mar=-10, menta=-11, limon=-10).get(k, -8), .20, 1, ()) for k, m in REG.items()}}
 
 def fuerte(x):
     """Qué tan fuerte lo oye uno: con la curva K, en la ventanita más fuerte de 80 ms."""

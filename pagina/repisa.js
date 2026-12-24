@@ -26,7 +26,7 @@ export function preparaRepisa() {
 }
 export function abreRepisa() {
   d = $('#repisa')
-  suena.toca(1250)
+  suena.repisa()
   abreHoja(d, () => {
     preparaRepisa()
     S.L && (S.L.oculta = true)

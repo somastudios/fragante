@@ -10,7 +10,7 @@ async function copia(t, b) {
   try { await navigator.clipboard.writeText(t.replace(/\s/g, '')) } catch { return dice('No se pudo copiar, mantenlo presionado.') }
   const a = b.textContent
   b.textContent = 'Copiado'
-  suena.gota()
+  suena.copia()
   setTimeout(() => (b.textContent = a), 1600)
 }
 const dato = (t, v) => v && el('div', {}, el('span', {}, el('dt', {}, t), el('dd', {}, v)), el('button', { type: 'button', onclick: (e) => copia(v, e.currentTarget) }, 'Copiar'))
@@ -62,7 +62,7 @@ function transferencia(d, llave) {
       await funcion('comprobante', { llave, listo: r.id })
       estado.textContent = 'Lo recibimos. En cuanto lo revisemos, tu pedido queda apartado.'
       zona.hidden = true
-      suena.listo()
+      suena.bien()
     } catch (e) { estado.className = 'mal'; estado.textContent = e.message }
     entrada.value = ''
   } })

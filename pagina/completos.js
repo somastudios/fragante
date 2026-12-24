@@ -36,7 +36,7 @@ function lleva(c) {
   S.cajita.push({ completo: c.id, id: c.perfume_id, ml: c.ml })
   guardaCajita()
   pintaCajita()
-  suena.toca(1500)
+  suena.guarda()
   dice(`${c.nombre} completo ya está en tu cajita.`)
   $('#cajita').scrollIntoView({ behavior: S.calma ? 'auto' : 'smooth' })
 }

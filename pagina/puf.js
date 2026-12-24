@@ -17,7 +17,7 @@ export function rocian() {
     const b = e.target.closest?.('.boton')
     if (!b || b.disabled || b.classList.contains('sirve') || b.classList.contains('va')) return
     puf(b)
-    suena.rocia?.(0.4)
+    suena.rocia(0.4)
     vibra(8)
   }, { passive: true })
 }

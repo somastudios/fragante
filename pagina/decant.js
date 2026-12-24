@@ -5,7 +5,8 @@ import { creaCinta } from '../motor/cinta.js'
 import { creaTransparente } from '../motor/transparente.js'
 import { suena, vibra } from './sonido.js'
 
-const SUENA = [[9, () => suena.gota(1)], [38, () => suena.enrosca()], [44, () => suena.papel()], [52, () => { suena.tapa(); vibra(14) }]]
+// en qué cuadro pasa cada cosa; la que tarda en caer empieza un poco antes
+const SUENA = [[9, () => suena.gota()], [17.5, () => suena.toca()], [19, () => suena.cuaja()], [28.4, () => suena.bomba()], [32, () => suena.enrosca()], [41, () => suena.etiqueta()], [51.3, () => { suena.tapa(); vibra(14) }]]
 const LETREROS = [[39, 51.5], [23, 99], [47, 99]] // la bomba se ve hasta que cae la tapa; el vidrio y la etiqueta se quedan
 export function creaDecant() {
   const s = $('#decant')

@@ -54,8 +54,7 @@ export async function abreRegalo(llave) {
     if (abierto) return
     abierto = true
     jala = null
-    suena.toca(980)
-    suena.rocia()
+    suena.destapa()
     vibra([10, 30, 10])
     pista.textContent = ''
     caja.classList.add('dispara')
@@ -84,6 +83,7 @@ export async function abreRegalo(llave) {
   const celdas = new Set()
   function limpia(x, y, x0, y0) {
     vaho.limpia(x, y, x0, y0, 32)
+    if (x !== x0 || y !== y0) suena.vaho()
     const r = carta.getBoundingClientRect()
     const filas = Math.max(2, Math.round(r.height / 44))
     const n = Math.max(1, Math.ceil(Math.hypot(x - x0, y - y0) / 14))
@@ -109,7 +109,7 @@ export async function abreRegalo(llave) {
     if (e.target.closest('button') || ya) return
     caja.setPointerCapture(e.pointerId)
     jala = { x: e.clientX, y: e.clientY, ux: e.clientX, uy: e.clientY }
-    if (!abierto) { tapa.style.transition = 'none'; suena.enrosca() }
+    if (!abierto) { tapa.style.transition = 'none'; suena.toca() }
   })
   caja.addEventListener('pointermove', (e) => {
     if (!jala) return

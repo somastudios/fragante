@@ -3,7 +3,7 @@
    guardado y se renuevan atrás. La página siempre se pide primero a la red. A la base no se le guarda nada. */
 const CAJON = 'fragante-2'
 const FIJO = /\/assets\/|\/fuentes\//
-const RENUEVA = /\/(frascos|aromas|cajita|intro|marca|texturas)\//
+const RENUEVA = /\/(frascos|aromas|cajita|intro|marca|texturas|sonido)\//
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil((async () => {

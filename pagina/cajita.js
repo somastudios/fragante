@@ -49,7 +49,7 @@ export function pintaCajita() {
 }
 function quita(i, li) {
   li.classList.add('se-va')
-  suena.papel()
+  suena.dobla()
   setTimeout(() => {
     S.cajita.splice(i, 1)
     guardaCajita()
@@ -67,7 +67,7 @@ export function ponFrasquitos() {
   caja_.replaceChildren(...ver.map((x) => { const p = delPerfume(x.id); const f = frasquito({ color: p.color, ml: x.ml, nombre: p.nombre }); f.classList.add('puesta'); return el('button', { type: 'button', 'aria-label': `Rociar ${p.nombre}, ${x.ml} ml`, onclick: () => rocia(f, p) }, f) }))
 }
 function rocia(f, p) {
-  suena.rocia()
+  suena.rociaDe(p)
   vibra([10, 20, 30])
   if (S.calma) return
   f.classList.remove('rociando')
@@ -93,7 +93,7 @@ export async function usaCodigo(texto) {
       guarda('fragante-codigo', S.codigo)
       f.hidden = true
       p.textContent = ''
-      suena.listo()
+      suena.bien()
       pintaCajita()
       dice(S.codigo.dice || 'Tu código quedó puesto.')
     }

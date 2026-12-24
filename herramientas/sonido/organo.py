@@ -7,12 +7,16 @@ from taller import *
 import taller as W
 
 def _aire(n, f, q, k): return barre(blanco(n), f, q, 'banda') * k
-def frasco(m, fuerza=.7, dur=1.6, blando=.35):
-    """Un frasquito de vidrio con perfume, tocado con un palito forrado. El de casi todo."""
-    f = nota(m); r = np.array([1, 2.32, 4.25, 6.63, 9.38]); g = .0002 + blando * .0016 * (1.2 - fuerza * .5) * (440 / f) ** .3
-    a = np.array([1, .30, .13, .06, .03]) * np.array([1, 1, fuerza + .3, fuerza, fuerza]); t = np.array([1.5, .62, .30, .16, .10]) * (523 / f) ** .42 * dur / 1.6
-    x = modos(f * r, a, t, dur * 1.35, g, .0011); c = contacto(.0010, 1800 + 900 * fuerza, 9000); m_ = modos([f * .5, 640, 1210], [.35, .20, .12], [.05, .03, .018], .1, .0016)
-    return suma((0, x), (0, c, .045 + .10 * fuerza * (1 - blando)), (0, m_, .5))
+def frasco(m, fuerza=.7, dur=1.6, agua=1.):
+    """Un frasquito con perfume adentro, tocado con la uña. El vidrio canta en modos dobles que se empujan entre sí; el perfume se
+       mece y le mueve tantito el tono; el aire que le queda arriba sopla la misma nota una octava abajo; y una gotita brinca."""
+    f = nota(m); n = int(dur * 1.35 * SR); t = np.arange(n) / SR; y = np.zeros(n); G = W.azar; mece = 2 * np.pi * (5.4 * t + .55 * np.sin(2.1 * t)) + G.uniform(0, tau)
+    for k, (r, a, t60, cae) in enumerate(((1, 1, 1.35, 15), (2.32, .36, .62, -9), (4.25, .20 * fuerza + .05, .30, 12), (6.63, .13 * fuerza, .17, 0), (9.38, .09 * fuerza, .10, 0))):
+        t6 = t60 * (523 / f) ** .42 * dur / 1.6; e = np.exp(-6.91 * t / t6) * np.minimum(1, t / (.0005 + .0006 * (k == 0)))
+        for d, b in ((-1, .62), (1, .38)): y += a * b * e * np.sin(tau * np.cumsum(f * r * 2 ** ((d * 2.6 + agua * cae * np.sin(mece + k) * np.exp(-t / .42)) / 1200)) / SR + G.uniform(0, .6))
+    h = int(.20 * SR); th = np.arange(h) / SR; so = barre(blanco(h), np.full(h, f * .5), 9) * 1. + barre(blanco(h), np.full(h, f), 14) * .7; so *= np.clip(th / .008, 0, 1) * np.exp(-th / .055)
+    u = suma((0, contacto(.0009, 2600, 12000), 1.), (0, tope(modos([1830, 3120, 4700], [1, .7, .5], [.020, .014, .009], .05, .0002)), .55)) # la uña
+    return suma((0, y), (0, tope(so), .16 * agua), (0, u, .10 + .12 * fuerza), (.031, bloop(f * 2.02, f * 2.13, .05, .9), .13 * agua), (.066, bloop(f * 3.0, f * 3.2, .032, .9), .05 * agua))
 def armonica(m, dur=3.2, sube=.35, baja=1.1, fuerza=.7, ola=1.1):
     """La armónica de vidrio: un dedo mojado que da vueltas en la orilla de una copa."""
     f = nota(m); n = int((dur + baja) * SR); t = np.arange(n) / SR; y = np.zeros(n)
@@ -39,9 +43,10 @@ def limon(m): # dos esquirlas de vidrio finito, casi juntas
 def lavanda(m): # una cuerda de arpa jalada con la yema
     f = nota(m); k = np.arange(1, 22); a = np.abs(np.sin(k * pi * .21)) / k ** 1.05 * np.exp(-k * f / 5200); t = 2.1 / (1 + .42 * (k - 1)) * (330 / f) ** .3
     return suma((0, modos(f * k * np.sqrt(1 + .00009 * k ** 2), a, t, 2.0, .0005, .0004)), (0, modos([196, 392, 640], [1, .6, .3], [.09, .06, .03], .16, .002), .10), (0, contacto(.0016, 900, 5200), .05), (.004, frasco(m + 12, .2, .7), .10))
-def madera(m): # una tecla de marimba con su tubo
-    f = nota(m); x = modos(f * np.array([1, 3.93, 9.1]), [1, .24, .10], [.62, .13, .045], 1.0, .0011, .0006); t = np.arange(len(x)) / SR; tubo = np.sin(tau * f * t) * np.minimum(1, t / .014) * np.exp(-t * 6.91 / .5)
-    return suma((0, x), (0, tubo, .28), (0, modos([310, 720, 1390], [1, .6, .3], [.035, .022, .012], .08, .0012), .16), (0, contacto(.0014, 700, 5000), .05))
+def madera(m): # el nudillo en una cajita de cedro: hueca, seca, con su aire adentro
+    f = nota(m); x = modos(f * np.array([1, 2.76, 3.93, 5.2, 9.1]), [1, .34, .30, .16, .10], np.array([.46, .15, .12, .07, .04]) * (131 / f) ** .3, .8, .0007, .0012); h = int(.16 * SR); t = np.arange(h) / SR
+    a = barre(blanco(h), np.full(h, f), 10) * np.clip(t / .010, 0, 1) * np.exp(-t / .045); v = tronidos(.05, 2600 * np.exp(-T(.05) * 90), 700, 5200, .0013, .7)
+    return suma((0, x), (0, tope(a), .22), (0, tope(modos([236, 517, 893, 1490, 2380], [1, .85, .6, .4, .22], [.040, .030, .022, .014, .009], .08, .0008, .003)), .42), (0, contacto(.0012, 900, 6500), .10), (0, tope(v), .07))
 def rosa_(m): # vidrio frotado, con vibrato de voz
     f = nota(m); x = armonica(m, 1.15, .16, .8, .5, 2.6); n = len(x); t = np.arange(n) / SR; y = np.sin(tau * np.cumsum(f * 2 ** (13 * np.sin(tau * 5.1 * t) * np.clip(t - .15, 0, .5) * 2 / 1200)) / SR) * np.clip(t / .2, 0, 1) * np.where(t > 1.15, np.exp(-(t - 1.15) * 6), 1)
     return x * .7 + y * .38 + frasco(m, .35, 1.2)[:n] * .35 if len(frasco(m, .1, 1.2)) >= n else suma((0, x, .7), (0, y, .38), (0, frasco(m, .35, 1.2), .35))
@@ -57,16 +62,13 @@ def menta(m): # aire frío y una campanita que llega tarde
     return suma((0, tope(a), .15), (.035, modos(f * np.array([1, 2.0, 2.76, 5.4, 8.1]), [.9, .32, .30, .14, .07], [1.5, .7, .6, .24, .12], 1.7, .0004, .0024), .8))
 def mar(m): # una ola chiquita y abajo un vidrio grande
     f = nota(m); n = int(2.0 * SR); t = np.arange(n) / SR; o = barre(blanco(n), curva(n, (0, 420), (.45, 2600), (1.2, 900), (2, 300), forma='exp'), .55) * (np.sin(pi * np.clip(t / 1.75, 0, 1) ** .62) ** 2)
-    return suma((0, tope(o), .30), (.02, armonica(m, 1.1, .28, .9, .4, .8), .75), (.0, frasco(m, .3, 1.4), .25))
+    k = 60; t0 = .35 + W.azar.exponential(.32, k); b = burbujas(2.0, t0[t0 < 1.7], np.exp(W.azar.normal(np.log(.0009), .45, int((t0 < 1.7).sum()))), W.azar.random(int((t0 < 1.7).sum())) ** 2.2 * np.exp(-t0[t0 < 1.7]), .1)
+    return suma((0, tope(o), .62), (.35, tope(b)[int(.35 * SR):], .20), (.02, armonica(m, .9, .24, .9, .5, .9), .46), (0, frasco(m, .5, 1.3), .55))
 def caramelo(m): # la capa que truena y lo que se estira
     f = nota(m); n = int(1.3 * SR); t = np.arange(n) / SR; b = f * 2 ** ((-70 * np.exp(-t / .07) - 10 * np.clip(t - .5, 0, 1)) / 1200); x = np.sin(tau * np.cumsum(b) / SR + .8 * np.sin(tau * np.cumsum(b) / SR * 2) * np.exp(-t * 6)) * np.exp(-t * 4.4) * np.minimum(1, t / .006)
     return suma((0, tope(tronidos(.06, 1500, 2600, 12000, .0008) * np.exp(-T(.06) * 40)), .20), (.012, x, .85), (.012, modos(f * np.array([1, 3.0]), [.5, .12], [.9, .2], 1.2, .0014), .5))
-def cuero(m): # un arco en una cuerda gruesa, y el cuero que rechina bajito
-    f = nota(m); n = int(1.8 * SR); t = np.arange(n) / SR; j = pasa(blanco(n), a=7); j /= j.std() + 1e-9
-    fi = tau * np.cumsum(f * 2 ** ((2.6 * j - 14 * np.exp(-t / .06) + 10 * np.sin(tau * 5.0 * t) * np.clip(t - .35, 0, .45)) / 1200)) / SR; y = np.zeros(n)
-    for k in range(1, 30):
-        h = k * f; g = 1 / k ** 1.0 * (1 + 1.1 * np.exp(-((h - 250) / 70) ** 2) + .9 * np.exp(-((h - 480) / 120) ** 2) + .55 * np.exp(-((h - 1250) / 380) ** 2)) * np.exp(-h / 2600)
-        w = pasa(blanco(n), a=6 + k * .8, orden=1); w /= w.std() + 1e-9; y += g * np.sin(k * fi + W.azar.uniform(0, tau)) * np.clip(1 + .22 * w, 0, 2) * np.clip(t / (.05 + .10 / k ** .4), 0, 1)
-    arco = barre(blanco(n), np.full(n, 2300.), .7) * (1 - (fi / tau) % 1) ** 2; e = np.where(t > .95, np.exp(-(t - .95) * 6.5), 1) * (.75 + .25 * np.sin(pi * np.clip(t / 1.2, 0, 1)))
-    c = tronidos(.5, 240 * np.exp(-((T(.5) - .16) / .1) ** 2), 500, 3000, .0035, .7); return suma((0, (tope(y) + tope(arco) * .10) * e, .9), (.02, tope(c), .05))
+def cuero(m): # a los tambores se les dice «los cueros»: una palma en un cuero flojo
+    f = nota(m); n = int(1.1 * SR); t = np.arange(n) / SR; y = np.zeros(n); b = 1 + .055 * np.exp(-t / .022)
+    for r, a, t6 in ((1, 1, .62), (1.51, .42, .26), (1.99, .34, .20), (2.44, .20, .13), (2.89, .14, .10), (3.48, .09, .07)): y += a * np.sin(tau * np.cumsum(f * r * b) / SR + r) * np.exp(-6.91 * t / t6) * np.minimum(1, t / .0016)
+    k = int(.06 * SR); p = pasa(blanco(k), 300, 2600) * np.exp(-np.arange(k) / SR / .009); r = tronidos(.16, 420 * np.exp(-T(.16) * 18), 900, 4200, .0022, .8); return suma((0, calido(y * .8, 1.3)), (0, tope(p), .30), (0, tope(modos([92, 184], [1, .4], [.09, .05], .16, .003)), .28), (.012, tope(r), .06))
 FAMILIAS = dict(vainilla=vainilla, limon=limon, lavanda=lavanda, madera=madera, rosa=rosa_, manzana=manzana, coco=coco, canela=canela, menta=menta, mar=mar, caramelo=caramelo, cuero=cuero)

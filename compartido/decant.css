@@ -15,8 +15,8 @@
 .d-etiqueta i { font: 500 15cqw/1 Jost, sans-serif; }
 .d-bomba { left: 0; bottom: calc((var(--h) - 0.187) * 100cqw); width: 100%; aspect-ratio: 300 / 245; background: url(/mundo/bomba.webp) 50% 100% / 100% auto no-repeat; transition: transform 0.42s cubic-bezier(0.3, 1.1, 0.4, 1), opacity 0.12s; }
 .d-tapa { left: 1.1%; bottom: calc((var(--h) + 0.085) * 100cqw); width: 97.7%; aspect-ratio: 260 / 315; background: url(/mundo/tapa.webp) 50% 100% / 100% auto no-repeat; transition: transform 0.3s cubic-bezier(0.5, 0, 0.8, 0.6), opacity 0.1s; }
-.decant:not(.abierto) .d-bomba { transition-delay: 0.12s; }
-.decant:not(.abierto) .d-tapa { transition-delay: 0.62s; }
+.decant:not(.abierto) .d-bomba { transition-delay: 0.08s; }
+.decant:not(.abierto) .d-tapa { transition-delay: 0.7s; }
 .abierto .d-bomba { transform: translateY(-190cqw); opacity: 0; }
 .abierto .d-tapa { transform: translateY(-260cqw); opacity: 0; }
 /* el chorro de adentro del vidrio; el de afuera lo dibuja pagina/chorro.js */

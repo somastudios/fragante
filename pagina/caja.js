@@ -38,10 +38,10 @@ async function cierra(caja, frascos, para) {
   try { await Promise.race([Promise.all([fondo, tapa, cinta, mono].map((i) => i.decode())), espera(3500)]) } catch { c.remove(); return }
   if (S.calma) return void c.classList.add('ya')
   const va = async (paso, ms, f) => { c.classList.add(paso); f?.(); await espera(ms) }
-  await va('p1', 260 + ver.length * 130, () => ver.forEach((_, i) => setTimeout(() => { suena.papel(); vibra(5) }, 260 + i * 130)))
+  await va('p1', 260 + ver.length * 130, () => ver.forEach((_, i) => setTimeout(() => { suena.guarda(); vibra(5) }, 260 + i * 130)))
   await espera(420)
   await va('p2', 560)
-  suena.tapa()
+  suena.cierraCaja()
   vibra(16)
   await va('p3', 420, () => suena.papel())
   await va('p4', 500, () => suena.papel())

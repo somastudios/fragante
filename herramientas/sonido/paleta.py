@@ -27,9 +27,9 @@ def sirve(dur=3.52):
     """Un hilo de perfume que llena un frasquito: cinco mil burbujitas por segundo. Conforme sube, al aire de adentro le queda menos
        tubo y canta más agudo (c / 4L). Primero pega en vidrio seco. Es una sola toma de 0 a 10 ml: donde sueltes, ahí se corta."""
     n = int(dur * SR); t = np.arange(n) / SR; niv = llena(t); k = W.azar.poisson(5089 * dur); t0 = np.sort(W.azar.uniform(0, dur, k)); r = np.clip(np.exp(W.azar.normal(np.log(.33e-3), .30, k)), .00018, .0050)
-    b = burbujas(dur + .3, t0, r, W.azar.random(k) ** 2.52 * (r / .001) ** .36, .12)[:n]; b = b / b.std() + pasa(blanco(n), 1500, 9000) * .19; f1 = 343 / (4 * (.0755 * (1 - niv) + .0139)); y = b * .59
-    for m, g in ((1, 1.), (3, .86), (5, .74)): y += barre(b, f1 * m, 7.6, 'banda') * g * .92
-    y = tope(y) * np.clip(t / .05, 0, 1); seco = np.zeros(n)
+    b = burbujas(dur + .3, t0, r, W.azar.random(k) ** 2.52 * (r / .001) ** .36, .12)[:n]; b = b / b.std() + pasa(blanco(n), 1500, 9000) * .45; f1 = 343 / (4 * (.0755 * (1 - niv) + .0139)); y = b * .59
+    for m, g, q in ((1, 1.25, 5.6), (3, .80, 5.6), (5, .60, 5.6)): y += barre(b, f1 * m, q, 'banda') * g
+    y = tope(pasa(y, a=11000, orden=1)) * np.clip(t / .05, 0, 1); seco = np.zeros(n)
     for t1 in np.sort(W.azar.exponential(.11, 40)):
         if t1 < dur - .3: v = vidrio(4200 * W.azar.uniform(.9, 1.25), .10, .5, 0, semi=int(t1 * 1e5) % 97); i = int(t1 * SR); m = min(len(v), n - i); seco[i:i + m] += v[:m] * W.azar.random() ** 2 * np.exp(-t1 * 3)
     return y + tope(seco) * .28
@@ -89,10 +89,34 @@ def corriente(dur=4.2): # adentro del tubo: el perfume que corre. Se puede repet
     n = int((dur + .6) * SR); a = barre(rosa(n), 300 + 90 * tope(pasa(blanco(n), a=1.2)), .9) + barre(rosa(n), 720 + 260 * tope(pasa(blanco(n), a=2.)), 1.6) * .7 + pasa(rosa(n), 1800, 6000) * .20
     k = W.azar.poisson(190 * dur); r = np.clip(np.exp(W.azar.normal(np.log(2.0e-3), .55, k)), .0004, .008); b = burbujas(dur + .6, W.azar.uniform(0, dur + .5, k), r, W.azar.random(k) ** 2.4, .06)[:n]; o = pasa(np.abs(blanco(n)), a=3.4, orden=1); y = (a / a.std() + b / b.std() * .50) * (1 + (o / o.mean() - 1) * .6)
     m = int(.6 * SR); w = np.sqrt(np.linspace(0, 1, m)); z = y[:int(dur * SR)].copy(); z[:m] = z[:m] * w + y[int(dur * SR):int(dur * SR) + m] * np.sqrt(1 - w ** 2); return tope(z)
-def enjambre(dur=1.15): # miles de gotitas que se juntan en una figura
-    n = int(dur * SR); t = np.arange(n) / SR; u = np.clip(t / dur, 0, 1); d = 300 + 5200 * u ** 2.2 * (1 - u ** 14); x = tronidos(dur, d, 3800, 15000, .0009, .8); y = tronidos(dur, d * .22, 1700, 5200, .0028, .7); a = barre(blanco(n), curva(n, (0, 1300), (dur, 5200), forma='exp'), .9) * u ** 1.6; e = np.where(u > .93, np.exp(-(u - .93) * 40), 1) * np.clip(t / .06, 0, 1)
-    return (tope(x) * .5 + tope(y) * .34 + tope(a) * .20) * (.18 + .82 * u ** 1.3) * e
+def enjambre(dur=1.15): # diez mil gotitas que se juntan en una figura: polvo de vidrio, cada vez más junto y más agudo
+    n = int(dur * SR); t = np.arange(n) / SR; u = np.clip(t / dur, 0, 1); y = np.zeros(n + SR); G = W.azar; k = 210
+    for x in np.sort(G.random(k) ** .55) * dur * .97:
+        f = np.exp(G.normal(np.log(2600 + 3200 * x / dur), .28)); v = modos(f * np.array([1, 2.32, 4.25]), [1, .5, .25], np.array([1, .6, .35]) * (.05 + .13 * G.random()), .2, .0002, .003); i = int(x * SR); y[i:i + len(v)] += v * G.random() ** 2.2 * (.25 + x / dur)
+    a = barre(blanco(n), curva(n, (0, 900), (dur * .8, 5200), (dur, 6400), forma='exp'), 1.1) * u ** 2.2 * np.where(u > .9, np.exp(-(u - .9) * 30), 1) * np.clip(t / .08, 0, 1); b = barre(rosa(n), curva(n, (0, 240), (dur, 900), forma='exp'), .8) * np.sin(pi * u) ** 1.5
+    return suma((0, tope(y[:int((dur + .35) * SR)]), .62), (0, tope(a), .30), (0, tope(b), .22))
 def dispara(): # sales disparado por la boquilla: la presión truena, el cono se abre y las gotas pasan junto a ti
     d = 2.5; n = int(d * SR); t = np.arange(n) / SR; g = suma((0, _golpe(96, .3, .35, .11, .7, .0024, .003, 2600, .5, .5)), (0, tope(np.sin(tau * np.cumsum(46 + 78 * np.exp(-t[:int(.5 * SR)] / .045)) / SR) * np.exp(-t[:int(.5 * SR)] * 11)), .9))
     r = rocio(.78, 1., 0); v = barre(rosa(n), curva(n, (0, 260), (.10, 5200), (.7, 2300), (d, 900), forma='exp'), .7) * (1 - np.exp(-t / .012)) * np.exp(-t * 2.6); k = 120; t0 = .10 + W.azar.exponential(.42, k); b = burbujas(d, t0[t0 < d - .2], np.clip(np.exp(W.azar.normal(np.log(.85e-3), .5, (t0 < d - .2).sum())), .0003, .003), W.azar.random((t0 < d - .2).sum()) ** 2.2 * np.exp(-t0[t0 < d - .2] * .9), .1)
     f = tronidos(d, 2400 * np.exp(-t * 1.5), 3500, 14000, .0006, .9) * np.exp(-t * .8); return suma((0, calido(g, 1.4), .95), (.006, r, .85), (0, tope(v), .60), (0, tope(b), .30), (.03, tope(f), .16))
+
+# ── la firma: el atomizador susurra «fra-GAN-te» ──
+# Un susurro es ruido de aire que pasa por la boca; un rocío es ruido de aire. Aquí es el mismo aire: a cada instante se le ponen
+# los tamaños de la boca (las formantes) de cada letra. (segundo, F1, F2, F3, F4, qué tanto pasa por la boca, qué tan fuerte)
+LETRAS = ((0, 900, 1400, 2700, 3900, .10, 0), (.030, 900, 1400, 2700, 3900, .15, .62), (.095, 700, 1420, 2300, 3700, .6, .55), (.118, 560, 1420, 2100, 3600, .9, .16), (.145, 860, 1430, 2600, 3900, 1, .70), (.235, 900, 1480, 2650, 3900, 1, .62), (.275, 520, 1780, 2250, 3700, 1, .17),
+          (.330, 880, 1560, 2600, 3900, 1, 1.), (.430, 960, 1470, 2700, 3950, 1, .98), (.490, 700, 1600, 2700, 3900, .9, .40), (.535, 330, 1650, 2700, 3800, .8, .09), (.565, 330, 1800, 2800, 3900, .8, .0), (.612, 400, 1900, 2900, 4100, .5, .0), (.620, 470, 2000, 2900, 4200, .4, 1.),
+          (.640, 500, 2080, 2850, 4150, .8, .74), (.760, 540, 2200, 2900, 4150, .9, .62), (.950, 540, 2180, 2900, 4100, .55, .30), (1.25, 540, 2100, 2900, 4100, .2, .07), (1.6, 540, 2100, 2900, 4100, .1, 0))
+def susurro(lento=.9):
+    """El rocío nunca se corta y las letras se asoman encima. Con pausa antes de la «t» sonaba a estornudo."""
+    n = int(1.75 * SR); t = np.arange(n) / SR; seg = np.array([l[0] for l in LETRAS]); f = [pasa(np.interp(t, seg * lento, [l[k] for l in LETRAS]), a=26, orden=1) * 1.129 for k in (1, 2, 3, 4)]
+    amp = np.array([l[6] for l in LETRAS]); amp = np.where((seg > .02) & (seg < 1.2), np.maximum(amp, .26), amp); e = np.clip(pasa(np.interp(t, seg * lento, amp), a=14.4, orden=1), 0, None)
+    x = blanco(n); z = pasa(np.abs(blanco(n)), a=180, orden=1); x *= np.clip(1 + (z / z.mean() - 1) * .12, .1, 3); v = np.zeros(n)
+    for k, (g, q) in enumerate(((1., 7.6), (.965, 13.2), (.495, 17.6), (.347, 17.6))): b = barre(x, f[k], q); v += b / (b.std() + 1e-9) * g
+    r = pasa(x, 5200, None, 1) * .55 + barre(x, 7800, .7) * .55; r /= r.std(); er = (1 - np.exp(-(t / .026) ** 1.14)) * np.exp(-(t / 1.3) ** 1.6) * (1 - .27 * (1 - e / (e.max() + 1e-9))) * np.clip((1.75 - t) / .95, 0, 1) ** 1.6
+    k = int(.012 * SR); tt = np.zeros(n); i = int(.616 * lento * SR); tt[i:i + k] = pasa(blanco(k), 3000, 9500) * np.exp(-np.arange(k) / SR / .0032); return pasa(v * e * .62, 126, None, 1) + r * er * .53 + tope(tt) * .41
+def firma(nube=.42, canta=.30): # el susurro, el vidrio que resuena con ese mismo aire (Re, La, Mi) y la nube que se queda
+    s = tope(susurro()); n = len(s); t = np.arange(n) / SR; y = np.zeros(n)
+    for m, de, a, g in ((74, .08, .28, .8), (81, .28, .56, 1.), (76, .56, 1.5, .95), (86, .08, .28, .35), (93, .28, .56, .4), (88, .56, 1.5, .4)):
+        e = np.clip((t - de) / .03, 0, 1) * np.clip((a - t) / .12, 0, 1); r = barre(barre(s * e, nota(m), 46.), nota(m), 30.); y += r / (np.abs(r).max() + 1e-9) * g
+    c = suma((.10, armonica(62, .85, .22, 1.1, .5, .8), .60), (.29, armonica(69, .9, .16, 1.2, .5, 1.), .85), (.56, armonica(76, .8, .14, 1.4, .5, 1.2), .72), (.70, armonica(88, .5, .3, 1.3, .3, 1.6), .14))
+    return suma((0, s), (0, tope(y), canta), (0, tope(c), nube), (1.02, gota(1900, .04, 1.1, 0, 4), .05))

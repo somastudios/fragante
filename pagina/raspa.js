@@ -81,7 +81,8 @@ function tarjeta(p) {
     x.lineTo(...q)
     x.stroke()
     antes = q
-    if (++tramos % 7 === 0) { suena.papel(); vibra(4) }
+    if (++tramos % 7 === 0) vibra(4)
+    suena.raspa()
     if (tramos % 9 === 0) { // cuánto falta: se mira una muestra, no todos los pixeles
       const im = x.getImageData(0, 0, c.width, c.height).data
       let v = 0

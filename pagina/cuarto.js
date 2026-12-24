@@ -125,7 +125,7 @@ export async function abre(p, gota, { salta = true, empuja = true } = {}) {
   if (ya) return cambia(p)
   P = p
   if (empuja) history.pushState({ cuarto: p.id }, '', '#' + p.id)
-  suena.gota(1.2)
+  suena.entra(p)
   vibra(10)
   const r = salta && !S.calma ? dondeEsta(desde) : null
   const de = r && p.foto && enGota(r)
@@ -179,7 +179,7 @@ export async function entraDePortada(p, sigueAbajo = () => false) {
   regresaA = document.activeElement
   P = p
   history.pushState({ cuarto: p.id }, '', '#' + p.id)
-  suena.gota(1.2)
+  suena.entra(p)
   vibra(10)
   caja.hidden = false
   caja.scrollTop = 0
@@ -229,7 +229,7 @@ export async function cierra(sinHistoria) {
   if (f.estado === 'sirviendo') { f.hasta = null; para() }
   if (!sinHistoria && history.state?.cuarto) return void history.back()
   if (!sinHistoria) history.replaceState(null, '', location.pathname + location.search)
-  suena.toca(700)
+  suena.sale()
   const g = dondeEsta(desde) || dondeEsta($(`#gotas li[data-id="${CSS.escape(P.id)}"] .bola`))
   const de = g && !S.calma && P.foto && caja.scrollTop < 40 && enMesa()
   vuelo?.i.remove()
@@ -265,7 +265,7 @@ function pasa(n) {
   if (p && p !== P) cambia(p, n)
 }
 async function cambia(p, n = 1) {
-  suena.toca(1200)
+  suena.pasa(p)
   calla()
   const sale = [piezas.nombre, piezas.de, piezas.foto, piezas.vial]
   if (!S.calma) await Promise.all(sale.map((e, i) => e.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-n * (40 + i * 26)}px)`, opacity: 0 }], { duration: 190, easing: 'ease-in', fill: 'forwards' }).finished))
@@ -408,7 +408,7 @@ const fases = () => [['Al inicio', 'salida'], ['Después', 'corazon'], ['Al fina
   const l = P.notas?.[k] || []
   const formas = []
   for (const n of l) { const a = aroma(n); if (a && !formas.includes(a)) formas.push(a) }
-  return { t, l, formas: formas.slice(0, 3) }
+  return { t, k, l, formas: formas.slice(0, 3) }
 }).filter((x) => x.l.length)
 function preparaNube() {
   if (S.calma || !piezas) return
@@ -452,13 +452,14 @@ async function huele() {
       const tam = Math.min(W * (n === 1 ? 0.78 : n === 2 ? 0.54 : 0.46), H * 0.42)
       const cy = H * 0.40
       const lugar = n === 1 ? [[0, 0]] : n === 2 ? [[-0.47, -0.16], [0.47, 0.16]] : W > H ? [[-1.02, 0.05], [0, -0.1], [1.02, 0.05]] : [[-0.5, -0.42], [0.5, -0.22], [-0.05, 0.5]]
-      suena.sirve(0.3 + i * 0.25, 0.12)
+      suena.enjambre()
       nube.forma(x.formas.length ? x.formas.map((a, k) => ({ src: `./aromas/${a.id}.webp`, x: W / 2 + lugar[k][0] * tam, y: cy + lugar[k][1] * tam, tam })) : [{ src: '', x: W / 2, y: cy, tam: W * 0.6 }]).then((si) => si && oliendo === yo && nube.queda(9))
-      setTimeout(() => suena.calla(), 420)
     }
+    suena.huele(P, x.k, nube ? 0.72 : 0.1)
     if (!(await espera(yo, nube ? 2.9 : 2.4))) return
   }
   nube?.suelta()
+  suena.acorde(P)
   calla(true)
 }
 function calla(suave_) {
@@ -467,7 +468,6 @@ function calla(suave_) {
   sigue?.()
   caja.classList.remove('oliendo')
   raiz.classList.remove('huele')
-  suena.calla()
   if (!suave_) nube?.calla()
 }
 
@@ -504,7 +504,7 @@ export function empieza(hasta = null) {
     const tenia = f.ml
     if (chorro.cuadro(dt) && !cayo) { cayo = true; vial.classList.add('cae'); f.reloj = 0.2; S.L?.empuja(0.8, 0.2) }
     if (cayo) f.ml = Math.min(f.hasta || maximo(), f.ml + dt * 3.1 * tope((f.reloj - 0.16) / 0.3, 0.25, 1))
-    suena.sirve(f.ml / 10, dt)
+    if (cayo) suena.sirve(f.ml / 10)
     for (let k = 1; k <= 10; k++) if (tenia < k && f.ml >= k) { const m = TAMAÑOS.includes(k); vibra(m ? 24 : 6); if (m) marca(k) }
     vial.nivel(f.ml)
     piezas.sirve.style.setProperty('--v', (f.ml * 10).toFixed(1))
@@ -528,7 +528,7 @@ function marca(t) {
   const b = $(`[data-ml="${t}"]`, piezas.escala)
   b.classList.add('paso')
   setTimeout(() => b.classList.remove('paso'), 420)
-  suena.toca(1100 + t * 60)
+  suena.marca(t, P)
 }
 function suelta() {
   if (f.estado !== 'sirviendo' || f.hasta) return
@@ -566,11 +566,12 @@ function para(cierra_) {
   vial.mide(f.ml)
   vial.classList.remove('abierto')
   const q = S.calma ? 0 : 1
-  setTimeout(() => suena.gota(), 90 * q)
-  setTimeout(() => suena.enrosca(), 430 * q)
-  setTimeout(() => { suena.papel(); vial.classList.add('puesta') }, 640 * q)
+  // cada pieza cae a tiempo, a un tercio de segundo una de otra: entra la bomba, topa la rosca y cierra la tapa
+  setTimeout(() => suena.bomba(), 130 * q)
+  setTimeout(() => suena.enrosca(0.16), 357 * q)
+  setTimeout(() => { suena.etiqueta(); vial.classList.add('puesta') }, 600 * q)
+  setTimeout(() => suena.tapa(), 930 * q)
   setTimeout(() => {
-    suena.tapa()
     vibra(14)
     f.estado = 'lleno'
     refresca()
@@ -587,13 +588,13 @@ function tira() {
   const v = vial
   if (cual === 0) { // lo ladea y se escurre
     v.classList.add('abierto')
-    suena.toca(980)
+    suena.vacia()
     v.animate([{ transform: 'none' }, { transform: 'translate(-30%, -40%) rotate(-112deg)', offset: 0.35 }, { transform: 'translate(-30%, -40%) rotate(-118deg)' }], { duration: 1300, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' })
     let k = 0
-    const t = setInterval(() => { k++; v.nivel(Math.max(0, f.ml * (1 - k / 12))); suena.sirve(1 - k / 12, 0.06); if (k === 5) S.L?.salpica(innerWidth * 0.7, 1.4); if (k >= 12) { clearInterval(t); suena.calla() } }, 70)
+    const t = setInterval(() => { k++; v.nivel(Math.max(0, f.ml * (1 - k / 12))); if (k === 5) S.L?.salpica(innerWidth * 0.7, 1.4); if (k >= 12) clearInterval(t) }, 70)
     setTimeout(fin, 1350)
   } else if (cual === 1) { // se le cae
-    suena.toca(700)
+    suena.cae()
     v.animate([{ transform: 'none' }, { transform: 'translateY(-14%) rotate(9deg)', offset: 0.24 }, { transform: 'translateY(170vh) rotate(210deg)' }], { duration: 900, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' })
     setTimeout(() => { suena.quiebra(); vibra([30, 40, 20]); S.L?.salpica(innerWidth * 0.75, 2) }, 800)
     setTimeout(fin, 1150)
@@ -603,7 +604,7 @@ function tira() {
     for (let i = 1; i < 8; i++) pasos.push({ transform: `translate(${(Math.random() - 0.7) * 170}%, ${-i * 34 + (Math.random() - 0.5) * 40}%) rotate(${(Math.random() - 0.5) * 420}deg)` })
     pasos.push({ transform: 'translate(-60%, -190vh) rotate(700deg)' })
     v.animate(pasos, { duration: 1500, easing: 'ease-in', fill: 'forwards' })
-    for (let i = 0; i < 5; i++) setTimeout(() => { suena.rocia(); vibra(8) }, i * 230)
+    for (let i = 0; i < 5; i++) setTimeout(() => { suena.cohete(i); vibra(8) }, i * 230)
     setTimeout(fin, 1550)
   }
 }
@@ -613,10 +614,11 @@ function nuevoVial() {
   piezas.vial.replaceChildren(vial)
   if (!S.calma) vial.animate([{ transform: 'translateX(120%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2,1.2,.3,1)' })
 }
-const otro = (callado) => { f.estado = 'vacio'; f.ml = 0; nuevoVial(); refresca(); if (callado !== true) suena.toca(1300) }
+const otro = (callado) => { f.estado = 'vacio'; f.ml = 0; nuevoVial(); refresca(); if (callado !== true) suena.toca() }
 function guarda() {
   if (f.estado !== 'lleno') return
   const ml = f.ml
+  const p = P
   f.estado = 'guardado'
   S.cajita.push({ id: P.id, ml })
   guardaCajita()
@@ -625,7 +627,7 @@ function guarda() {
     alGuardar()
     b.classList.add('brinca')
     setTimeout(() => b.classList.remove('brinca'), 90)
-    suena.toca(1650)
+    suena.guarda(p)
     vibra(10)
     avisa('Ya está en tu cajita.')
   }
@@ -635,7 +637,7 @@ function guarda() {
   const a = vial.getBoundingClientRect()
   const z = b.getBoundingClientRect()
   const [dx, dy] = [z.left + z.width / 2 - a.left - a.width / 2, z.top + z.height / 2 - a.top - a.height / 2]
-  suena.papel()
+  suena.vuela()
   vial.animate([{ transform: 'none' }, { transform: 'translateY(8%) scale(1.04, .95)', offset: 0.14 }, { transform: `translate(${dx * 0.35}px, ${dy * 0.72 - 60}px) scale(.62) rotate(-60deg)`, offset: 0.62 }, { transform: `translate(${dx}px, ${dy}px) scale(.08) rotate(-170deg)`, opacity: 1, offset: 0.98 }, { transform: `translate(${dx}px, ${dy}px) scale(.05)`, opacity: 0 }], { duration: 760, easing: 'cubic-bezier(.4,0,.4,1)', fill: 'forwards' }).finished.then(llega)
 }
 function verCajita() {
