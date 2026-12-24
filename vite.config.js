@@ -15,5 +15,6 @@ export default defineConfig({
   plugins: [react(), conDireccion],
   optimizeDeps: { exclude: ['@electric-sql/pglite', 'onnxruntime-web'] },
   build: { outDir: process.env.SALIDA || 'dist', emptyOutDir: true, target: 'es2022', assetsInlineLimit: 2048, rollupOptions: { output: { entryFileNames: `assets/[name]${H}.js`, chunkFileNames: `assets/[name]${H}.js`, assetFileNames: (a) => (/\.data$/.test(a.names?.[0] || '') ? `assets/[name]${H}.bin` : `assets/[name]${H}[extname]`) }, input: { pagina: resolve('index.html'), panel: resolve('panel/index.html') } } },
+  worker: { format: 'es', rollupOptions: { output: { entryFileNames: `assets/[name]${H}.js`, chunkFileNames: `assets/[name]${H}.js`, assetFileNames: (a) => (/\.data$/.test(a.names?.[0] || '') ? `assets/[name]${H}.bin` : `assets/[name]${H}[extname]`) } } },
   server: { port: 5173, strictPort: true, host: '127.0.0.1' },
 })

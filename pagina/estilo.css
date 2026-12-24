@@ -209,6 +209,20 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 #cajita .etiqueta { width: 100%; max-width: 540px; margin: 0 auto; }
 
 /* ── ¿Cuál traemos? y los completos ── */
+.carrera { display: flex; align-items: flex-end; gap: clamp(4px, 1.6vw, 34px); margin: 18px calc(-1 * var(--margen)) 0; padding: 20px var(--margen) 26px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.carrera::-webkit-scrollbar { display: none; }
+.carrera button { flex: 1 0 82px; max-width: 170px; display: grid; grid-template-rows: auto auto minmax(74px, auto); justify-items: center; align-content: end; padding: 0; border: 0; background: none; color: inherit; text-align: center; }
+.carrera .decant { width: clamp(50px, 15vw, 74px); margin-top: -26px; filter: drop-shadow(16px 12px 4px rgb(38 22 82 / 0.5)); transition: transform 0.3s var(--pesa); }
+.carrera button:active .decant { transform: translateY(5px) scale(0.98); }
+.carrera .d-perfume { transform: translateY(350cqw); transition: transform 1.5s calc(var(--i) * 0.12s) cubic-bezier(0.3, 1.2, 0.4, 1); }
+.ve .carrera .d-perfume { transform: translateY(calc(350cqw - var(--va, 1) * 33.9cqw)); }
+.carrera .d-bomba, .carrera .d-tapa { transition-delay: 1.4s; }
+.carrera .d-etiqueta { display: none; }
+.carrera b { z-index: 1; font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; }
+.carrera span:last-child { margin-top: 16px; font: italic 500 21px/1 var(--serif); text-wrap: balance; }
+.carrera small { display: block; margin-top: 4px; font: 400 15px/1.2 Jost, sans-serif; }
+.carrera .ya span:last-child { text-decoration: underline; text-decoration-color: var(--c0); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.su-gota { position: absolute; left: 50%; bottom: 150cqw; width: 24cqw; height: 30cqw; border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%; background: linear-gradient(var(--k0), var(--k1)); }
 #traemos, #completos, #dudas-de { padding: 60px var(--margen) 70px; color: #fff3e2; } /* ya se está metiendo el sol */
 .vitrina { display: flex; align-items: flex-end; gap: clamp(8px, 3vw, 40px); margin: 6px calc(-1 * var(--margen)) 0; padding: 40px var(--margen) 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
 .vitrina::-webkit-scrollbar { display: none; }

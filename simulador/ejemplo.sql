@@ -22,7 +22,7 @@ update public.codigos set solo_primera = true where codigo = 'PRIMERA';
 insert into public.raspaditos (titulo, activo, cada_dias, vale_dias) values ('Raspa y llévate algo', true, 7, 7);
 insert into public.premios (raspadito_id, texto, tipo, valor, minimo_centavos, peso, quedan) values
   (1, '10 % en tus decants', 'pct', 10, 0, 6, null), (1, '$50 menos', 'pesos', 5000, 25000, 3, 20), (1, 'Un decant de 3 ml', 'regalo', 0, 30000, 1, 5);
-insert into public.vaquitas (perfume_id, frasco_ml, meta_ml, centavos_por_ml, cierra_en, estado) values ('le-beau-le-parfum', 125, 100, 2600, now() + interval '9 days', 'abierta');
+insert into public.candidatos (nombre, casa, muestra, meta, orden) values ('Khamrah', 'Lattafa', '#d98a4b', 12, 0), ('Asad', 'Lattafa', '#e0584a', 12, 1), ('Sauvage Elixir', 'Dior', '#7aa7d8', 12, 2), ('Eclaire', 'Lattafa', '#f1c79c', 12, 3);
 insert into public.gastos (concepto, centavos, dia) values ('Frasquitos y etiquetas', 38000, current_date - 12), ('Bolsitas', 12000, current_date - 4);
 
 do $$
@@ -66,9 +66,9 @@ begin
   insert into public.comprobantes (pedido_id, ruta, tipo) values (v_id, 'ejemplo.svg', 'image/png');
   update public.comprobantes set estado = 'por_revisar' where ruta = 'ejemplo.svg';
   insert into simulado.archivos select 'ejemplo.svg', 'data:image/svg+xml;utf8,' || replace(replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520" font-family="sans-serif"><rect width="360" height="520" fill="%23f4f4f2"/><rect width="360" height="86" fill="%23223"/><text x="24" y="52" font-size="20" fill="white">Transferencia enviada</text><text x="24" y="150" font-size="38" font-weight="700" fill="%23223">$' || (total_centavos / 100) || '.00</text><g font-size="15" fill="%23555"><text x="24" y="200">A nombre de: Cuenta de ejemplo</text><text x="24" y="232">Concepto: Fragante ' || v_id || '</text><text x="24" y="264">Folio: 000000 (de ejemplo)</text></g></svg>', '<', '%3C'), '>', '%3E') from public.pedidos where id = v_id;
-  perform public.entrarle(1, gen_random_uuid(), 'Karla (ejemplo)', '3300000011', 20);
-  perform public.entrarle(1, gen_random_uuid(), 'Leo (ejemplo)', '3300000012', 15);
-  perform public.entrarle(1, gen_random_uuid(), 'Hugo (ejemplo)', '3300000008', 30);
+  -- la votación ya va en serio: uno está a un voto de llenarse
+  insert into public.votos (candidato_id, cliente_id, creado_en) select k.id, c.id, now() - (random() * 9) * interval '1 day' from (values (1, 8), (2, 5), (3, 11), (4, 3)) as q (cual, van) join public.candidatos k on k.id = q.cual
+    cross join lateral (select id from public.clientes order by (id * 7 + q.cual * 5) % 13, id limit q.van) c;
   perform public.avisame('fakhar-black', 'Iris (ejemplo)', '3300000009');
   perform public.avisame('fakhar-black', 'Gil (ejemplo)', '3300000007');
   perform public.busco('Aventus', null); perform public.busco('aventus', null); perform public.busco('Sauvage Elixir', null);

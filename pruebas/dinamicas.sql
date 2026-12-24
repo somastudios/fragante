@@ -1,4 +1,4 @@
--- Códigos, raspadito, vaquitas, regalos, esperas y la vitrina.
+-- Códigos, raspadito, la votación, regalos, esperas y la vitrina.
 --   node herramientas/sql_lab.mjs supabase/migrations --pruebas pruebas/dinamicas.sql
 insert into auth.users (id, email) values (soma.id('dueno'), 'dueno@ejemplo.mx') on conflict do nothing;
 insert into public.equipo (id, nombre) values (soma.id('dueno'), 'Equipo');
@@ -108,38 +108,68 @@ insert into public.codigos (codigo, tipo, valor, usos_max, telefono, origen) val
 select * from public.pedir('10000000-0000-0000-0000-000000000011', 'Gil', '3410000007', '[{"id":"elixir","ml":5}]', p_extra => '{"codigo":"RASPA-PRUEBA"}');
 
 -- como: dueno
--- prueba: una vaquita de 100 ml con meta de 60
--- espera: 1
-select public.guardar_vaquita(jsonb_build_object('perfume_id', 'roma', 'frasco_ml', 100, 'meta_ml', 60, 'centavos_por_ml', 2300, 'cierra_en', now() + interval '10 days'));
+-- prueba: el equipo pone a votación los que podría traer
+-- espera: 1|2
+select concat_ws('|', public.guardar_candidato('{"nombre":"Aventus","casa":"Creed","meta":3,"muestra":"#F0C878"}'), public.guardar_candidato('{"nombre":"Khamrah","casa":"Lattafa"}'));
 -- como: anonimo
--- prueba: entran dos y se suma
--- espera: 25|1, 55|2
-select string_agg(concat_ws('|', v ->> 'van_ml', v ->> 'personas'), ', ') from (select public.entrarle(1, '20000000-0000-0000-0000-000000000001', 'Ana', '3411234567', 25) v union all select public.entrarle(1, '20000000-0000-0000-0000-000000000002', 'Beto', '3417654321', 30)) x;
--- prueba: el mismo envío dos veces cuenta una
--- espera: 55
-select public.entrarle(1, '20000000-0000-0000-0000-000000000002', 'Beto', '3417654321', 30) ->> 'van_ml';
--- falla: no caben más mililitros que los del frasco
--- error: Ya nada más quedan 45 ml
-select public.entrarle(1, '20000000-0000-0000-0000-000000000003', 'Caro', '3410000003', 50);
--- falla: ni cantidades sueltas
+-- prueba: la página los enseña con sus votos
+-- espera: Aventus 0/3|Khamrah 0/20
+select string_agg(concat(c ->> 'nombre', ' ', c ->> 'votos', '/', c ->> 'meta'), '|') from (select jsonb_array_elements(public.vitrina() -> 'traemos') c) x;
+-- prueba: votan dos y el mismo dos veces cuenta una
+-- espera: true 1|true 2|false 2
+select string_agg(concat(v ->> 'nuevo', ' ', v ->> 'votos'), '|') from (select public.votar(1, 'Ana', '3411234567') v union all select public.votar(1, 'Beto', '341 765 4321') union all select public.votar(1, 'Ana', '3411234567')) x;
+-- falla: sin teléfono no hay a quién avisarle
 -- error: PT422
-select public.entrarle(1, '20000000-0000-0000-0000-000000000003', 'Caro', '3410000003', 7);
--- prueba: con la tercera se junta
--- espera: true
-select public.entrarle(1, '20000000-0000-0000-0000-000000000003', 'Caro', '3410000003', 10) ->> 'junta';
+select public.votar(1, 'Ana', '123');
+-- falla: ni por uno que no está
+-- error: PT404
+select public.votar(99, 'Ana', '3411234567');
+-- falla: nadie de fuera ve quién votó
+-- error: permission denied
+select count(*) from public.votos;
+-- falla: ni pone candidatos
+-- error: permission denied
+select public.guardar_candidato('{"nombre":"Pirata"}');
+-- falla: la vaquita ya no se puede llamar desde la página
+-- error: permission denied
+select public.entrarle(1, '20000000-0000-0000-0000-000000000001', 'Ana', '3411234567', 25);
 -- como: dueno
--- prueba: al surtirla se abre el frasco y a cada quien se le aparta lo suyo
--- espera: 3|115.00
-do $$ begin perform public.surtir_vaquita(1, 210000); end $$;
-select (select count(*) from public.pedidos where origen = 'vaquita' and estado = 'apartado') || '|' || (select sum(quedan_ml) from public.frascos where perfume_id = 'roma');
--- falla: no se surte dos veces
--- error: PT409
-select public.surtir_vaquita(1);
+-- prueba: con otros dos a votación
+do $$ begin perform public.guardar_candidato('{"nombre":"Sauvage"}'); perform public.guardar_candidato('{"nombre":"Bleu"}'); end $$;
 -- como: anonimo
--- prueba: quien entró puede ver su pedido con la llave que ya tenía
--- espera: apartado|57500
-select concat_ws('|', v ->> 'estado', v ->> 'por_pagar_centavos') from (select public.mi_pedido('20000000-0000-0000-0000-000000000001') v) x;
+-- prueba: se puede votar por tres
+do $$ begin perform public.votar(2, 'Ana', '3411234567'); perform public.votar(3, 'Ana', '3411234567'); end $$;
+-- falla: pero no por cuatro
+-- error: Ya votaste por tres, espera a que llegue uno
+select public.votar(4, 'Ana', '3411234567');
+-- prueba: se llena
+-- espera: 3 de 3
+select concat(v ->> 'votos', ' de ', v ->> 'meta') from (select public.votar(1, 'Caro', '3410000003') v) x;
+-- como: dueno
+-- prueba: el panel lo dice en «hoy» y ve quiénes son
+-- espera: 1|Ana, Beto, Caro
+select concat_ws('|', public.panel_hoy() ->> 'votos_llenos', (select string_agg(q ->> 'nombre', ', ') from jsonb_array_elements(public.panel_dinamicas() #> '{traemos,0,quienes}') q));
+-- prueba: cuando llega, los tres quedan en la lista de a quién avisarle
+-- espera: 3
+do $$ begin perform public.llego_candidato(1, 'agotado'); end $$;
+select count(*) from public.esperas where perfume_id = 'agotado' and avisado_en is null;
+-- falla: no llega dos veces
+-- error: PT409
+select public.llego_candidato(1, 'agotado');
+-- como: anonimo
+-- prueba: y ya no está en la votación, así que Ana puede escoger otro
+-- espera: Khamrah,Sauvage,Bleu|true
+select concat_ws('|', (select string_agg(c ->> 'nombre', ',') from jsonb_array_elements(public.vitrina() -> 'traemos') c), public.votar(4, 'Ana', '3411234567') ->> 'nuevo');
+-- como: dueno
+-- prueba: quitar uno sin votos lo borra y con votos nada más lo esconde
+-- espera: 3|1
+do $$ begin perform public.guardar_candidato('{"nombre":"Se borra"}'); perform public.quitar_candidato(5); perform public.quitar_candidato(3); end $$;
+select concat_ws('|', (select count(*) from public.candidatos where id in (1, 2, 3, 4, 5) and id <> 1), (select count(*) from public.votos where candidato_id = 3));
+-- como: admin
+-- prueba: las esperas que dejó la votación se limpian para lo que sigue
+do $$ begin delete from public.esperas; end $$;
 
+-- como: anonimo
 -- prueba: un regalo guarda para quién es
 -- espera: Lupita|Beto|roma
 do $$ begin perform public.pedir('10000000-0000-0000-0000-000000000012', 'Beto', '3417654321', '[{"id":"roma","ml":5}]', p_extra => '{"regalo":{"para":"Lupita","de":"Beto","mensaje":"Feliz Navidad"}}'); end $$;
@@ -168,9 +198,10 @@ select jsonb_array_length(public.panel_escribir() -> 'llego');
 
 -- como: admin
 -- prueba: la ficha de cada decant es única y el QR dice cuál es, solo cuando ya se sirvió
--- espera: 0|roma 25
+-- espera: 0|roma 5
+do $$ begin update public.pedidos set estado = 'apartado' where llave = '10000000-0000-0000-0000-000000000012'; end $$;
 select (select count(*) from public.partidas x join public.pedidos o on o.id = x.pedido_id where o.estado = 'pedido' and public.mi_decant(x.ficha) is not null) || '|' ||
-  (select v ->> 'perfume_id' || ' ' || (v ->> 'ml') from (select public.mi_decant(x.ficha) v from public.partidas x join public.pedidos o on o.id = x.pedido_id where o.llave = '20000000-0000-0000-0000-000000000001') z);
+  (select v ->> 'perfume_id' || ' ' || (v ->> 'ml') from (select public.mi_decant(x.ficha) v from public.partidas x join public.pedidos o on o.id = x.pedido_id where o.llave = '10000000-0000-0000-0000-000000000012') z);
 
 -- prueba: los premios salen según su peso: el de 9 sale mucho más que el de 1
 -- espera: true
