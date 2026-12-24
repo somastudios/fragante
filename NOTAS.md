@@ -41,7 +41,7 @@ El tubo cortado en V para que no se pegue al fondo. El resorte. Las ranuras en e
 
 ## Lo que dijeron los ojos frescos
 
-Tres veces se le enseñaron las capturas a alguien sin explicarle nada.
+Tres veces se le enseñaron las capturas a otra IA que no había visto el trabajo, sin contarle la idea. La tercera sí traía a la mano la descripción del proyecto. Sirve para encontrar huecos, no para saber si le gusta a la gente: eso falta probarlo con clientes.
 
 | | Primera | Segunda | Tercera |
 |---|---|---|---|

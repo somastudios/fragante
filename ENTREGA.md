@@ -104,7 +104,7 @@ Todo es del 24 de diciembre, con la página como quedó. «Celular» es uno de g
 
 ## Cómo se pulió
 
-Tres veces se le enseñaron las capturas a alguien sin explicarle nada, y cada vez se corrigió lo que dijo. Está contado en `NOTAS.md`, y las tiras de esta vuelta en `pulido/`.
+Tres veces se le enseñaron las capturas a otra IA que no había visto el trabajo, y cada vez se corrigió lo que encontró. Falta lo que de verdad cuenta: enseñársela a cinco clientes y ver dónde se atoran. Está contado en `NOTAS.md`, y las tiras de esta vuelta en `pulido/`.
 
 ## La siguiente gran idea
 
