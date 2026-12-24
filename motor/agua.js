@@ -13,7 +13,7 @@ precision mediump float; in highp vec2 p; in highp float d; out vec4 o;
 uniform highp vec2 uR; uniform highp float uT; uniform vec3 uC0,uC1,uC2; uniform sampler2D uOn,uAd,uA,uB,uTi,uFo;
 uniform vec4 uFi;            // película: peso, mezcla, y cómo se recorta para llenar
 uniform highp vec4 uTr,uFr;  // dónde van el letrero y el frasco, en px
-uniform vec4 uTv,uFv;        // letrero: ver, claro, oscuro · frasco: ver, hundido, luz
+uniform vec4 uTv,uFv;        // letrero: ver, claro, oscuro · frasco: ver, hundido, luz, si es oscuro
 uniform float uAi; uniform vec3 uAa,uAb; // qué tanto brilla la superficie; el aire arriba y junto al perfume
 uniform vec4 uIn;            // la gota de la intro: ver, mezcla, recorte
 vec3 tinte(float l){ return mix(mix(uC2*.62,uC1,smoothstep(.02,.50,l)),uC0,smoothstep(.42,.98,l)); }
@@ -38,13 +38,23 @@ void main(){
     c=mix(aire,l,den);
   } else c=aire+uC0*.35*exp(d*.55);
   // el frasco de verdad, medio metido: lo de abajo se tiñe y se dobla con la ola
-  if(uFv.x>0.){ vec2 f=(q+on*vec2(-9.,9.)*den-uFr.xy)/uFr.zw; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){ vec4 t=texture(uFo,f); float h=den*uFv.y*(.42+.40*smoothstep(0.,260.,d)); vec3 k=mix(t.rgb*uFv.z,t.rgb*mix(vec3(1.),uC0,.5)*1.04+c*t.a*.20,h); c=mix(c,k/max(t.a,.001),t.a*uFv.x*smoothstep(18.,92.,q.y)); } }
-  // las letras: adentro son oscuras y se mueven con el perfume, afuera son claras y quietas
-  if(uTv.x>0.){ vec2 f=(q+on*vec2(-26.,26.)*den-uTr.xy)/uTr.zw; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){ float ar=smoothstep(50.,116.,q.y); float t=texture(uTi,f).r*ar; float s=texture(uTi,f+vec2(1.1,-1.3)/uTr.zw).r*ar; vec3 k=mix(vec3(uTv.y),uC2*.55,den); c=mix(c,k,t*uTv.x*mix(1.,.93,den)); c+=uC0*max(0.,s-t)*.55*den*uTv.x; } }
+  float ne=0.;
+  if(uFv.x>0.){ vec2 f=(q+on*vec2(-9.,9.)*den-uFr.xy)/uFr.zw; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){ vec4 t=texture(uFo,f); float h=den*uFv.y*(.42+.40*smoothstep(0.,260.,d)); vec3 k=mix(t.rgb*uFv.z,t.rgb*mix(vec3(1.),uC0,.5)*1.04+c*t.a*.20,h); float ta=t.a*uFv.x*smoothstep(18.,92.,q.y); c=mix(c,k/max(t.a,.001),ta); ne=ta*uFv.w; } }
+  // las letras: adentro son oscuras y se mueven con el perfume, afuera son claras y quietas; encima de un frasco oscuro, claras también
+  if(uTv.x>0.){ vec2 f=(q+on*vec2(-26.,26.)*den-uTr.xy)/uTr.zw; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){ float ar=smoothstep(50.,116.,q.y); float t=texture(uTi,f).r*ar; float s=texture(uTi,f+vec2(1.1,-1.3)/uTr.zw).r*ar; vec3 k=mix(mix(vec3(uTv.y),uC2*.55,den),vec3(uTv.y)*vec3(1.,.95,.87),ne); c=mix(c,k,t*uTv.x*mix(1.,.93,den)); c+=uC0*max(0.,s-t)*.55*den*uTv.x; } }
   // la pared del frasco: se oscurece y brilla en las orillas
   float e=min(q.x,uR.x-q.x); c*=mix(1.,.55+.45*smoothstep(0.,16.,e),uAi); c+=vec3(1.,.93,.85)*(smoothstep(3.,8.,e)*smoothstep(15.,9.,e))*.10*uAi;
   o=vec4(c,1.);
 }`
+/** Si un frasco es más bien negro. Se ve en chiquito y nada más cuenta donde hay frasco. */
+function esOscuro(img) {
+  const x = Object.assign(document.createElement('canvas'), { width: 16, height: 16 }).getContext('2d', { willReadFrequently: true })
+  x.drawImage(img, 0, 0, 16, 16)
+  const d = x.getImageData(0, 0, 16, 16).data
+  let [s, a] = [0, 1]
+  for (let i = 0; i < d.length; i += 4) { s += (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) * d[i + 3]; a += d[i + 3] }
+  return s / a < 88 ? 1 : 0
+}
 const lin = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 
 export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = false, luz = './mundo/adentro.webp' } = {}) {
@@ -115,7 +125,7 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
       A.despierta()
     },
     ponLetrero(c, r) { sube(4, c); Object.assign(A.letrero, r); A.despierta() },
-    ponFrasco(img) { sube(5, img); A.despierta() },
+    ponFrasco(img) { sube(5, img); A.frasco.oscuro = esOscuro(img); A.despierta() },
     /** Los dos cuadros de la cinta. Nada más se suben cuando cambian. */
     ponPelicula(x, peso) {
       const F = A.pelicula
@@ -216,7 +226,7 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
       gl.uniform4f(u.uTr, l.x, l.y, l.w || 1, l.h || 1)
       gl.uniform4f(u.uTv, l.w ? l.ver : 0, l.claro, 0, 0)
       gl.uniform4f(u.uFr, f.x, f.y, f.w, f.h)
-      gl.uniform4f(u.uFv, f.ver, f.hunde, f.luz, 0)
+      gl.uniform4f(u.uFv, f.ver, f.hunde, f.luz, f.oscuro || 0)
       gl.drawElements(gl.TRIANGLES, IX.length, gl.UNSIGNED_SHORT, 0)
     },
     /** Un golpe en la superficie, para celebrar. */

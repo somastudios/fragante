@@ -42,8 +42,7 @@ function arma() {
       el('div', { clase: 'c-quien' }, (q.nombre = el('h2', { id: 'c-nombre', tabindex: '-1' })), (q.de = el('p', {})), (q.oler = boton({ clase: 'c-oler', onclick: () => huele() }, el('span', { clase: 'bomba', 'aria-hidden': 'true' }, el('i'), el('i')), el('b', {}, '¿A qué huele?')))),
       (q.mesa = el('div', { clase: 'c-mesa' }, (q.foto = el('div', { clase: 'c-foto' })), (chorro ||= creaChorro()).svg, (q.vial = el('div', { clase: 'c-vial' })),
         // los tamaños van marcados en el vidrio, a la altura a la que de verdad llegan
-        (q.escala = el('div', { clase: 'escala', role: 'group' }, TAMAÑOS.map((t) => boton({ 'data-ml': t, estilo: `--m:${t}`, onclick: () => empieza(t) }, el('b', {}, `${t} ml`), el('span'))))),
-        (q.cuenta = el('p', { clase: 'c-cuenta', 'aria-hidden': 'true' }, el('b'), el('span'))))),
+        (q.escala = el('div', { clase: 'escala', role: 'group' }, TAMAÑOS.map((t) => boton({ 'data-ml': t, estilo: `--m:${t}`, onclick: () => empieza(t) }, el('b', {}, `${t} ml`), el('span'))))))),
       el('div', { clase: 'c-sirve' },
         (q.dice = el('p', { clase: 'c-dice' })),
         (q.sirve = boton({ clase: 'boton sirve' }, el('i'), el('span', {}, 'Mantén para servir'))),
@@ -111,8 +110,9 @@ function salto(r, abre) {
   const chico = r.width / 100
   const grande = (Math.hypot(Math.max(r.left + r.width / 2, innerWidth - r.left), Math.max(r.top + r.height / 2, innerHeight - r.top)) * 2.1) / 100
   const de = [{ transform: `translate(-50%, -50%) scale(${chico})` }, { transform: `translate(-50%, -50%) scale(${grande})` }]
-  if (abre) g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, fill: 'both' }) // la gota se vuelve color, no se cambia de golpe
-  const a = g.animate(abre ? de : de.reverse(), { duration: abre ? 460 : 470, easing: abre ? 'cubic-bezier(.5,0,.6,1)' : 'cubic-bezier(.45,.1,.25,1)', fill: 'both' })
+  const antes = abre ? 0 : 170
+  g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: antes || 110, fill: 'both' }) // la gota se vuelve color, no se cambia de golpe
+  const a = g.animate(abre ? de : de.reverse(), { duration: abre ? 460 : 470, delay: antes, easing: abre ? 'cubic-bezier(.5,0,.6,1)' : 'cubic-bezier(.45,.1,.25,1)', fill: 'both' })
   return a.finished.then(() => { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: abre ? 240 : 160, fill: 'both' }).finished.then(() => g.remove()) })
 }
 const dondeEsta = (b) => { if (!b?.isConnected) return null; const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width ? r : null }
@@ -243,11 +243,11 @@ export async function cierra(sinHistoria) {
   S.L?.nivel(1.08, false, 13)
   raiz.classList.remove('en-cuarto')
   $('#todo').inert = false
-  if (!S.calma && S.L) await new Promise((r) => setTimeout(r, 190))
+  salto(g, false)
+  if (!S.calma) await new Promise((r) => setTimeout(r, 180))
   caja.hidden = true
   regresaLienzo()
   document.title = 'Fragante, perfume original por mililitro en Ciudad Guzmán'
-  salto(g, false)
   ;(desde?.closest('a') || regresaA)?.focus?.({ preventScroll: true })
   nube?.calla()
 }
@@ -371,7 +371,6 @@ export function refresca() {
   q.sirve.hidden = lleno || guardado || !hay
   q.listo.hidden = !(lleno || guardado || !hay)
   q.vacia.hidden = !hay && !lleno
-  q.cuenta.classList.remove('ver')
   if (!hay && !lleno && !guardado) {
     q.guarda.textContent = P.precios ? 'Avísenme cuando haya' : 'Preguntar precio'
     q.guarda.onclick = () => alPreguntar(P, P.precios ? 'avisa' : 'precio')
@@ -419,6 +418,7 @@ function preparaNube() {
 const espera = (yo, seg) => new Promise((r) => { const t = setTimeout(() => { sigue = null; r(oliendo === yo) }, seg * 1000); sigue = () => { clearTimeout(t); sigue = null; r(oliendo === yo) } })
 let sigue = null
 let vuelta = 0
+let letrero = 0
 async function huele() {
   if (oliendo) return void sigue?.()
   const yo = (oliendo = ++vuelta)
@@ -443,7 +443,10 @@ async function huele() {
   const claros = P.mundo.slice(0, 2).map((c) => lineal(c).map(aSrgb))
   if (nube) { await nube.dispara(x0, y0, Math.atan2(ly, lx), claros, Math.hypot(lx, ly) * 1.75); if (oliendo !== yo) return }
   for (const [i, x] of van.entries()) {
-    q.huele.replaceChildren(el('p', { clase: 'h-que' }, el('b', {}, x.t), el('span', {}, mayus(y(x.l)) + '.')), el('p', { clase: 'h-van', 'aria-hidden': 'true' }, van.map((_, k) => el('i', { clase: k <= i ? 'ya' : '' }))))
+    // lo que se lee llega junto con su figura: primero se va lo de antes
+    const pon = () => q.huele.replaceChildren(el('p', { clase: 'h-que' }, el('b', {}, x.t), el('span', {}, mayus(y(x.l)) + '.')), el('p', { clase: 'h-van', 'aria-hidden': 'true' }, van.map((_, k) => el('i', { clase: k <= i ? 'ya' : '' }))))
+    const mio = ++letrero
+    if (nube) { q.huele.firstElementChild?.classList.add('sale'); setTimeout(() => mio === letrero && oliendo === yo && pon(), 380) } else pon()
     if (nube) {
       const n = Math.max(1, x.formas.length)
       const tam = Math.min(W * (n === 1 ? 0.78 : n === 2 ? 0.54 : 0.46), H * 0.42)
@@ -477,7 +480,8 @@ export function empieza(hasta = null) {
   if (f.estado === 'lleno') { vial.classList.add('abierto'); vial.classList.remove('puesta'); vial.mide(10); f.ml = 0 }
   if (f.estado === 'sirviendo') { if (hasta) f.hasta = hasta; return }
   Object.assign(f, { estado: 'sirviendo', hasta, reloj: 0 })
-  escribe(hasta ? `Sirviendo ${hasta} ml.` : 'Suelta cuando quieras.')
+  const hay = TAMAÑOS.filter((t) => t <= maximo())
+  escribe(hasta ? `Sirviendo ${hasta} ml.` : `Suelta en ${hay.length > 1 ? hay.slice(0, -1).join(', ') + ' o ' : ''}${hay.at(-1)} ml.`)
   raiz.classList.toggle('suena', suena.encendido)
   if (S.calma) { f.ml = hasta || 5; return para(true) }
   // el perfume brinca de su frasco; el frasco se encoge tantito al empujarlo
@@ -487,7 +491,6 @@ export function empieza(hasta = null) {
   chorro.sale({ x: de.x - m.x, y: de.y - m.y + 5 }, { x: v.x - m.x + v.w / 2, y: v.y - m.y + v.h - v.w * 4.0 }, P.color, v.w)
   fr.vk -= 0.85
   let cayo = false
-  piezas.cuenta.classList.add('ver')
   piezas.mesa.classList.add('sirviendo')
   piezas.sirve.classList.add('va-llenando')
   let antes = performance.now()
@@ -505,17 +508,21 @@ export function empieza(hasta = null) {
     for (let k = 1; k <= 10; k++) if (tenia < k && f.ml >= k) { const m = TAMAÑOS.includes(k); vibra(m ? 24 : 6); if (m) marca(k) }
     vial.nivel(f.ml)
     piezas.sirve.style.setProperty('--v', (f.ml * 10).toFixed(1))
-    const b = piezas.cuenta
-    b.style.setProperty('--ml', f.ml.toFixed(3)) // sube con el nivel
-    // el precio es el de lo que te llevas si sueltas ahorita: nunca uno que no se cobra
+    // se enciende el tamaño que te llevas si sueltas ahorita, con lo que cuesta
     const llevas = f.hasta || ajusta(f.ml, quedan(P))
-    if (llevas !== lleva) { if (lleva && f.ml > 0.1) b.animate([{ scale: 1.16 }, { scale: 1 }], { duration: 320, easing: 'cubic-bezier(.2,1.4,.4,1)' }); lleva = llevas; b.firstChild.textContent = pesos(P.precios[llevas]) }
-    b.lastChild.textContent = f.ml.toFixed(1) + ' ml'
+    if (llevas !== lleva) { enciende(llevas, !!lleva); lleva = llevas }
     S.L?.nivel(altura(f.ml), false, 9)
     if (f.ml >= (f.hasta || maximo()) - 1e-6) return para(true)
     requestAnimationFrame(paso)
   }
   requestAnimationFrame(paso)
+}
+function enciende(t, brinca) {
+  for (const b of $$('button', piezas.escala)) {
+    const si = +b.dataset.ml === t
+    b.classList.toggle('va', si)
+    if (si && brinca) b.animate([{ scale: 1.22 }, { scale: 1.08 }], { duration: 340, easing: 'cubic-bezier(.2,1.5,.4,1)' })
+  }
 }
 function marca(t) {
   const b = $(`[data-ml="${t}"]`, piezas.escala)
@@ -548,13 +555,12 @@ function para(cierra_) {
   suena.calla()
   raiz.classList.remove('suena')
   escurre(vial)
-  piezas.cuenta.classList.remove('ver')
-  // primero se va el precio que corría y luego regresan los de cada tamaño, para que no se encimen
-  setTimeout(() => f.estado === 'sirviendo' || piezas.mesa.classList.remove('sirviendo'), S.calma ? 0 : 110)
+  piezas.mesa.classList.remove('sirviendo')
   piezas.sirve.classList.remove('va-llenando')
   piezas.sirve.style.setProperty('--v', 0)
   if (!cierra_) { f.estado = 'vacio'; f.ml = 0; vial?.nivel(0); return }
   f.estado = 'cerrando'
+  escribe('Le ponemos su bomba, su etiqueta y su tapa.')
   f.ml = ajusta(f.ml, quedan(P))
   vial.nivel(f.ml)
   vial.mide(f.ml)

@@ -111,6 +111,7 @@ h1, #t-final { font-size: clamp(54px, 17.3vw, 172px); line-height: 0.93; letter-
 .sin-agua #titulo, .sin-agua #t-final { color: color-mix(in oklab, var(--c2) 88%, #000); }
 .abajo { display: grid; gap: 18px; justify-items: start; max-width: 15.5em; }
 .abajo > p { font-size: 21px; line-height: 1.3; }
+.abajo > p b { font-weight: 600; }
 #presiona { position: absolute; right: calc(var(--margen) - 6px); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 5px; min-width: 76px; padding: 6px; border: 0; background: none; color: var(--marfil); font-size: 16px; }
 #presiona b { font-weight: 500; }
 #presiona .bomba i:first-child { animation: invita 3.4s 2.4s ease-in-out infinite; }
@@ -131,7 +132,7 @@ h1, #t-final { font-size: clamp(54px, 17.3vw, 172px); line-height: 0.93; letter-
 .piezas li { position: absolute; display: flex; align-items: center; opacity: 0; transform: translate(var(--x), var(--y)) scale(0.6); transition: opacity 0.2s, transform 0.5s var(--salida); }
 .piezas li.ve { opacity: 1; transform: none; }
 .piezas li.ya { opacity: 0; transform: translate(calc(var(--x) * -2.4), calc(var(--y) * -2.4)) scale(1.5); transition: opacity 0.25s, transform 0.4s cubic-bezier(0.5, 0, 0.9, 0.6); }
-.piezas b { max-width: 132px; padding: 6px 13px 8px; border-radius: 3px; background: var(--marfil); color: var(--tinta); font-weight: 500; font-size: 17px; line-height: 1.14; box-shadow: 0 8px 14px -6px rgb(16 18 58 / 0.6); }
+.piezas b { max-width: 132px; text-wrap: balance; padding: 6px 13px 8px; border-radius: 3px; background: var(--marfil); color: var(--tinta); font-weight: 500; font-size: 17px; line-height: 1.14; box-shadow: 0 8px 14px -6px rgb(16 18 58 / 0.6); }
 .piezas li::before { content: ''; width: 34px; height: 2px; background: var(--marfil); }
 .piezas li:nth-child(2n)::before { order: 2; }
 .piezas li:nth-child(1) { left: 52%; top: 45%; --x: -60px; --y: 10px; }
@@ -289,7 +290,7 @@ footer .liga { min-height: 44px; font-size: inherit; font-weight: inherit; }
 .en-cuarto { overflow: hidden; }
 #cuarto { position: fixed; z-index: 30; inset: 0; overflow: hidden auto; overscroll-behavior: contain; color: var(--marfil); background: linear-gradient(var(--c0), var(--c1) 55%, var(--c2)); scrollbar-width: none; }
 #cuarto::-webkit-scrollbar { display: none; }
-.salto { position: fixed; z-index: 35; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 42% 36%, var(--c0) 40%, var(--c1)); pointer-events: none; will-change: transform; }
+.salto { position: fixed; z-index: 35; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle 64px at 40% 34%, color-mix(in oklab, var(--c0) 58%, #fff), var(--c0) 36%, color-mix(in oklab, var(--c0) 45%, var(--c1)) 72%, var(--c1)); pointer-events: none; will-change: transform; }
 .vuela { position: fixed; z-index: 36; pointer-events: none; will-change: transform; }
 .por-verse { visibility: hidden; }
 .c-escena { position: sticky; top: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; background: none; }
@@ -299,6 +300,7 @@ footer .liga { min-height: 44px; font-size: inherit; font-weight: inherit; }
 .c-huele { position: absolute; inset: 0; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--margen) calc(54px + env(safe-area-inset-bottom, 0px)); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 .oliendo .c-huele { opacity: 1; pointer-events: auto; }
 .h-que { animation: hoja 0.55s var(--salida) both; }
+.h-que.sale { opacity: 0; animation: none; transition: opacity 0.22s; }
 .h-que b { display: block; font: italic 500 clamp(46px, 13vw, 88px)/0.9 var(--serif); }
 .h-que span { display: block; margin-top: 10px; font-size: 21px; line-height: 1.3; }
 .h-van { display: flex; gap: 8px; margin-top: 22px; }
@@ -334,15 +336,11 @@ footer .liga { min-height: 44px; font-size: inherit; font-weight: inherit; }
 .escala button:active { transform: translateY(3px); box-shadow: inset 0 1px 0 #fff, 0 0 0 #c9ae88; }
 .escala button:disabled { opacity: 0.45; }
 .escala button.va { opacity: 1; background: linear-gradient(var(--c0), color-mix(in oklab, var(--c0) 72%, var(--c1))); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 3px 0 color-mix(in oklab, var(--c1) 70%, #000), 0 10px 14px -8px rgb(16 4 20 / 0.7); }
-/* al servir nada más quedan las rayitas, y el precio sube junto con el nivel */
-.sirviendo .escala button { background: none; box-shadow: none; color: transparent; }
+/* al servir se enciende el tamaño que te llevas si sueltas ahorita */
+.sirviendo .escala button { opacity: 0.55; }
+.sirviendo .escala button.va { z-index: 1; opacity: 1; scale: 1.08; }
 .sirviendo .escala button.paso::after { animation: pasa-raya 0.5s; }
 @keyframes pasa-raya { 0% { transform: scaleY(5); background: var(--c0); } }
-.c-cuenta { position: absolute; right: calc(var(--der) + var(--w) + 16px); bottom: calc(var(--w) * 0.14); padding: 5px 12px 7px; border-radius: 9px; background: var(--marfil); color: var(--tinta); line-height: 1.1; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transform: translateY(calc(50% - var(--w) * var(--ml, 0) * 0.339)); transition: opacity 0.1s; box-shadow: 0 10px 18px -8px rgb(16 4 20 / 0.7); }
-.c-cuenta::after { content: ''; position: absolute; left: 100%; top: 50%; border: 7px solid transparent; border-left-color: var(--marfil); margin-top: -7px; }
-.c-cuenta.ver { opacity: 1; }
-.c-cuenta b { display: block; font-weight: 600; font-size: 25px; }
-.c-cuenta span { font-size: 16px; }
 .sirve { width: 100%; min-height: 64px; overflow: hidden; touch-action: none; -webkit-touch-callout: none; }
 .sirve i { position: absolute; inset: 0; background: linear-gradient(#e2573f, #cf402d 40%, #c63923); transform-origin: 0 50%; transform: translateX(calc(var(--v, 0) * 1% - 100%)); }
 .sirve span { position: relative; font-size: 20px; }
@@ -416,7 +414,7 @@ header, .portada { transition: opacity 0.9s; }
   .pared h2 { font-size: clamp(90px, 9.4vw, 158px); }
   .bajada { margin-top: 26px; font-size: 23px; }
   .dichos li { padding-bottom: 74px; padding-right: 40vw; }
-  .piezas b { padding: 8px 17px 10px; font-size: 22px; }
+  .piezas b { max-width: none; white-space: nowrap; padding: 8px 17px 10px; font-size: 22px; }
   .piezas li::before { width: 70px; }
   #presiona .bomba { width: 92px; }
   .arma { left: 62%; bottom: 0; height: 96svh; }

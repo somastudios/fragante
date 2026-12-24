@@ -4,6 +4,7 @@ import { SIMULADO, vitrinaDeAntes, vitrinaDeHoy, reintenta } from './tienda.js'
 import { creaViaje, mideViaje, elFrasco, rellena, enQueCuadro, alDisparo } from './viaje.js'
 import { creaDecant } from './decant.js'
 import { creaGotas, refrescaGotas } from './gotas.js'
+import { pesos } from '../compartido/cuentas.js'
 import { abre, abierto, estadoDe, refresca, cuandoGuarde, cuandoPregunte, entraYSirve, entraDePortada, suelta, preparaCuarto } from './cuarto.js'
 import { creaCajita, pintaCajita, llego, alCambiar } from './cajita.js'
 import { creaCompletos } from './completos.js'
@@ -35,13 +36,16 @@ const arma = () => {
   $('#donde').textContent = [n.donde, n.horario].filter(Boolean).join(' ')
   const e = $('#de-ejemplo')
   e.hidden = !S.v.niveles_de_ejemplo
-  e.textContent = 'Los mililitros son de ejemplo mientras se confirman.'
+  e.textContent = 'Cuánto queda de cada frasco es un ejemplo mientras los contamos.'
 }
 arma()
 creaDecant()
 creaCajita()
 rocian()
-const cambio = () => { refrescaGotas(); refresca() }
+/** En la portada, desde cuánto: lo más barato de lo que hoy se puede servir. */
+const pintaDesde = () => { const p = Math.min(...S.v.perfumes.filter((x) => x.precios && x.quedan >= 3).flatMap((x) => Object.values(x.precios))); if (isFinite(p)) $('#desde').textContent = pesos(p) }
+pintaDesde()
+const cambio = () => { refrescaGotas(); refresca(); pintaDesde() }
 cuandoGuarde(() => { pintaCajita(); refrescaGotas() })
 alCambiar(cambio)
 $('#privacidad').onclick = privacidad

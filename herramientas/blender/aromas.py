@@ -162,13 +162,15 @@ def lavanda():
 
 def madera():
     co = Mat('corteza', (.10, .055, .03), .9); co.color_ruido((4, 4, 2), [(.3, (.045, .024, .014)), (.7, (.20, .115, .065))]); co.relieve((8, 8, 1.5), 1., .16)
-    ve = Mat('veta', (.62, .34, .17), .62); m = ve.coord((1, 1, .0)); w = ve.n('TexWave', wave_type='RINGS', rings_direction='Z'); w.inputs['Scale'].default_value = 4.6; w.inputs['Distortion'].default_value = 2.1; w.inputs['Detail'].default_value = 3; w.inputs['Detail Scale'].default_value = 1.2; ve.une(m, 0, w, 'Vector')
-    q = ve.rampa((.2, (.40, .185, .085)), (.75, (.74, .455, .25))); ve.une(w, 0, q, 0); ve.une(q, 0, ve.p, 'Base Color'); b = ve.n('Bump'); b.inputs['Strength'].default_value = .22; b.inputs['Distance'].default_value = .03; ve.une(w, 0, b, 'Height'); ve.une(b, 0, ve.p, 'Normal')
+    ve = Mat('veta', (.62, .34, .17), .62); m = ve.coord((1, 1, .0)); w = ve.n('TexWave', wave_type='RINGS', rings_direction='Z'); w.inputs['Scale'].default_value = 1.75; w.inputs['Distortion'].default_value = 1.5; w.inputs['Detail'].default_value = 3; w.inputs['Detail Scale'].default_value = 1.2; ve.une(m, 0, w, 'Vector')
+    # pocos anillos, bien marcados, y el corazón oscuro: hecha de gotitas, con anillos finos parecía galleta
+    q = ve.rampa((.10, (.115, .040, .018)), (.42, (.50, .235, .095)), (.80, (.78, .47, .24))); ve.une(w, 0, q, 0)
+    gr, mx = ve.n('TexGradient', gradient_type='SPHERICAL'), ve.n('MixRGB', blend_type='MULTIPLY'); ve.une(ve.coord((.92, .92, .0)), 0, gr, 'Vector'); mx.inputs[2].default_value = (.36, .17, .12, 1); ve.une(gr, 1, mx, 0); ve.une(q, 0, mx, 1); ve.une(mx, 0, ve.p, 'Base Color'); b = ve.n('Bump'); b.inputs['Strength'].default_value = .22; b.inputs['Distance'].default_value = .03; ve.une(w, 0, b, 'Height'); ve.une(b, 0, ve.p, 'Normal')
     def tronco(rad, alto, s):
         g = lambda a: rad * (1 + .045 * math.sin(3 * a + s) + .03 * math.sin(7 * a + 2 * s) + .018 * math.sin(17 * a))
         V, F, uv = reja(lambda u, w_: Vector((g(w_ * tau) * math.cos(w_ * tau), g(w_ * tau) * math.sin(w_ * tau), alto * (u - .5))), 8, 90, cv=True); a = malla('c', V, F, co)
-        V, F, uv = reja(lambda u, w_: Vector((u * .955 * g(w_ * tau) * math.cos(w_ * tau), u * .955 * g(w_ * tau) * math.sin(w_ * tau), alto / 2 + .012)), 20, 90, cv=True); b_ = malla('t', V, F, ve)
-        V, F, uv = reja(lambda u, w_: Vector(((.955 + .045 * u) * g(w_ * tau) * math.cos(w_ * tau), (.955 + .045 * u) * g(w_ * tau) * math.sin(w_ * tau), alto / 2 + .012 * (1 - u))), 2, 90, cv=True); d = malla('o', V, F, co); return [a, b_, d]
+        V, F, uv = reja(lambda u, w_: Vector((u * .90 * g(w_ * tau) * math.cos(w_ * tau), u * .90 * g(w_ * tau) * math.sin(w_ * tau), alto / 2 + .012)), 20, 90, cv=True); b_ = malla('t', V, F, ve)
+        V, F, uv = reja(lambda u, w_: Vector(((.90 + .10 * u) * g(w_ * tau) * math.cos(w_ * tau), (.90 + .10 * u) * g(w_ * tau) * math.sin(w_ * tau), alto / 2 + .012 * (1 - u))), 2, 90, cv=True); d = malla('o', V, F, co); return [a, b_, d]
     grupo(tronco(1.02, .52, 1.), (.22, -.28, -.08), (math.radians(56), math.radians(-13), .1)); grupo(tronco(.56, 1.75, 2.4), (-.50, 1.30, .52), (math.radians(78), math.radians(4), math.radians(52)))
     vi = Mat('astilla', (.66, .37, .19), .6); vi.color_ruido((14, 14, 1.4), [(.3, (.45, .22, .10)), (.7, (.80, .50, .28))])
     for x, y, z, r in [(.95, -.55, -.82, .5), (-.75, -.75, -.86, -.7)]:

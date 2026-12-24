@@ -105,7 +105,7 @@ export function Vender({ cierra }) {
         {quien.telefono && <div className="fila parte"><span className="nota">Quiere que le avisemos cuando se le esté acabando</span><Interruptor t="Avisarle cuando se le esté acabando" si={quien.avisos} cambia={(v) => ponQ({ ...quien, avisos: v })} /></div>}
         <div className="dos"><Campo t="Código" autoCapitalize="characters" autoComplete="off" value={quien.codigo} error={quien.codigo.length > 3 && d.v && !k && !quien.codigo.toUpperCase().startsWith('RASPA') ? 'No está en tus códigos.' : null} onChange={(e) => ponQ({ ...quien, codigo: e.target.value })} /><Pesos t="Rebaja" valor={quien.rebaja || null} cambia={(v) => ponQ({ ...quien, rebaja: v || 0 })} /></div>
       </div>}
-      <p className="etiq" style={{ textAlign: 'center' }}>¿Cómo te pagó?</p>
+      <p className="etiq" style={{ textAlign: 'center' }}>Toca cómo te pagó y listo</p>
       <div className="tres">{FORMAS.map(([f, x]) => <Boton key={f} tipo={f === (dicho?.forma || 'efectivo') ? 'pri' : ''} va={va === f} disabled={!!va && va !== f} onClick={() => cobra(f)} style={{ padding: '12px 6px', fontSize: 15.5 }}>{x}</Boton>)}</div>
       {(quien.nombre || dicho?.nombre) && (quien.telefono || dicho?.telefono) && <button type="button" className="liga" onClick={() => cobra('debe')}>Que quede a deber</button>}
     </>}>

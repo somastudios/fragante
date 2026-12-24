@@ -82,9 +82,11 @@ function acomodaFrasco(p) {
   const [W, h] = [A.ancho, A.alto]
   if (donde === 'inicio') {
     const ancha = W > h
-    const alto = ancha ? Math.min(h * 0.74, W * 0.42) : Math.min(h * 0.44, (W * 0.55) / prop)
+    // en celular cabe entre el último renglón del título, que se puede encimar, y lo que se lee abajo, que no
+    const [t, piso] = [$('#titulo'), $('.portada .abajo').offsetTop - 6]
+    const alto = ancha ? Math.min(h * 0.74, W * 0.42) : Math.min(h * 0.44, (W * 0.55) / prop, piso - (t.offsetTop + t.offsetHeight - 46))
     const w = alto * prop
-    Object.assign(A.frasco, { w, h: alto, x: ancha ? W * 0.73 - w / 2 : W * 0.71 - w / 2, y: ancha ? h * 0.56 - alto / 2 : h * 0.588 - alto / 2, hunde: 0.8, luz: 1 })
+    Object.assign(A.frasco, { w, h: alto, x: ancha ? W * 0.73 - w / 2 : W * 0.71 - w / 2, y: ancha ? h * 0.56 - alto / 2 : Math.min(h * 0.588 - alto / 2, piso - alto), hunde: 0.8, luz: 1 })
     base = { x: A.frasco.x, y: A.frasco.y }
   }
 }

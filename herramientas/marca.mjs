@@ -1,5 +1,5 @@
 /* Los iconos y la imagen que sale al compartir la liga. Todo sale de las mismas piezas que la página: la gota pegada a la
-   pared, con la F adentro, y la gota de la intro con el nombre. La tienda va de día y el panel de noche, para que en el
+   pared, con la F adentro, y la escena de servirse. La tienda va de día y el panel de noche, para que en el
    teléfono del negocio no se confundan. Necesita Playwright y la página corriendo.
      node herramientas/marca.mjs [http://127.0.0.1:5173] */
 import { createRequire } from 'node:module'
@@ -79,29 +79,39 @@ await p.setViewportSize({ width: 96, height: 96 })
 await p.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${GOTA}" fill="#fff"/></svg></body>`)
 await p.screenshot({ path: aqui + 'aviso.png', omitBackground: true })
 
-// ── la liga compartida: la gota de la intro, a punto de soltarse. Va al centro, porque WhatsApp a veces la recorta cuadrada.
-// Se toma del encuadre de celular, que la trae más grande, y los lados se completan en negro
-await p.setViewportSize({ width: 720, height: 1280 })
-await p.goto(sitio + '/?quieto')
-await p.waitForFunction(() => window.F?.S.L?.listo && document.documentElement.classList.contains('lista'), null, { timeout: 30000 })
-await p.addStyleTag({ content: 'header, .portada { visibility: hidden !important } .toma::before, .toma::after { display: none !important }' })
-await p.evaluate(async (t) => { const g = await F.ensaya(); await g.paso(t); F.S.L.simula(0); F.S.L.pinta() }, +(process.env.EN || 0.95))
-await p.waitForTimeout(300)
-const toma = (await p.screenshot({ type: 'png' })).toString('base64')
+// ── la liga compartida: la escena de servirse, de verdad, con el dedo puesto. Los precios no van porque pueden cambiar y
+// WhatsApp guarda la imagen por mucho tiempo. Todo cae al centro, porque a veces la recorta cuadrada
+const c = await b.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 })
+const t = await c.newPage()
+t.on('pageerror', (e) => console.log('✗', e.message))
+await t.addInitScript(() => localStorage.setItem('fragante-visto', '1'))
+await t.goto(sitio + '/')
+await t.waitForFunction(() => window.F?.S.L?.listo && document.documentElement.classList.contains('lista'), null, { timeout: 40000 })
+await t.addStyleTag({ content: `header, .c-quien, .c-regresa, .c-dice, .sirve { opacity: 0 !important } .escala span { display: none !important }
+  .c-frente { display: block !important; padding: 0 !important }
+  .c-mesa { position: absolute !important; left: 250px; right: 250px; top: 218px; bottom: 30px; margin: 0 !important; --w: 96px !important; --der: 12% !important }
+  .c-foto { left: 5% !important; width: 48% !important; height: 100% !important }
+  .escala button { padding: 7px 13px 8px !important } .escala button b { font-size: 25px !important }
+  .de-og { position: fixed; z-index: 99; left: 50%; top: 14px; width: 300px; translate: -50%; color: #1c2257 } .de-og svg { width: 100%; height: auto; fill: currentColor; overflow: visible }` })
+await t.evaluate(() => { const m = document.createElement('div'); m.className = 'de-og'; m.innerHTML = document.querySelector('.marca').innerHTML; document.body.append(m); F.abre(F.S.v.perfumes.find((p) => p.id === 'born-in-roma-intense')) })
+await t.waitForFunction(() => F.cuarto().id && F.S.L.frasco.ver > 0.95, null, { timeout: 20000 })
+await t.waitForTimeout(1600)
+const r = await t.locator('#cuarto .sirve').boundingBox()
+await t.mouse.move(r.x + 60, r.y + 30)
+await t.mouse.down()
+await t.waitForFunction(() => F.cuarto().ml >= 4.4, null, { timeout: 20000 })
+const toma = (await t.screenshot({ type: 'png' })).toString('base64')
+await t.mouse.up()
 await p.goto(sitio + '/marca/panel.webmanifest')
-const liga = await p.evaluate(async ({ toma, arriba }) => {
+const liga = await p.evaluate(async (toma) => {
   const i = new Image()
   i.src = 'data:image/png;base64,' + toma
   await i.decode()
   const c = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 })
   const x = c.getContext('2d')
-  x.drawImage(i, 40, arriba, 640, 630, 280, 0, 640, 630)
-  // se funde con el negro de los lados
-  for (const [de, a] of [[280, 380], [920, 820]]) { const g = x.createLinearGradient(de, 0, a, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgb(0 0 0 / 0)'); x.fillStyle = g; x.fillRect(Math.min(de, a), 0, 100, 630) }
-  x.globalCompositeOperation = 'destination-over'
-  x.fillStyle = '#000'
-  x.fillRect(0, 0, 1200, 630)
-  return c.toDataURL('image/jpeg', 0.9)
-}, { toma, arriba: +(process.env.ARRIBA || 300) })
+  x.imageSmoothingQuality = 'high'
+  x.drawImage(i, 0, 0, 1200, 630)
+  return c.toDataURL('image/jpeg', 0.88)
+}, toma)
 writeFileSync(aqui + 'compartir.jpg', Buffer.from(liga.split(',')[1], 'base64'))
 await b.close()
