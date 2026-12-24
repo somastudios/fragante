@@ -133,14 +133,17 @@ export async function abre(p, gota, { salta = true, empuja = true } = {}) {
   if (r) await cuadro() // primero se mueve; lo demás se arma sin que se note
   if (r && lienzoALaVista()) await tapa
   if (P !== p) return
+  // se reparte: primero se arma sin que cuente, luego se acomoda y al final se apaga lo de atrás
   caja.classList.add('por-verse')
+  pinta(true, 0, true)
+  if (r) await cuadro()
+  if (P !== p) return
   caja.hidden = false
   caja.scrollTop = 0
-  $('#todo').inert = true
   mandaLienzo('cuarto', $('.c-escena', caja))
   const { L } = S
   if (L) { L.prende(true); L.nivel(1.08, true); L.letrero.ver = 0; L.cielo = DIA; L.aire = 0.6; L.mece = 1; L.colores(P.mundo, true) }
-  pinta(true)
+  moja(0)
   const a = vuelo && enMesa()
   if (a) {
     const { i } = vuelo
@@ -149,8 +152,10 @@ export async function abre(p, gota, { salta = true, empuja = true } = {}) {
     vuelo.llega = i.animate([{ transform: pose(de, a) }, { transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.42,.02,.2,1.14)', fill: 'both' }).finished
     vuelo.llega.then(() => aterriza(i, p))
   }
+  if (r) await cuadro()
+  $('#todo').inert = true
   await tapa
-  if (P !== p || caja.hidden) return
+  if (P !== p || caja.hidden) return void ($('#todo').inert = !caja.hidden)
   caja.classList.remove('por-verse')
   raiz.classList.add('en-cuarto')
   L?.nivel(altura(), false, 4.2)
