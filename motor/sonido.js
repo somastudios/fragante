@@ -2,22 +2,19 @@
    No sabe nada de la tienda: le dicen qué archivos hay y en qué segundo empieza cada cosa.
    Los archivos vienen en Opus y en AAC. Cada formato mete un silencio distinto al principio; por eso traen un tic en 0.05 s.
    Cuando pasa un rato sin que suene nada, se duerme: así no gasta pila. */
+import { abreAudio } from './audio.js'
 export const db = (x) => 10 ** (x / 20)
 const semi = (x) => 2 ** (x / 12)
 const DUERME = 20
 const pedidos = {}
+// los iPhone de antes no entienden Opus; para ellos va también en AAC
+const formas = () => (new Audio().canPlayType('audio/ogg; codecs=opus') ? ['opus', 'aac'] : ['aac', 'opus'])
+const pide = (url, f) => (pedidos[url + f] ||= fetch(`${url}-${f}.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null))
 /** Baja un archivo sin abrirlo: así puede venir en camino desde antes de armar nada. */
-export const pideSonido = (url) => (pedidos[url] ||= (async () => {
-  const formas = new Audio().canPlayType('audio/ogg; codecs=opus') ? ['opus', 'aac'] : ['aac', 'opus']
-  for (const f of formas) try { const r = await fetch(`${url}-${f}.bin`); if (r.ok) return await r.arrayBuffer() } catch {}
-  return null
-})())
-
-/** atras: que también suene con la pestaña escondida. */
-export function creaSonido(ruta, indice, { vol = 0, atras = false } = {}) {
-  let ctx
-  try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }) } catch { return null }
-  try { navigator.audioSession.type = 'ambient' } catch {} // en iPhone: no le corta la música a nadie y respeta el botón de silencio
+export const pideSonido = (url) => pide(url, formas()[0])
+/** atras: que también suene con la pestaña escondida. ctx: el audio, si ya se abrió antes. */
+export function creaSonido(ruta, indice, { vol = 0, atras = false, ctx = abreAudio() } = {}) {
+  if (!ctx) return null
   const sale = ctx.createGain()
   sale.gain.value = db(vol)
   const tope = ctx.createDynamicsCompressor() // nada truena aunque se junten diez cosas
@@ -42,15 +39,16 @@ export function creaSonido(ruta, indice, { vol = 0, atras = false } = {}) {
   const puede = () => !callado && (ctx.state === 'running' || (tocado && (atras || !document.hidden) && (despierta(), true)))
 
   async function trae(cual) {
-    const a = await pideSonido(ruta + cual)
-    if (!a) return
-    try {
-      const b = await ctx.decodeAudioData(a) // se abre en otro hilo
-      const d = b.getChannelData(0)
-      let k = 0
-      for (let i = 0; i < b.sampleRate * 0.2; i++) if (Math.abs(d[i]) > Math.abs(d[k])) k = i
-      cajas[cual] = { b, corre: k / b.sampleRate - 0.05 }
-    } catch {}
+    for (const f of formas()) {
+      const a = await pide(ruta + cual, f)
+      if (a) try {
+        const b = await ctx.decodeAudioData(a) // se abre en otro hilo
+        const d = b.getChannelData(0)
+        let k = 0
+        for (let i = 0; i < b.sampleRate * 0.2; i++) if (Math.abs(d[i]) > Math.abs(d[k])) k = i
+        return void (cajas[cual] = { b, corre: k / b.sampleRate - 0.05 })
+      } catch {} // dijo que sí lo entendía y no: se prueba el otro
+    }
   }
   const busca = (n) => { for (const c in cajas) if (indice[c][n]) return [cajas[c], ...indice[c][n]] }
   return {

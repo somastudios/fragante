@@ -198,6 +198,7 @@ else if (q.get('pedido')) {
 else if (q.get('d')) miDecant(q.get('d'), abre, entraYSirve)
 if (!S.manual) {
   enRato(preparaCuarto)
+  enRato(() => suena.prepara())
   enRato(preparaRepisa)
   S.primera = S.actualiza()
   reintenta(llego)

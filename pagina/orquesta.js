@@ -13,8 +13,8 @@ const LLEVA = [0]
 for (let t = 0, ml = 0, k = 1; k <= 100; t += 0.002) { ml += 0.002 * 3.1 * Math.min(1, Math.max(0.25, (t + 0.04) / 0.3)); while (k <= 100 && ml >= k / 10) LLEVA[k++] = t }
 
 pideSonido('./sonido/uno')
-export function crea() {
-  const M = creaSonido('./sonido/', SONIDOS, { vol: 1 })
+export function crea(ctx) {
+  const M = creaSonido('./sonido/', SONIDOS, { vol: 1, ctx })
   if (!M) return null
   const c = navigator.connection
   M.baja('uno').then(() => c?.saveData || M.baja('dos'))
@@ -88,10 +88,10 @@ export function crea() {
     bomba: () => uno('bomba'),
     enrosca: (desde = 0) => uno('rosca', { desde }),
     etiqueta: () => uno('etiqueta'),
-    tapa: (f = 1) => uno('tapa', { vol: (f - 1) * 8 }),
+    tapa: (f = 1) => uno('tapa', { vol: (f - 1) * 8 - 2 }),
     destapa: () => { uno('destapa'); uno(['rocio', 'rocio2'], { en: 0.15, vol: 1 }) },
     cuaja: () => uno('sirve', { dura: 0.9, entra: 0.04, vol: -2 }),
-    cierraCaja: () => uno('tapa', { tono: -6, vol: 1 }),
+    cierraCaja: () => uno('tapa', { tono: -6, vol: -2 }),
     cae: () => uno('aire', { vol: 4, tono: -4 }),
     quiebra: () => uno('quiebra'),
     cohete: (i) => uno(['fss', 'fss2'], { tono: i * 1.6, vol: 1 }),
