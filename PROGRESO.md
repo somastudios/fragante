@@ -23,6 +23,7 @@ La memoria del proyecto. Si la sesión se corta, se sigue desde aquí.
   - [x] Regalo, imagen para historias y pantalla de entrar en el estilo nuevo. El motor viejo ya no existe.
   - [x] Todo a menos de 17 ms por cuadro en un celular lento.
   - [x] Tres revisiones con ojos frescos (`NOTAS.md`), iconos e imagen para compartir nuevos, y un video de la página con su sonido.
+- [x] **Sonido.** Todo sale de un frasco, cada perfume tiene su acorde y la firma es el atomizador diciendo el nombre. Cómo está hecho y cómo se rehace: `docs/sonido.md`. El video va al compás, con música de los mismos frascos.
 
 ## Lo que sigue
 
@@ -45,7 +46,9 @@ Está en `ENTREGA.md`, con quién hace cada paso. Lo primero es probarla en tel�
 | Teclado, movimiento reducido, sin WebGL, Instagram | `node pruebas/acceso.mjs teclado` (también `calma`, `sin-webgl`, `instagram`) |
 | El recorrido en una tira de cuadros | `SIMULADO=1 node pruebas/recorrido.mjs salida.jpg 390 844` |
 | La página y el panel contra el servidor de verdad, en un navegador | `pruebas/en-vivo-antes.sql`, `node pruebas/navegador-real.mjs entra` (también `cobros`, `compra`, `transfiere`, `catalogo` y `copia`) y `pruebas/en-vivo-despues.sql`, que borra todo. Nada más antes de que haya pedidos de verdad: si encuentra uno, se detiene. Con `SIMULADO=1` ensaya los mismos pasos contra la base de práctica. **Contra el servidor pasó en la primera vuelta; en la segunda se puso al día y pasó el ensayo, falta repetirla en el servidor** |
-| Grabar el video de la página, con su sonido | `node herramientas/video.mjs herramientas/guiones/pagina.mjs video.mp4 60` y `node herramientas/video-sonido.mjs video.mp4 video-con-sonido.mp4` |
+| Que cada gesto suene, que nada truene y que no se baje antes de tiempo | `npm run dev` y `node pruebas/sonido.mjs` |
+| Grabar el video de la página | `node herramientas/video.mjs herramientas/guiones/pagina.mjs video.mp4 60` |
+| Ponerle su sonido y su música | `node herramientas/video-sonido.mjs video.mp4 efectos.wav`, y en `herramientas/sonido`: `python rola.py musica.wav`, `python junta.py efectos.wav musica.wav mezcla.wav` |
 | El servidor de verdad, desde la base | `pruebas/en-vivo-antes.sql`, `en-vivo.sql`, `en-vivo-dos.sql`, `en-vivo-despues.sql` y `en-vivo-acceso.sql`. Necesitan la extensión `http`, que se instala para eso y se quita al terminar |
 
 Las de navegador piden `npm run dev` corriendo y Playwright. Corren mejor de una en una: con varias a la vez la máquina se atrasa y fallan por tiempo.

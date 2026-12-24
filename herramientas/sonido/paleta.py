@@ -10,14 +10,12 @@ def vidrio(f=3100, t60=.30, fuerza=.6, mesa=.16, abre=.84, semi=5):
     return suma((0, tope(x)), (0, contacto(.0008, 3000, 15000), .12 + .16 * fuerza), (0, tope(modos([210, 470, 890], [1, .6, .3], [.05, .035, .02], .12, .0015)), mesa))
 def choque(f=3100, t60=.42, aparte=.086): # dos frascos que se rozan
     return suma((0, vidrio(f, t60, .8, .10, semi=5)), (aparte, vidrio(f * 1.06, t60 * .8, .6, .05, semi=8), .46))
-def rocio(dur=.30, fuerza=1., clic=.10):
-    """El atomizador. La presión tarda 26 milésimas en llegar, sale un cono de gotitas finísimas, muy revuelto, y se queda sin aire."""
-    n = int((dur * 2.1 + .05) * SR); t = np.arange(n) / SR; e = (1 - np.exp(-(t / (.026 * min(1, dur / .24))) ** 1.14)) * np.exp(-(t / dur) ** 1.11 * 1.9); x = blanco(n)
-    c = barre(x, curva(n, (0, 10120), (dur * 1.4, 5340), forma='exp'), 1.4) + pasa(x, 5400, None, 1) * .10 + barre(x, curva(n, (0, 3640), (dur * 1.3, 1920), forma='exp'), 1.7) * .38
-    z = pasa(np.abs(blanco(n)), a=207, orden=1); z = np.clip(1 + (z / z.mean() - 1) * 1.02, .03, 4); g = tronidos(n / SR + .001, 3600, 4200, 14000, .0005, .8)[:n] * np.exp(-((t / dur - 1.0) / .45) ** 2)
-    b = suma((0, tope(modos([310, 820, 1560, 2740], [1, .8, .55, .32], [.026, .019, .013, .009], .07, .0013)), 1.), (0, contacto(.0012, 1100, 7000), .2))
-    return suma((0, b, clic), (.012, tope(c * e * z), fuerza), (.012, tope(g), .12 * fuerza), (.012 + dur * 1.45, b, clic * .55))
-
+def rocio(dur=.40, fuerza=1., sube=.060):
+    """El atomizador. La presión tarda sesenta milésimas en llegar, sale un cono de gotitas finísimas, muy revuelto, y se queda sin aire.
+       El clic del botón se quitó a propósito: con él, el rocío se oye como balazo de juguete."""
+    n = int((dur * 2.1 + .05) * SR); t = np.arange(n) / SR; e = (1 - np.exp(-(t / sube) ** 1.14)) * np.exp(-(t / dur) ** 1.113 * 1.7) * np.clip((n / SR - t) / (dur * .7), 0, 1); x = blanco(n)
+    c = barre(x, curva(n, (0, 10120), (dur * 1.4, 5344), forma='exp'), 1.4) + pasa(x, 5400, None, 1) * .1003 + barre(x, curva(n, (0, 3643), (dur * 1.3, 1924), forma='exp'), 1.7) * .3795
+    z = pasa(np.abs(blanco(n)), a=206.9, orden=1); return tope(c * e * np.clip(1 + (z / z.mean() - 1) * 1.025, .03, 4)) * fuerza
 def gota(f=890, dur=.094, sube=1.23, tarde=.030, chicas=12, fuerza=1.):
     k = chicas; r = 3 / np.exp(W.azar.uniform(np.log(f * 1.5), np.log(9000), k)); ch = burbujas(.4, W.azar.uniform(0, .12, k), r, W.azar.random(k) ** 2, .12) if k else np.zeros(9)
     return suma((0, contacto(.0011, 1800, 13000), .05 * fuerza), (tarde, bloop(f, f * sube, dur, 1.7)), (tarde + .030, bloop(f * 1.95, f * 1.95 * sube, dur * .55, 1.8), .22), (tarde, ch, .12))
@@ -57,9 +55,9 @@ def tapa(fuerza=1.): # la tapa pesada: empuja el aire, asienta, y clac
     return suma((0, tope(s), .09), (.070, _golpe(252, .525, .2745, .024, .92, .0018, .0006, 3600, .74), fuerza), (.070 + .017, _golpe(905, .584, -.2, .011, 1.05, .0022, .0032, 14000, .12), .36 * fuerza), (.070, tope(modos([118], [1], [.055], .12, .003)), .34 * fuerza))
 def destapa(): # jalas la tapa y truena el aire
     n = int(.11 * SR); t = np.arange(n) / SR; r = pasa(blanco(n), 1400, 6500) * (t / .11) ** 2.2; p = suma((0, bloop(330, 640, .05, .6)), (0, tope(modos([410, 980, 1710, 2900], [1, .7, .4, .2], [.05, .03, .02, .012], .12, .0007)), .6), (0, contacto(.0015, 700, 8000), .3)); return suma((0, tope(r), .16), (.108, p, .9), (.13, vidrio(3500, .20, .4, 0, semi=4), .10))
-def papel(dur=.42, grueso=.5, abre=1): # una hoja gruesa que se levanta o se dobla
+def papel(dur=.60, grueso=.5, abre=1): # una hoja gruesa que se levanta o se dobla
     n = int(dur * SR); t = np.arange(n) / SR; a = barre(blanco(n), curva(n, (0, 260), (dur * .45, 620), (dur, 300)), .9) * np.sin(pi * t / dur) ** 2.4
-    return suma((0, _roce(dur, 1.264 if not abre else .80, 1.8, 46.8, 1.28, 5157 - 1500 * grueso, 1.34, .51, 5425, 2561 - 900 * grueso, .002, 1.7, 2.7)), (0, tope(a), .10 + .22 * grueso))
+    return suma((0, _roce(dur, 1.1 if abre else 1.3, 1.8, 46.8, 1.28, 5157, 1.34, .51, 4200, 2561, .002, 1.8, 2.7)), (0, tope(a), .04 + .10 * grueso))
 def doblez(): return suma((0, papel(.22, .8, 0), .8), (.15, tope(modos([190, 430, 880], [1, .6, .25], [.05, .03, .016], .1, .002)), .32), (.15, tope(tronidos(.05, 2400, 1500, 8000, .0009) * np.exp(-T(.05) * 60)), .18))
 def cae_en_caja(): # el frasquito cae entre papel picado
     return suma((0, tope(modos([128, 236, 410, 760], [1, .8, .45, .2], [.10, .075, .045, .022], .26, .0022)), .85), (0, papel(.30, .3, 1), .42), (.012, vidrio(3600, .10, .3, 0, semi=2), .16), (.085, tope(modos([150, 300, 610], [1, .6, .3], [.06, .04, .02], .14, .002)), .22), (.10, papel(.16, .2, 1), .18))
@@ -97,7 +95,7 @@ def enjambre(dur=1.15): # diez mil gotitas que se juntan en una figura: polvo de
     return suma((0, tope(y[:int((dur + .35) * SR)]), .62), (0, tope(a), .30), (0, tope(b), .22))
 def dispara(): # sales disparado por la boquilla: la presión truena, el cono se abre y las gotas pasan junto a ti
     d = 2.5; n = int(d * SR); t = np.arange(n) / SR; g = suma((0, _golpe(96, .3, .35, .11, .7, .0024, .003, 2600, .5, .5)), (0, tope(np.sin(tau * np.cumsum(46 + 78 * np.exp(-t[:int(.5 * SR)] / .045)) / SR) * np.exp(-t[:int(.5 * SR)] * 11)), .9))
-    r = rocio(.78, 1., 0); v = barre(rosa(n), curva(n, (0, 260), (.10, 5200), (.7, 2300), (d, 900), forma='exp'), .7) * (1 - np.exp(-t / .012)) * np.exp(-t * 2.6); k = 120; t0 = .10 + W.azar.exponential(.42, k); b = burbujas(d, t0[t0 < d - .2], np.clip(np.exp(W.azar.normal(np.log(.85e-3), .5, (t0 < d - .2).sum())), .0003, .003), W.azar.random((t0 < d - .2).sum()) ** 2.2 * np.exp(-t0[t0 < d - .2] * .9), .1)
+    r = rocio(.78, 1., .012); v = barre(rosa(n), curva(n, (0, 260), (.10, 5200), (.7, 2300), (d, 900), forma='exp'), .7) * (1 - np.exp(-t / .012)) * np.exp(-t * 2.6); k = 120; t0 = .10 + W.azar.exponential(.42, k); b = burbujas(d, t0[t0 < d - .2], np.clip(np.exp(W.azar.normal(np.log(.85e-3), .5, (t0 < d - .2).sum())), .0003, .003), W.azar.random((t0 < d - .2).sum()) ** 2.2 * np.exp(-t0[t0 < d - .2] * .9), .1)
     f = tronidos(d, 2400 * np.exp(-t * 1.5), 3500, 14000, .0006, .9) * np.exp(-t * .8); return suma((0, calido(g, 1.4), .95), (.006, r, .85), (0, tope(v), .60), (0, tope(b), .30), (.03, tope(f), .16))
 
 # ── la firma: el atomizador susurra «fra-GAN-te» ──

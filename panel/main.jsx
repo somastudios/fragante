@@ -11,6 +11,7 @@ import Hoy from './pantallas/Hoy.jsx'
 import { Pedidos } from './pantallas/Pedidos.jsx'
 import { Vender } from './pantallas/Vender.jsx'
 import { Yo } from './yo.js'
+import { timbre } from './timbre.js'
 
 const Frascos = lazy(() => import('./pantallas/Frascos.jsx'))
 const Clientes = lazy(() => import('./pantallas/Clientes.jsx'))
@@ -54,6 +55,7 @@ function Armazon({ yo }) {
   useEffect(() => late((p) => {
     di(p.por_confirmar === 1 ? 'Entró un pedido.' : `Entró un pedido, tienes ${p.por_confirmar} por servir.`, { boton: 'Verlo', alTocar: () => { location.hash = '#/hoy' } })
     navigator.vibrate?.([40, 60, 40])
+    timbre.suena()
   }), [])
   useEffect(() => {
     const va = async () => {

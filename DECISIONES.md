@@ -4,6 +4,15 @@ Lo que se decidió sin preguntar, con su porqué. Lo más nuevo va arriba.
 
 | Fecha | Decisión | Por qué | Lo que se descartó |
 |---|---|---|---|
+| 2026-12-24 | Todo lo que suena sale de un frasco: vidrio, líquido, aire, resorte y papel, calculado con física | Antes eran tonitos de sintetizador, los mismos que trae cualquier página. Así el sonido es del mismo mundo que lo que se ve | Un paquete de sonidos gratis: los trae todo mundo y hay que cuidar licencias |
+| 2026-12-24 | Cada perfume suena a sus notas, y su acorde sale solo de lo que dice su ficha | En perfumería ya se llaman notas y acordes. Un perfume que el negocio dé de alta mañana también tiene el suyo | Componer 33 melodías a mano |
+| 2026-12-24 | Los que van mejor de noche llevan Mi y Si bemoles | 9PM y 9AM Dive no pueden sonar igual | Todos en teclas blancas, como la tabla de Piesse |
+| 2026-12-24 | La firma es el atomizador susurrando «fra-GAN-te», no una campanita | La primera eran tres notas de vidrio y el clasificador la oía como timbre de teléfono. Una marca de perfume no hace *ding*, hace *fsss* | Tres notas de marimba, que es lo que usa todo mundo |
+| 2026-12-24 | Al servir, en 3 ml suena una nota, en 5 dos y en 10 el acorde completo | Se siente cuánto llevas sin ver la escala. Los tres suenan bien, ninguno suena a que te faltó | Un pitido por mililitro |
+| 2026-12-24 | El resorte del viaje se toca al deslizar | Son doce vueltas y cada una es una nota: el dedo decide el ritmo, y el disparo resuelve | Una música de fondo |
+| 2026-12-24 | El sonido no se baja hasta la primera seña de que hay alguien, y se arma cuando el dedo descansa | Son 270 KB que no le tocan a quien nada más abre la liga, y prepararlo le robaba un cuadro al primer desliz | Bajarlo todo al abrir |
+| 2026-12-24 | En iPhone respeta el botón de silencio y no corta la música que ya traes | Nadie perdona que una tienda le pare su canción | Sonar siempre |
+| 2026-12-24 | La música del video es un dembow tocado con los frascos | Los toques del video ya caían casi a noventa pulsos por minuto. El bombo es un frasco pesado, la tarola una tapa, el bajo una botella soplada | Una canción de catálogo |
 | 2026-12-24 | El perfume brinca de su frasco y cae en el tuyo | Antes caía del cielo y nadie sabía de dónde. El arco sale de la parte más alta de cada foto, así que le queda a las 33 | Inclinar el frasco: las fotos son planas y se nota |
 | 2026-12-24 | Mientras sirves se enciende el tamaño que te llevas si sueltas ahí, con su precio | Nadie cobra 4.3 ml, y «$150, 0.1 ml» se leía como 150 pesos por una gota. Los tres precios están siempre a la vista, y uno se prende | Un letrerito que sube con los mililitros corriendo |
 | 2026-12-24 | La portada dice desde cuánto, con lo más barato que hoy se puede servir | Es lo primero que quiere saber quien trae poco dinero. Sale de la base, no está escrito a mano | Que se descubra en el catálogo |

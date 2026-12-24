@@ -1,4 +1,5 @@
 /* Ajustes · lo que cambia sin tocar código: contacto, entregas, dudas, mensajes, avisos y equipo. */
+import { timbre } from '../timbre.js'
 import { useCallback, useEffect, useState } from 'react'
 import { rpc, funcion, miCorreo, sale, cambiaClave, lee, guarda, SIMULADO } from '../base.js'
 import { usa, usaAccion, falta, hace, llena, plural, refresca } from '../datos.js'
@@ -89,6 +90,7 @@ function Avisos() {
   const ios = /iphone|ipad/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches
   const [si, pon] = useState(null)
   const [va, ponVa] = useState(false)
+  const [suena, ponSuena] = useState(timbre.prendido)
   useEffect(() => { if (puede) navigator.serviceWorker.getRegistration().then((r) => r?.pushManager.getSubscription()).then((s) => pon(!!s)).catch(() => pon(false)) }, [])
   const cambia = async (s) => {
     ponVa(true)
@@ -111,6 +113,7 @@ function Avisos() {
   return (
     <section className="tarjeta dentro pila">
       <div className="fila parte"><div><h2 className="subtitulo">Avísame en este celular</h2><p className="nota">Cuando entre un pedido, un pago o un comprobante.</p></div>{puede && <Interruptor t="Avisos en este celular" si={!!si} cambia={cambia} disabled={va || si === null} />}</div>
+      <div className="fila parte"><p>Que suene cuando caiga un pedido<span className="nota" style={{ display: 'block' }}>Mientras tengas el panel abierto.</span></p><Interruptor t="Que suene cuando caiga un pedido" si={suena} cambia={(x) => { timbre.cambia(x); ponSuena(x) }} /></div>
       {SIMULADO ? <p className="chico">En la versión de práctica no se mandan avisos.</p> : !puede ? <p className="aviso">{ios ? 'En iPhone primero agrégala a tu inicio: toca Compartir y luego Agregar a inicio. Ábrela desde ahí y enciende los avisos.' : 'Este navegador no puede recibir avisos, prueba con Chrome.'}</p> : null}
       {si && <button type="button" className="liga" style={{ justifySelf: 'start', padding: '4px 0' }} onClick={async () => { try { await rpc('probar_aviso'); di('Te va a llegar uno de prueba en unos segundos.') } catch (e) { di(e.message, { mal: true }) } }}>Mandarme uno de prueba</button>}
     </section>

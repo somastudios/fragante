@@ -39,7 +39,7 @@ export function crea() {
   /** Una nota de un acorde: aquí no se vale desafinar. */
   const nota = (n, { vol = 0, ...o } = {}) => (n.con !== 'frasco' && M.tiene(n.con) ? M.toca(n.con, { tono: n.tono, vol: vol + alga(0.6), ...o }) : frasco(n.m, { vol, ...o }))
   /** Las tres del nombre de un perfume, en vidrio y en el mismo registro que los frasquitos. */
-  const tres = (p) => { let m = 68; return nombre(p).map((n) => { do m++; while ((m - n.m) % 12); return m }) }
+  const tres = (p) => { let m = 61; return nombre(p).map((n) => { do m++; while ((m - n.m) % 12); return m }) }
 
   /** Lo que no es para ya se arma después, cuando la pantalla ya contestó. */
   const luego = (f) => setTimeout(f, 70)
@@ -156,6 +156,7 @@ export function crea() {
     /** Lo que sale bien a cada rato: rocía y brindan dos frasquitos. */
     bien() { uno(['fss', 'fss2'], { vol: -1 }); uno('choque', { en: 0.13, vol: 4 }) },
     duerme: (si) => M.calla(si),
+    lista: () => Promise.all([M.baja('uno'), M.baja('dos')]), // para el video, que espera a que esté todo
   }
   return S
 }

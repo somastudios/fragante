@@ -456,7 +456,7 @@ async function huele() {
       suena.enjambre()
       nube.forma(x.formas.length ? x.formas.map((a, k) => ({ src: `./aromas/${a.id}.webp`, x: W / 2 + lugar[k][0] * tam, y: cy + lugar[k][1] * tam, tam })) : [{ src: '', x: W / 2, y: cy, tam: W * 0.6 }]).then((si) => si && oliendo === yo && nube.queda(9))
     }
-    suena.huele(P, x.k, nube ? 0.72 : 0.1)
+    suena.huele(P, x.k, nube ? 0.83 : 0.1)
     if (!(await espera(yo, nube ? 2.9 : 2.4))) return
   }
   nube?.suelta()

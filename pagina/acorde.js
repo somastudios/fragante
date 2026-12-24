@@ -23,6 +23,7 @@ const PARECE = [['coco', 'coco'], ['limon', 'naranja|mandarina|chinotto'], ['cop
 const familia = (n) => PARECE.find(([, l]) => l.some((x) => n.includes(x) && !/madera ámbar/.test(n)))?.[0] || AROMAS.find((a) => a.son.some((x) => n.includes(x)) && !a.no?.some((x) => n.includes(x)))?.id || 'frasco'
 const instrumento = (f) => (GRABADA[f] ? (/copa|frasco/.test(f) ? f : 'o_' + f) : 'frasco')
 
+const QUEDA = [0, -9, 1, 3, 4, 1, -2, 5, 1, 2, 2, 1] // qué tan bien le queda a la de abajo la que está a tantos semitonos
 const LUGAR = { salida: 78, corazon: 67, fondo: 50 } // lo que se va primero, arriba; lo que se queda en la piel, abajo
 /** Qué tan mal quedan dos notas juntas. El medio tono solo se vale al revés: la de arriba abajo de la octava. */
 function choca(a, b) {
@@ -52,7 +53,7 @@ export function acorde(p) {
     const van = []
     for (const dice of p.notas?.[nivel] || []) { let c = claseDe(dice); if (p.momento === 'noche' && (c === 4 || c === 11)) c--; if (van.length < 4 && !van.some((x) => x.c === c)) van.push({ nivel, dice, c, f: familia(dice), lugar: LUGAR[nivel] }) }
     // en el fondo manda la que mejor carga a las demás: la quinta y la tercera arriba, nunca un medio tono
-    if (nivel === 'fondo' && van.length > 1) { const v = (a) => van.reduce((s, b) => s + [0, -9, 1, 3, 4, 1, -2, 5, 1, 2, 2, 1][(b.c - a.c + 12) % 12], 0); van.sort((a, b) => v(b) - v(a)) }
+    if (nivel === 'fondo' && van.length > 1) { const v = (a) => van.reduce((s, b) => s + QUEDA[(b.c - a.c + 12) % 12], 0); van.sort((a, b) => v(b) - v(a)) }
     l.push(...van)
   }
   if (!l.length) [...(p.id || 'xyz')].slice(0, 3).forEach((x, i) => l.push({ nivel: ['fondo', 'corazon', 'salida'][i], dice: '', c: deOido(x + i), f: 'frasco', lugar: 74 }))
@@ -64,7 +65,16 @@ export function acorde(p) {
   return l
 }
 /** Su nombre en sonido: la que se queda, la del corazón y la que llega primero, de abajo hacia arriba. */
-export const nombre = (p) => { const l = acorde(p).filter((x) => x.junta); return [...new Set(['fondo', 'corazon', 'salida'].map((k) => l.find((x) => x.nivel === k)).filter(Boolean))].sort((a, b) => a.m - b.m) }
+export function nombre(p) {
+  const l = acorde(p).filter((x) => x.junta)
+  const van = [l.filter((x) => x.nivel === 'fondo')[0] || l[0]]
+  for (const k of ['corazon', 'salida']) {
+    const vale = (x) => van.reduce((s, y) => s + QUEDA[(x.c - y.c + 12) % 12], x.m > van[0].m ? 0 : -6)
+    const mejor = l.filter((x) => x.nivel === k && !van.includes(x)).sort((a, b) => vale(b) - vale(a))[0]
+    if (mejor) van.push(mejor)
+  }
+  return van.sort((a, b) => a.m - b.m)
+}
 // lo que se echa en «¿A qué quieres oler?»
 const SOLO = { vainilla: 2, limon: 4, lavanda: 9, madera: 0, rosa: 0, manzana: 7, coco: 2, canela: 11, menta: 11, mar: 7, caramelo: 4, cuero: 5 }
 /** Los olores que llevas elegidos, sonando juntos. */

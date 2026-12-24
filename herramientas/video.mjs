@@ -100,18 +100,22 @@ const mano = {
   FPS, evalua, cdp,
   get t() { return van / FPS },
   async abre(url) { await cdp('Page.navigate', { url }); for (let i = 0; i < 400; i++) { await cuadro(1000 / 60, false, 12); if (await evalua(`document.readyState === 'complete' && document.documentElement.classList.contains('lista')`).catch(() => false)) return } throw new Error('la página no arrancó') },
-  /** Empieza a grabar, y a apuntar qué suena y en qué segundo del video. */
+  /** Empieza a grabar, y a apuntar qué suena, en qué segundo del video y de qué lado estaba el dedo. */
   async graba(si = true) {
     graba = si
     if (!si) return
     await evalua(`(async () => {
       const s = window.F?.suena
       if (!s || window.__cero !== undefined) return
+      const gestos = [...(await import('/pagina/orquesta.js?raw')).default.matchAll(/^ {4}(\\w+)(?:: |\\()/gm)].map((m) => m[1])
       window.__cero = __T.v
-      for (const k of Object.getOwnPropertyNames(s)) { const d = Object.getOwnPropertyDescriptor(s, k); if (typeof d.value !== 'function') continue; s[k] = (...a) => { __suena.push([Math.round(__T.v - __cero) / 1000, k, ...a]); return d.value.apply(s, a) } }
-      s.prepara()
+      const t = () => Math.round(__T.v - __cero) / 1000
+      for (const k of gestos) s[k] = (...a) => { __suena.push([t(), k, ...a.map((x) => (x?.notas ? '@' + x.id : Array.isArray(x) ? [...x] : x))]) }
+      addEventListener('pointerdown', (e) => __suena.push([t(), '__dedo', Math.round((e.clientX / innerWidth) * 100) / 100]), { capture: true })
     })()`)
   },
+  /** Espera hasta tal segundo del video. Avisa si ya se pasó. */
+  async al(t) { if (t < van / FPS - 0.02) console.log(`⚠ tarde: iba para ${t.toFixed(2)} y va en ${(van / FPS).toFixed(2)}`); while ((van + 0.5) / FPS < t) await otro() },
   /** Deja pasar tantos segundos. */
   async pasa(seg) { for (let i = Math.round(seg * FPS); i > 0; i--) await otro() },
   async hasta(f, seg = 12) { for (let i = seg * FPS; i > 0; i--) { if (await evalua(f)) return; await otro() } throw new Error('no pasó: ' + f) },

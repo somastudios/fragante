@@ -13,7 +13,8 @@ export const pideSonido = (url) => (pedidos[url] ||= (async () => {
   return null
 })())
 
-export function creaSonido(ruta, indice, { vol = 0 } = {}) {
+/** atras: que también suene con la pestaña escondida. */
+export function creaSonido(ruta, indice, { vol = 0, atras = false } = {}) {
   let ctx
   try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }) } catch { return null }
   try { navigator.audioSession.type = 'ambient' } catch {} // en iPhone: no le corta la música a nadie y respeta el botón de silencio
@@ -31,14 +32,14 @@ export function creaSonido(ruta, indice, { vol = 0 } = {}) {
   let hasta = 0 // cuándo se acaba lo último que suena
   const despierta = (e) => {
     if (e?.isTrusted) tocado = true
-    if (!callado && !document.hidden && ctx.state !== 'running') ctx.resume().catch(() => {})
+    if (!callado && (atras || !document.hidden) && ctx.state !== 'running') ctx.resume().catch(() => {})
   }
   // los navegadores piden un toque de verdad antes de dejar sonar, y el iPhone lo vuelve a pedir si entra una llamada
   for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, despierta, { passive: true, capture: true })
-  document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend().catch(() => {}) : hasta > ctx.currentTime && despierta()))
+  if (!atras) document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend().catch(() => {}) : hasta > ctx.currentTime && despierta()))
   setInterval(() => { if (ctx.state === 'running' && ctx.currentTime > hasta + DUERME) ctx.suspend().catch(() => {}) }, 5000)
   // antes del primer toque el navegador no deja sonar: lo que se pida ahí se pierde, para que no salga todo junto después
-  const puede = () => !callado && (ctx.state === 'running' || (tocado && !document.hidden && (despierta(), true)))
+  const puede = () => !callado && (ctx.state === 'running' || (tocado && (atras || !document.hidden) && (despierta(), true)))
 
   async function trae(cual) {
     const a = await pideSonido(ruta + cual)

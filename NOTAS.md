@@ -63,4 +63,6 @@ Lo que se pidió y no se hizo: quitar el viaje por el tubo. Es de lo que más se
 - El tubo del color del perfume rosa: por dentro parecía endoscopia. En ámbar parece perfume a contraluz.
 - Un letrerito con el precio y los mililitros corriendo: «$150, 0.1 ml» se leía como 150 pesos por una gota.
 - El nombre de cabeza adentro de la gota, como en una de verdad: parecía error de imprenta. Ahora el letrero está volteado atrás, como lo hacen los fotógrafos, y se lee derecho.
+- Hacer los sonidos a ciegas y ya: la rosca del frasquito salió como cochinito, el papel como balazo, el cuero como sirena de barco y la primera firma como estornudo. Cada uno se le enseñó a un clasificador de sonidos antes de entrar.
+- Crear el audio al primer desliz: 60 ms de tirón en un celular lento. Se espera a que el dedo descanse.
 - Medir el contraste con la hoja de estilos: la pared cambia de color. Se mide contra los pixeles.
