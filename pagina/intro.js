@@ -148,7 +148,7 @@ async function corre(pelicula, paciencia) {
   const nace = performance.now()
   // con la tercera parte ya se puede empezar: lo demás llega mientras cae
   const P = await Promise.race([pelicula.then((p) => alcanza(p, 26)), espera(paciencia), salto])
-  if (P && S.cuelga) await S.cuelga // para grabarla: se suelta cuando se le dice
+  if (P && window.__cuelga) await window.__cuelga // para grabar el video: se suelta cuando se le dice
   const seVa = (ms) => cartel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' })
   const velos = []
   if (P) {

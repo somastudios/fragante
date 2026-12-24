@@ -1,11 +1,12 @@
 /* El video de la página, para mandarlo y para subirlo de reel: la gota, servirte sin soltar, a qué huele, el viaje por el
    atomizador, el frasquito, «¿a qué quieres oler?», la cajita y el final. Un solo recorrido, sin cortes, con los precios de verdad.
    Va al compás: noventa pulsos por minuto. Cada toque cae en su tiempo, y la música (herramientas/sonido/rola.py) usa esta misma
-   cuenta. El compás 9 es de medio: por eso el disparo llega antes de lo que uno espera. */
+   cuenta. La gota cuelga un compás completo, con el nombre a la vista, y truena en el primer tiempo. El compás 9 es de medio: por eso el disparo llega antes de lo que uno espera. */
 const PULSO = 60 / 90
-export const en = (compas, tiempo = 1) => 4 / 3 + ((compas - 1) * 4 + tiempo - 1 - (compas > 9 ? 2 : 0)) * PULSO
+export const en = (compas, tiempo = 1) => 8 / 3 + ((compas - 1) * 4 + tiempo - 1 - (compas > 9 ? 2 : 0)) * PULSO
 // lo que tarda la página desde que baja el dedo hasta que pasa la cosa
 const TOQUE = 0.285
+const CAE = 2.433 // desde que se suelta hasta que truena
 export default async (m) => {
   const arriba = (s, y = 0) => m.evalua((s, y) => document.querySelector(s).getBoundingClientRect().top + scrollY + y, s, y)
   const toca = async (t, sel) => { await m.al(t - TOQUE); await m.toca(sel) }
@@ -15,11 +16,14 @@ export default async (m) => {
   const parejo = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
   const frena = (t) => 1 - (1 - t) ** 3
 
+  // la gota se suelta cuando se le dice
+  await m.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "window.__cuelga = new Promise((r) => (window.__suelta = r)); addEventListener('DOMContentLoaded', () => (document.querySelector('#salta-intro').style.visibility = 'hidden'))" })
   await m.abre('http://127.0.0.1:5173/?intro')
-  // el primer cuadro es la portada del video: la gota ya se ve, con el nombre adentro
-  await m.hasta('F.S.L.intro.ver > 0.9', 4)
-  await m.pasa(0.434)
+  // el primer cuadro es la portada del video: la gota colgando, con el nombre adentro
+  await m.pasa(0.5)
   await m.graba()
+  await m.al(en(1) - CAE)
+  await m.evalua('__suelta(); 0')
 
   // 1 · cae la gota en el primer tiempo · 2 · te sirves sin soltar: 3 ml, 5 ml y suelta · 3 · bomba, rosca y tapa: tum, tac, TOC
   await m.al(en(2, 4.5) - 2.767 - 0.197)

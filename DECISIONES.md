@@ -4,6 +4,9 @@ Lo que se decidió sin preguntar, con su porqué. Lo más nuevo va arriba.
 
 | Fecha | Decisión | Por qué | Lo que se descartó |
 |---|---|---|---|
+| 2026-12-24 | La gota del principio sale en cada visita, no una vez en la vida | Es lo que más gusta y la estaba viendo muy poca gente: a la segunda vez ya no salía, y con red lenta se marcaba como vista sin haberse visto. Se salta con un toque | Que salga siempre, hasta al recargar |
+| 2026-12-24 | Un cartel de 15 KB con el primer cuadro aparece junto con la página | Antes había hasta dos segundos de pantalla negra. Ahora lo primero que se ve es el nombre adentro de la gota, en cualquier teléfono y con cualquier red | Bajarle la calidad a la película |
+| 2026-12-24 | «Volver a llenarlo» suelta otra gota, y ahí suena | Cierra la vuelta: se te acabó el frasco y una gota lo llena. Al abrir la página los navegadores no dejan sonar nada; al final ya tocaste algo | Un botón de «ver la intro» |
 | 2026-12-24 | Todo lo que suena sale de un frasco: vidrio, líquido, aire, resorte y papel, calculado con física | Antes eran tonitos de sintetizador, los mismos que trae cualquier página. Así el sonido es del mismo mundo que lo que se ve | Un paquete de sonidos gratis: los trae todo mundo y hay que cuidar licencias |
 | 2026-12-24 | Cada perfume suena a sus notas, y su acorde sale solo de lo que dice su ficha | En perfumería ya se llaman notas y acordes. Un perfume que el negocio dé de alta mañana también tiene el suyo | Componer 33 melodías a mano |
 | 2026-12-24 | Los que van mejor de noche llevan Mi y Si bemoles | 9PM y 9AM Dive no pueden sonar igual | Todos en teclas blancas, como la tabla de Piesse |

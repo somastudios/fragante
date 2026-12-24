@@ -6,6 +6,7 @@
 
 | Cuándo | Qué |
 |---|---|
+| La gota, cuando la pides con «Volver a llenarlo» | El rocío dice el nombre mientras cuelga, se rompe el hilo, cae y truena |
 | Entrar por el atomizador | El perfume corre más fuerte entre más rápido deslizas. **Cada vuelta del resorte es una nota**: al deslizar se toca como cajita de música, y el disparo la resuelve |
 | Abrir una gota | Te hundes, y el perfume dice su nombre: tres notas que no se repiten en ningún otro |
 | Servirte | Un hilo que llena el frasquito. Conforme sube, al aire le queda menos tubo y canta más agudo. En 3 ml suena una nota, en 5 dos y en 10 el acorde completo |

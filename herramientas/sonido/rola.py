@@ -11,8 +11,8 @@ from paleta import _golpe
 import organo as O, taller as W
 from scipy.io import wavfile
 
-PULSO = 60 / 90; D16 = PULSO / 4; LARGO = 48.4
-def en(c, t=1): return 4 / 3 + ((c - 1) * 4 + t - 1 - (2 if c > 9 else 0)) * PULSO
+PULSO = 60 / 90; D16 = PULSO / 4; LARGO = 49.75
+def en(c, t=1): return 8 / 3 + ((c - 1) * 4 + t - 1 - (2 if c > 9 else 0)) * PULSO
 def paso(c, s): return en(c) + s * D16
 
 class Pista:
@@ -68,9 +68,11 @@ def toca():
     def gancho(k, celda, oct=0, v=1., corte=16):
         for s, m, q in celda:
             if s < corte: f.pon(paso(k, s), frasquito(m + oct, q * v), -2.5, (m - 77) / 16)
-    # antes del golpe: una copa que crece al revés, el hilo que se rompe y la gota que viene cayendo
-    q = int(1.30 * SR); x.pon(0, alreves(tope(copas([50, 57, 64], .5, .05, .85)[:, 0]))[-q:] * np.linspace(.12, 1, q) ** 1.3, -8); x.pon(.34, en_cuarto(suma((0, vaho(.16, 520), .5), (.13, gota(980, .07, 1.3, .0, 10))), .9, .35), -9)
-    n = int(.86 * SR); u = np.arange(n) / n; x.pon(.47, (barre(rosa(n), 3400 * (300 / 3400) ** (u ** .8), 3.2) + barre(blanco(n), 6800 * (900 / 6800) ** u, 1.2) * .16) * u ** 1.8 * np.clip((1 - u) / .03, 0, 1), -4)
+    # antes del golpe, un compás: el rocío dice el nombre mientras se lee en la gota, el corazón cuenta, se rompe el hilo y cae
+    b0 = en(1) - 4 / 3; W.semilla(1862 + 7); x.pon(.09, en_cuarto(tope(firma(.44, .30)), .7, .20), 0)
+    for t, v in ((0, .55), (PULSO, .34), (2 * PULSO, .62)): g.pon(t, pasa(bombo(v), a=900), -3)
+    q = int(1.30 * SR); x.pon(b0, alreves(tope(copas([50, 57, 64], .5, .05, .85)[:, 0]))[-q:] * np.linspace(.12, 1, q) ** 1.3, -8); x.pon(b0 + .02, en_cuarto(vaho(.30, 470), .9, .35), -15); x.pon(b0 + .29, en_cuarto(gota(980, .07, 1.3, .0, 10), .9, .35), -7)
+    n = int(.86 * SR); u = np.arange(n) / n; x.pon(b0 + .47, (barre(rosa(n), 3400 * (300 / 3400) ** (u ** .8), 3.2) + barre(blanco(n), 6800 * (900 / 6800) ** u, 1.2) * .16) * u ** 1.8 * np.clip((1 - u) / .03, 0, 1), -4)
     # 1 · el golpe
     pega(en(1), 1.25); x.pon(en(1), tope(modos([36.7, 73.4, 110], [1, .8, .3], [2.4, 1.6, .9], 2.6, .004)), -9); c.pon(en(1) + .05, copas([50, 57, 64, 69], 2.3, .5, 1.4), -7)
     for s in (4, 6, 8, 10, 12, 14): x.pon(paso(1, s), gota(nota(86) if s % 4 else nota(81), .06, 1.06, 0, 3), -14 + s * .35, .5 if s % 4 else -.5)

@@ -21,8 +21,8 @@ def limita(y, techo=.89, mira=.0025, baja=70):
     for i, q in enumerate(g): v = q if q < v else q + (v - q) * a; o[i] = v
     k = np.hanning(n + 2)[1:-1]; o = np.convolve(np.pad(o, (n, n), mode='edge'), k / k.sum(), 'same')[n:-n]; return y * np.minimum(o, g)[:, None]
 def aprieta(y, umbral=-20, razon=2.2, sube=14, baja=160): e = 20 * np.log10(sobre(y, sube, baja) + 1e-9); return y * db(np.minimum(0, (umbral - e) * (1 - 1 / razon)))[:, None]
-def camino(n, puntos): # el volumen a lo largo de la rola, en dB
-    t = np.arange(n) / SR; return db(np.interp(t, [p[0] for p in puntos], [p[1] for p in puntos]))[:, None]
+def camino(n, puntos): # el volumen a lo largo de la rola, en dB. Los segundos se cuentan como si la gota tronara en 1.333
+    t = np.arange(n) / SR - 4 / 3; return db(np.interp(t, [p[0] for p in puntos], [p[1] for p in puntos]))[:, None]
 if __name__ == '__main__':
     e, m = lee(sys.argv[1]), lee(sys.argv[2]); n = min(len(e), len(m)); e, m = e[:n], m[:n]; q = float(sys.argv[4]) if len(sys.argv) > 4 else 0.
     # antes del disparo va más bajito: el golpe se siente por lo que había antes, no por lo que truena

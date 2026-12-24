@@ -15,7 +15,7 @@ npm run dev
 2. En la página **deja el dedo en «Sírvete uno» y no lo sueltes**. Guarda el decant, pide y paga en línea.
 3. En el panel, «Hoy» te dice qué sigue. El frasco ya bajó los mililitros que serviste.
 
-También hay una vista previa privada con los dos teléfonos juntos y un video vertical de 48 segundos, al compás de una música hecha con los mismos frascos; la liga y el archivo están en el chat.
+También hay una vista previa privada con los dos teléfonos juntos y un video vertical de 50 segundos, al compás de una música hecha con los mismos frascos; la liga y el archivo están en el chat.
 
 ## El momento fuerte
 
@@ -73,11 +73,12 @@ Todo es del 24 de diciembre, con la página como quedó. «Celular» es uno de g
 | Trabajo por cuadro en celular. Para ir a 60 no puede pasar de 16.7 ms | Ya con sonido: el viaje de 5.7 a 6.7, el frasquito de 7.6 a 9.2, las gotas de 8.1 a 12.1, entrar a un perfume de 4.9 a 6.9, servir de 8.1 a 9.0, oler de 3.5 a 4.4. El tirón suelto más largo fue de 40 a 118 ms según la corrida, casi siempre en el viaje: son de dos a siete cuadros. La versión sin sonido, medida el mismo rato, dio de 43 a 77. En la traza el sonido no aparece: el tirón es subir la primera imagen del frasquito | `node pruebas/ritmo.mjs dist celular` |
 | Lo mismo en computadora | De 1.0 a 2.8 ms, y el tirón más largo 16 | `node pruebas/ritmo.mjs dist computadora` |
 | Del toque a la respuesta, en celular | En la mañana, lo más lento fue 80 ms, y el tope es 100. En la tarde la máquina de pruebas anduvo más lenta y el primer toque recién abierta se pasa: 140 ms de mediana. La versión sin sonido, alternada con la nueva, dio 149, así que no es del sonido | `node pruebas/respuesta.mjs` |
-| Peso antes de poder usarla | 397 KB en celular y 380 en computadora. El sonido no cuenta: baja hasta el primer toque. El tope es 400. La gota de la entrada son otros 496, y si la red no alcanza se la salta | `node pruebas/peso.mjs` |
+| Peso antes de poder usarla | 398 KB en celular y 380 en computadora. El sonido no cuenta: baja hasta el primer toque. El tope es 400. La gota de la entrada son otros 512, y si la red no alcanza se la salta | `node pruebas/peso.mjs` |
 | Lo principal a la vista en un celular con 4G lenta | 0.93 s, y nada brinca de lugar | El mismo |
 | La unión de la gota con la página | De 115 cuadros, ninguno cambia más de 1.32 veces lo que sus vecinos en celular y 1.48 en computadora: no hay corte | `node pruebas/union.mjs celular` |
 | Servirse con el dedo, pedir, pagar en el simulador, verlo en el panel y que baje el nivel | Pasa: 5 ml servidos, el frasco bajó de 61 a 56 | `node pruebas/punta.mjs pagar` |
-| Los 38 gestos con sonido | Todos suenan, ninguno truena (lo más fuerte queda en −1.3 dB) y ningún acorde choca. Antes del primer toque no se baja nada. Suena en Opus y en AAC, y si un archivo llega roto usa el otro | `node pruebas/sonido.mjs` |
+| La gota del principio | Se ve a los 0.2 s de abrir y a los 0.8 con 4G lenta, donde antes había 2 s de negro. Sale en cada visita, sin película, con red pésima, y se puede pedir otra vez | `node pruebas/intro.mjs` |
+| Los 40 gestos con sonido | Todos suenan, ninguno truena (lo más fuerte queda en −1.3 dB) y ningún acorde choca. Antes del primer toque no se baja nada. Suena en Opus y en AAC, y si un archivo llega roto usa el otro | `node pruebas/sonido.mjs` |
 | Mandarlo por WhatsApp sin que salga nada | Pasa: el pedido se guarda antes de abrir WhatsApp | `node pruebas/punta.mjs whatsapp` |
 | Votar, llenar el frasquito y que el panel sepa a quién avisarle | Pasa, y nadie vota dos veces por el mismo | `node pruebas/punta.mjs votar` |
 | Vender en el panel tocando, y otra dicha con una frase | La primera en cuatro toques y 1.3 s. Las dos se pudieron deshacer | `node pruebas/punta.mjs panel` |
