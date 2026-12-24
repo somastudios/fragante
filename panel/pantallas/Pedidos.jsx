@@ -1,8 +1,8 @@
-/* Pedidos · la primera pantalla. Lo que falta por confirmar, lo que falta por entregar y a quién escribirle. */
+/* Pedidos · todos, por si se busca uno. Lo que hay que hacer está en «Hoy». */
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { rpc } from '../base.js'
-import { usa, usaPuntos, p$, hace, falta, plural, deEjemplo, cosas, ml } from '../datos.js'
-import { Carga, Cifra, Error1, Gota, Icono, Selector, Vacio } from '../piezas.jsx'
+import { usa, usaPuntos, p$, hace, falta, deEjemplo, cosas } from '../datos.js'
+import { Carga, Error1, Gota, Icono, Selector, Vacio } from '../piezas.jsx'
 import { Pedido } from './Pedido.jsx'
 
 const VACIO = {
@@ -17,7 +17,7 @@ export function Dias({ dias }) {
   const m = Math.max(...dias.map((d) => d.ventas), 1)
   return (
     <div style={{ display: 'grid', gridTemplateColumns: `repeat(${dias.length}, 1fr)`, gap: 3, alignItems: 'end', height: 44 }} role="img" aria-label={`Ventas de los últimos ${dias.length} días. Hoy: ${p$(dias.at(-1).ventas)}.`}>
-      {dias.map((d, i) => <i key={d.dia} title={p$(d.ventas)} style={{ height: d.ventas ? `${Math.max(10, (d.ventas / m) * 100)}%` : 3, borderRadius: 4, background: i === dias.length - 1 ? 'linear-gradient(180deg, var(--oro-c), var(--oro))' : 'rgb(244 234 212 / 0.2)', transition: 'height 0.6s var(--sale)' }} />)}
+      {dias.map((d, i) => <i key={d.dia} title={p$(d.ventas)} style={{ height: d.ventas ? `${Math.max(10, (d.ventas / m) * 100)}%` : 3, borderRadius: 4, background: i === dias.length - 1 ? 'linear-gradient(180deg, var(--pri-c), var(--pri))' : 'rgb(28 34 87 / 0.24)', transition: 'height 0.6s var(--sale)' }} />)}
     </div>
   )
 }
@@ -59,7 +59,6 @@ export function Pedidos({ ruta }) {
   const [traeMas, ponTrae] = useState(false)
   useEffect(() => ponMas([]), [cual, busca])
   const folio = Number(ruta[1]) || null
-  const hoy = h.v?.dias.at(-1)
   const lista = [...(l.v || []), ...mas]
   const cargaMas = async () => {
     const u = lista.at(-1)
@@ -69,13 +68,6 @@ export function Pedidos({ ruta }) {
   return (
     <div className="pantalla">
       <header className="arriba"><h1 className="titulo">Pedidos</h1></header>
-      {h.v ? (
-        <section className="tarjeta dentro" aria-label="Cómo vas hoy" style={{ display: 'grid', gridTemplateColumns: '1fr minmax(110px, 42%)', gap: 18, alignItems: 'end' }}>
-          <div><p className="nota">{hoy.pedidos ? `Hoy, en ${plural(hoy.pedidos, 'venta', 'ventas')}` : 'Hoy todavía no vendes'}</p><Cifra v={hoy.ventas} forma={p$} style={{ fontSize: 42 }} /></div>
-          <Dias dias={h.v.dias} />
-        </section>
-      ) : <div className="cuadro-carga" style={{ height: 106 }} />}
-      {h.v && <Pendientes h={h.v} />}
       <Selector t="Qué pedidos ver" valor={cual} cambia={pon} opciones={[['pedido', 'Por confirmar', h.v?.por_confirmar], ['apartado', 'Por entregar', h.v?.por_entregar], ['entregado', 'Entregados']]} />
       {(cual === 'entregado' || cual === 'cancelado' || t || lista.length > 7) && <input className="entrada" type="search" placeholder="Busca por nombre, teléfono o folio" aria-label="Buscar pedidos" value={t} onChange={(e) => ponT(e.target.value)} />}
       {l.error && !l.v ? <Error1 e={l.error} otra={l.refresca} /> : !l.v ? <Carga n={3} alto={112} /> : lista.length ? (
@@ -86,18 +78,4 @@ export function Pedidos({ ruta }) {
       {folio && <Pedido folio={folio} cierra={() => { if (location.hash.startsWith('#/pedidos/')) location.hash = '#/pedidos' }} />}
     </div>
   )
-}
-/** Lo que conviene hacer hoy, cada cosa a un toque. */
-function Pendientes({ h }) {
-  const l = [
-    h.sin_nivel > 0 && ['#/primeros', 'frascos', `Confirma el nivel de ${plural(h.sin_nivel, 'frasco', 'frascos')}`],
-    h.comprobantes > 0 && [null, 'cobros', plural(h.comprobantes, 'comprobante por revisar', 'comprobantes por revisar')],
-    h.alertas > 0 && [null, 'alerta', plural(h.alertas, 'pedido por revisar', 'pedidos por revisar')],
-    h.vaquitas_juntas > 0 && ['#/dinamicas', 'dinamicas', 'Ya se juntó una vaquita'],
-    h.escribir > 0 && ['#/clientes', 'whatsapp', `${plural(h.escribir, 'persona', 'personas')} a quien escribirle`],
-    h.por_cobrar > 0 && [null, 'cobros', `${p$(h.por_cobrar)} por cobrar`],
-    h.poco.length > 0 && ['#/frascos', 'frascos', h.poco.length === 1 ? `A ${h.poco[0].nombre} le quedan ${ml(h.poco[0].quedan)} ml` : `${h.poco.length} frascos por acabarse`],
-  ].filter(Boolean)
-  if (!l.length) return null
-  return <div className="chips corre">{l.map(([a, i, t]) => (a ? <a key={t} className="chip" href={a}><span className="oro"><Icono n={i} /></span>{t}</a> : <span key={t} className="chip"><span className="oro"><Icono n={i} /></span>{t}</span>))}</div>
 }

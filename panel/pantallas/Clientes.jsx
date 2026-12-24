@@ -7,7 +7,7 @@ import { Escribir } from '../escribir.jsx'
 import { usaDueno } from '../yo.js'
 
 /** Un renglón y un mensaje por persona, aunque se le acaben dos el mismo día. */
-function porPersona(v) {
+export function porPersona(v) {
   const l = new Map()
   for (const q of ['llego', 'acabando']) for (const x of v?.[q] || []) {
     const k = q + x.cliente_id

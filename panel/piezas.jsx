@@ -9,6 +9,8 @@ const T = {
   vender: 'M12 5v14M5 12h14',
   clientes: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20c.8-3.6 3.8-5.4 7.5-5.4s6.7 1.8 7.5 5.4',
   mas: 'M5 12h.01M12 12h.01M19 12h.01',
+  hoy: 'M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
+  mic: 'M12 14.5a3 3 0 0 0 3-3V6.5a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3M6 11.5a6 6 0 0 0 12 0M12 17.5V21',
   catalogo: 'M4 5h7v14H4zM13 5h7v6h-7zM13 14h7v5h-7z',
   dinamicas: 'M4 8.5h16v4H4zM5.5 12.5h13V20h-13zM12 8.5V20M12 8.5c-1.4-4.4-6-5-6-2.4 0 2 3 2.4 6 2.4s6-.4 6-2.4c0-2.6-4.6-2-6 2.4',
   ganancia: 'M4 19h16M7 19v-6M12 19V6M17 19v-9',
@@ -143,6 +145,19 @@ export function Pregunta({ titulo, dice, si, no = 'No, regresar', haz, cierra, p
   return <Hoja titulo={titulo} cierra={cierra} pie={(quita) => <><Boton tipo={'todo ' + (peligro ? 'peligro' : 'pri')} va={va} onClick={async () => { pon(true); mal(null); try { await haz(); quita() } catch (e) { mal(e.message); pon(false) } }}>{si}</Boton><Boton tipo="todo" onClick={quita}>{no}</Boton></>}>
     <p className="nota">{dice}</p>{children}{error && <p className="aviso mal" role="alert">{error}</p>}
   </Hoja>
+}
+
+// ── El decant: vidrio, bomba y tapa de Blender ─────────────────────────────────────────────────
+const ALTO = { 3: 1.74, 5: 2.43, 10: 4.12 }
+export function Decant({ color, ml, tam = ml, nombre = '' }) {
+  const c = colores(color)
+  return (
+    <span className="decant puesta" style={{ '--h': ALTO[tam] || ALTO[tam > 7 ? 10 : tam > 4 ? 5 : 3], '--ml': ml, '--k0': c['--k0'], '--k1': c['--k1'], '--k2': c['--k2'] }}>
+      <span className="d-agua"><span className="d-perfume" /></span><span className="d-vidrio" />
+      {nombre && <span className="d-etiqueta"><b style={{ '--l': Math.max(7, ...nombre.split(' ').map((x) => x.length), nombre.length / 2.2) }}>{nombre}</b><i>{tam} ml</i></span>}
+      <span className="d-bomba" /><span className="d-tapa" />
+    </span>
+  )
 }
 
 // ── El frasco con su nivel ────────────────────────────────────────────────────────────────────

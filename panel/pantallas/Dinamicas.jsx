@@ -1,10 +1,11 @@
-/* Dinámicas · lo que hace que la gente vuelva: códigos, raspadito, vaquitas y promociones. Y lo que piden y
+/* Dinámicas · lo que hace que la gente vuelva: la votación, códigos, raspadito y promociones. Y lo que piden y
    todavía no hay, que es la lista de qué conviene comprar. */
 import { useCallback, useState } from 'react'
 import { rpc } from '../base.js'
 import { usa, usaAccion, p$, hace, fecha, falta, plural, refresca } from '../datos.js'
-import { Boton, Campo, Carga, Chip, Error1, Gota, Hoja, Icono, Interruptor, Pesos, Pregunta, Vacio, copia, usaAviso } from '../piezas.jsx'
-import { Escribir, pagina } from '../escribir.jsx'
+import { tonos } from '../../compartido/color.js'
+import { Boton, Campo, Carga, Chip, Decant, Error1, Gota, Hoja, Icono, Interruptor, Pesos, Pregunta, Vacio, copia, usaAviso } from '../piezas.jsx'
+import { pagina } from '../escribir.jsx'
 import { usaDueno } from '../yo.js'
 
 const valeDe = (k) => (k.tipo === 'pct' ? `${k.valor} % menos` : k.tipo === 'pesos' ? `${p$(k.valor)} menos` : `Regala ${k.regalo}`)
@@ -23,6 +24,12 @@ export default function Dinamicas() {
     <div className="pantalla">
       <h1 className="titulo">Dinámicas</h1>
       <section className="pila">
+        <div className="fila parte"><h2 className="subtitulo">¿Cuál traemos?</h2><button type="button" className="liga" onClick={() => abre({ que: 'candidato', x: null })}>Agregar uno</button></div>
+        {v.traemos.length ? <ul className="tarjeta lista">{v.traemos.map((k) => <Candidato key={k.id} k={k} abre={abre} />)}</ul>
+          : <div className="tarjeta"><Vacio style={{ padding: 28 }}><p>Pon tres o cuatro perfumes que podrías comprar y tu gente vota en la página. Compras el que ya quieren, y al llegar te sale a quién avisarle.</p><Boton onClick={() => abre({ que: 'candidato', x: null })}>Poner el primero</Boton></Vacio></div>}
+      </section>
+
+      <section className="pila">
         <div className="fila parte"><h2 className="subtitulo">Códigos</h2><button type="button" className="liga" onClick={() => abre({ que: 'codigo', x: null })}>Crear uno</button></div>
         {v.codigos.length ? <ul className="tarjeta lista">{v.codigos.map((k) => { const fin = k.hasta && new Date(k.hasta) < new Date(); const lleno = k.usos_max && k.usados >= k.usos_max; return <li key={k.codigo}><button type="button" className="renglon" onClick={() => abre({ que: 'codigo', x: k })}><span className="crece" style={k.activo && !fin && !lleno ? undefined : { opacity: 0.55 }}><b style={{ letterSpacing: '0.03em' }}>{k.codigo}</b><span className="nota">{valeDe(k)}{k.minimo_centavos ? ` desde ${p$(k.minimo_centavos)}` : ''}{k.solo_primera ? ', primera compra' : ''}</span><span className="chico">{k.usados ? `${plural(k.usados, 'uso', 'usos')}${k.usos_max ? ` de ${k.usos_max}` : ''}, ${p$(k.vendido)} vendidos` : 'Nadie lo ha usado'}{fin ? '. Ya venció' : k.hasta ? `. Vence ${falta(k.hasta)}` : ''}</span></span><span className={'marca' + (k.activo && !fin && !lleno ? ' bien' : '')}>{fin ? 'Venció' : lleno ? 'Se terminó' : k.activo ? 'Sirve' : 'Apagado'}</span></button></li> })}</ul>
           : <div className="tarjeta"><Vacio style={{ padding: 28 }}><p>Un código sirve para saber qué publicación sí te trajo ventas. Crea uno distinto para cada una.</p><Boton onClick={() => abre({ que: 'codigo', x: null })}>Crear el primero</Boton></Vacio></div>}
@@ -33,12 +40,6 @@ export default function Dinamicas() {
         <div className="tarjeta dentro pila">{r ? <><div><b style={{ font: 'italic 500 25px/1.05 var(--serif)' }}>{r.titulo}</b><p className="nota" style={{ marginTop: 5 }}>{r.raspadas ? `${plural(r.raspadas, 'persona raspó', 'personas rasparon')}, ${r.canjeados} lo ${r.canjeados === 1 ? 'usó' : 'usaron'} y dejaron ${p$(r.vendido)}.` : 'Sale en la cajita, antes de pedir. Todavía nadie raspa.'}</p></div>
           <Premios l={r.premios} /><Boton onClick={() => abre({ que: 'raspadito', x: r })}>Cambiar los premios</Boton></>
           : <><p className="nota">Cuando alguien ya tiene algo en su cajita, deja su WhatsApp, raspa y su premio se pone solo en ese pedido. Si no compra ese día, te queda su número y él se queda con un premio que vence.</p><Boton onClick={() => abre({ que: 'raspadito', x: null })}>Armar uno</Boton></>}</div>
-      </section>
-
-      <section className="pila">
-        <div className="fila parte"><h2 className="subtitulo">Vaquitas</h2><button type="button" className="liga" onClick={() => abre({ que: 'vaquita', x: null })}>Abrir una</button></div>
-        {v.vaquitas.length === 0 && <div className="tarjeta dentro"><p className="nota">Entre varios apartan los mililitros de un perfume que todavía no tienes. Cuando se junta la meta lo compras ya vendido, sin arriesgar tu dinero.</p></div>}
-        {v.vaquitas.map((q) => <Vaquita key={q.id} q={q} abre={abre} />)}
       </section>
 
       <section className="pila">
@@ -53,8 +54,8 @@ export default function Dinamicas() {
       </section>
       {ve?.que === 'codigo' && <Codigo k={ve.x} cierra={() => abre(null)} />}
       {ve?.que === 'raspadito' && <Raspadito r={ve.x} cierra={() => abre(null)} />}
-      {ve?.que === 'vaquita' && <EditaVaquita q={ve.x} cierra={() => abre(null)} />}
-      {ve?.que === 'surtir' && <Surtir q={ve.x} cierra={() => abre(null)} />}
+      {ve?.que === 'candidato' && <EditaCandidato k={ve.x} cierra={() => abre(null)} />}
+      {ve?.que === 'llego' && <Llego k={ve.x} cierra={() => abre(null)} />}
       {ve?.que === 'promos' && <Promos p={v.promos} cierra={() => abre(null)} />}
     </div>
   )
@@ -106,43 +107,50 @@ function Raspadito({ r, cierra }) {
     </Hoja>
   )
 }
-const ESTADO = { borrador: 'Sin abrir', abierta: 'Juntando', junta: 'Ya se juntó', surtida: 'Surtida', cancelada: 'Cancelada' }
-function Vaquita({ q, abre }) {
-  const viva = q.estado === 'abierta' || q.estado === 'junta'
-  const [ve, pon] = useState(viva)
-  const [cancela, ponC] = useState(false)
-  const di = usaAviso()
-  const dueno = usaDueno()
+function Candidato({ k, abre }) {
+  const [ve, pon] = useState(false)
+  const lleno = k.votos >= k.meta
   return (
-    <article className="tarjeta dentro pila" style={viva ? undefined : { opacity: 0.75 }}>
-      <div className="fila parte"><span className="fila" style={{ gap: 9 }}><Gota c={q.color} /><b className="subtitulo">{q.nombre}</b></span><span className={'marca' + (q.estado === 'junta' ? ' bien' : viva ? ' oro' : '')}>{ESTADO[q.estado]}</span></div>
-      <div style={{ position: 'relative', height: 34, borderRadius: 99, background: 'var(--hundido)', boxShadow: 'inset 0 2px 5px rgb(0 0 0 / .6), 0 1px 0 var(--filo)', overflow: 'hidden' }} role="progressbar" aria-valuemin={0} aria-valuemax={q.meta_ml} aria-valuenow={q.van_ml} aria-label="Mililitros juntados"><i style={{ position: 'absolute', inset: 0, width: `${Math.min(100, (q.van_ml / q.meta_ml) * 100)}%`, background: `linear-gradient(180deg, ${q.color[0]}, ${q.color[1]})`, borderRadius: 99, transition: 'width .7s var(--sale)' }} /><span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontWeight: 600, fontVariantNumeric: 'tabular-nums', textShadow: '0 1px 4px rgb(0 0 0 / .8)' }}>{q.van_ml} de {q.meta_ml} ml</span></div>
-      <p className="nota">{plural(q.personas, 'persona', 'personas')}, a {p$(q.centavos_por_ml)} el ml. {viva ? (new Date(q.cierra_en) < new Date() ? 'Ya cerró.' : `Cierra ${falta(q.cierra_en)}.`) : ''}</p>
-      {ve && q.partes.length > 0 && <ul>{q.partes.map((t) => <li key={t.id} className="fila" style={{ padding: '6px 0' }}><span className="crece">{t.nombre}, {t.ml} ml<span className="chico" style={{ display: 'block' }}>{p$(t.ml * q.centavos_por_ml)}</span></span>{t.pedido_id ? <a className="liga" href={'#/pedidos/' + t.pedido_id}>Pedido {t.pedido_id}</a> : <><Escribir redondo tel={t.telefono} que="junta" x={{ nombre: t.nombre, perfume: q.nombre, ml: t.ml, total: p$(t.ml * q.centavos_por_ml) }} /><Boton tipo="redondo" aria-label={`Sacar a ${t.nombre}`} onClick={async () => { await rpc('quitar_de_vaquita', { p_parte: t.id }); refresca() }}><Icono n="cierra" /></Boton></>}</li>)}</ul>}
-      {!ve && q.partes.length > 0 && <button type="button" className="liga" style={{ justifySelf: 'start' }} onClick={() => pon(true)}>Ver quiénes entraron</button>}
-      {viva && <div className="chips">{dueno && q.van_ml > 0 && <Boton tipo={q.estado === 'junta' ? 'pri chica' : 'chica'} onClick={() => abre({ que: 'surtir', x: q })}>Ya lo compré, repartir</Boton>}<button type="button" className="chip" onClick={() => abre({ que: 'vaquita', x: q })}>Cambiarla</button><button type="button" className="chip mal" onClick={() => ponC(true)}>Cancelarla</button></div>}
-      {cancela && <Pregunta titulo="¿Cancelar la vaquita?" peligro si="Sí, cancelarla" cierra={() => ponC(false)} dice={q.personas ? `Se quita de tu página. Acuérdate de avisarle a ${plural(q.personas, 'persona', 'personas')} que ya había entrado.` : 'Se quita de tu página. Todavía no entra nadie.'} haz={async () => { await rpc('cancelar_vaquita', { p_id: q.id }); refresca(); di('Se canceló.') }} />}
-    </article>
+    <li>
+      <button type="button" className="voto" aria-expanded={ve} onClick={() => pon(!ve)} style={k.activo ? undefined : { opacity: 0.6 }}>
+        <Decant color={tonos(k.muestra)} ml={Math.max(0.3, Math.min(9.6, (k.votos / k.meta) * 9.6))} tam={5} />
+        <span className="crece"><b className="subtitulo">{k.nombre}</b><span className="nota" style={{ display: 'block' }}>{k.casa || 'Sin casa'}</span><span className="chips" style={{ marginTop: 6 }}><span className={'marca' + (k.llego_en ? ' bien' : lleno ? ' oro' : '')}>{k.llego_en ? 'Ya llegó' : !k.activo ? 'Fuera de la página' : lleno ? 'Se llenó' : `${k.votos} de ${k.meta}`}</span></span></span>
+        <span className="cifra" style={{ fontSize: 30 }}>{k.votos}</span>
+      </button>
+      {ve && <div className="pila" style={{ padding: '2px 16px 18px' }}>
+        {k.quienes.length ? <p className="nota">Lo quieren: {k.quienes.map((q) => q.nombre).join(', ')}.</p> : <p className="nota">Todavía nadie vota por este.</p>}
+        <div className="chips">{!k.llego_en && <Boton tipo={lleno ? 'pri chica' : 'chica'} onClick={() => abre({ que: 'llego', x: k })}>Ya llegó</Boton>}{!k.llego_en && <button type="button" className="chip" onClick={() => abre({ que: 'candidato', x: k })}>Cambiarlo</button>}</div>
+      </div>}
+    </li>
   )
 }
-function EditaVaquita({ q, cierra }) {
-  const c = usa('panel_catalogo')
+function EditaCandidato({ k, cierra }) {
   const di = usaAviso()
-  const [d, pon] = useState(q ? { ...q, dia: paraDia(q.cierra_en) } : { perfume_id: '', frasco_ml: 100, meta_ml: 80, centavos_por_ml: null, dia: paraDia(Date.now() + 12096e5) })
-  const [guarda, va, error] = usaAccion(useCallback(() => rpc('guardar_vaquita', { p: { id: q?.id ?? null, perfume_id: d.perfume_id, frasco_ml: Number(d.frasco_ml), meta_ml: Number(d.meta_ml), centavos_por_ml: d.centavos_por_ml, cierra_en: finDe(d.dia) } }), [d, q]))
+  const [d, pon] = useState(k ? { nombre: k.nombre, casa: k.casa, muestra: k.muestra, meta: String(k.meta), activo: k.activo } : { nombre: '', casa: '', muestra: '#d98a4b', meta: '20', activo: true })
+  const [guarda, va, error] = usaAccion(useCallback(() => rpc('guardar_candidato', { p: { id: k?.id ?? null, ...d, meta: Number(d.meta) || 20 } }), [d, k]))
   return (
-    <Hoja titulo={q ? 'Cambiar la vaquita' : 'Abrir una vaquita'} bajo="Compras el frasco hasta que ya está vendido." cierra={cierra} pie={(quita) => <>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} disabled={!d.perfume_id} onClick={async () => { if (await guarda()) { di('Ya está en tu página.'); quita() } }}>{q ? 'Guardar' : 'Abrirla'}</Boton></>}>
-      {!q && <Campo t="De qué perfume" value={d.perfume_id} onChange={(e) => pon({ ...d, perfume_id: e.target.value })} opciones={[['', 'Escoge uno'], ...(c.v || []).map((x) => [x.id, x.nombre])]} ayuda="Si es uno nuevo, primero agrégalo al catálogo." />}
-      <div className="dos"><Campo t="El frasco es de" unidad="ml" inputMode="numeric" value={d.frasco_ml} onChange={(e) => pon({ ...d, frasco_ml: e.target.value.replace(/\D/g, '') })} /><Campo t="La meta" unidad="ml" inputMode="numeric" value={d.meta_ml} onChange={(e) => pon({ ...d, meta_ml: e.target.value.replace(/\D/g, '') })} /></div>
-      <div className="dos"><Pesos t="Cada ml" valor={d.centavos_por_ml} cambia={(v) => pon({ ...d, centavos_por_ml: v })} disabled={q?.van_ml > 0} /><Campo t="Cierra el" type="date" value={d.dia} onChange={(e) => pon({ ...d, dia: e.target.value })} /></div>
-      {d.centavos_por_ml > 0 && Number(d.meta_ml) > 0 && <p className="aviso">Con la meta juntas {p$(d.centavos_por_ml * Number(d.meta_ml))}. Lo que sobre del frasco te queda para vender.</p>}
+    <Hoja titulo={k ? 'Cambiarlo' : 'Un perfume que podrías traer'} cierra={cierra} pie={(quita) => <>{error && <p className="aviso mal" role="alert">{error}</p>}<Boton tipo="pri todo" va={va} disabled={d.nombre.trim().length < 2} onClick={async () => { if (await guarda()) { di('Ya está en tu página.'); quita() } }}>{k ? 'Guardar' : 'Ponerlo a votación'}</Boton></>}>
+      <div className="fila" style={{ alignItems: 'flex-end', gap: 18 }}><span style={{ width: 52 }}><Decant color={tonos(d.muestra)} ml={5} tam={5} /></span><div className="pila crece"><Campo t="Cuál" placeholder="Khamrah" value={d.nombre} maxLength={80} onChange={(e) => pon({ ...d, nombre: e.target.value })} /><Campo t="De qué casa" placeholder="Lattafa" value={d.casa} maxLength={60} onChange={(e) => pon({ ...d, casa: e.target.value })} /></div></div>
+      <div className="dos"><Campo t="De qué color es" type="color" value={d.muestra} onChange={(e) => pon({ ...d, muestra: e.target.value })} style={{ padding: 6 }} /><Campo t="Se llena con" unidad="votos" inputMode="numeric" value={d.meta} onChange={(e) => pon({ ...d, meta: e.target.value.replace(/\D/g, '') })} /></div>
+      {k && <div className="fila parte"><span>Se ve en la página</span><Interruptor t="Se ve en la página" si={d.activo} cambia={(v) => pon({ ...d, activo: v })} /></div>}
+      {k && <button type="button" className="liga peligro" style={{ justifySelf: 'start' }} onClick={async () => { await rpc('quitar_candidato', { p_id: k.id }); refresca(); di('Se quitó.'); cierra() }}>Quitarlo de la votación</button>}
     </Hoja>
   )
 }
-function Surtir({ q, cierra }) {
-  const [c, pon] = useState(null)
+/** Llegó: se dice cuál es en el catálogo y quienes votaron pasan a la lista de a quién escribirle. */
+function Llego({ k, cierra }) {
+  const c = usa('panel_catalogo')
   const di = usaAviso()
-  return <Pregunta titulo="Repartir la vaquita" si="Abrir el frasco y repartir" cierra={cierra} dice={`Se abre el frasco de ${q.frasco_ml} ml de ${q.nombre} y a cada quien se le aparta lo suyo. Los pedidos salen en Por entregar.`} haz={async () => { const f = await rpc('surtir_vaquita', { p_id: q.id, p_costo: c || 0 }); refresca(); di(`Listo, se hicieron ${plural(f.length, 'pedido', 'pedidos')}.`, { boton: 'Verlos', alTocar: () => { location.hash = '#/pedidos' } }) }}><Pesos t="Cuánto te costó el frasco" valor={c} cambia={pon} /></Pregunta>
+  const [id, pon] = useState('')
+  const l = c.v || []
+  const suyo = id || l.find((x) => x.nombre.toLowerCase() === k.nombre.toLowerCase())?.id || ''
+  return (
+    <Pregunta titulo={`Ya llegó ${k.nombre}`} si={k.votos ? `Listo, avisarle a ${plural(k.votos, 'persona', 'personas')}` : 'Listo'} cierra={cierra} dice="Escoge con cuál quedó en tu catálogo. Si es nuevo, primero agrégalo ahí con su foto y sus precios."
+      haz={async () => { if (!suyo) throw new Error('Falta decir cuál es en tu catálogo.'); await rpc('llego_candidato', { p_id: k.id, p_perfume: suyo }); refresca(); di('Listo. En cuanto abras su frasco, en «Hoy» te sale a quién avisarle.') }}>
+      <Campo t="En tu catálogo es" value={suyo} onChange={(e) => pon(e.target.value)} opciones={[['', 'Escoge uno'], ...l.map((x) => [x.id, x.nombre])]} />
+      <a className="liga" href="#/catalogo" onClick={cierra} style={{ justifySelf: 'start' }}>Agregarlo al catálogo</a>
+    </Pregunta>
+  )
 }
 function Promos({ p, cierra }) {
   const [d, pon] = useState(p)

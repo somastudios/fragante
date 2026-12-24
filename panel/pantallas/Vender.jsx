@@ -1,10 +1,12 @@
-/* Vender en mostrador · tres toques: qué se lleva, cómo pagó y ya. El precio de cada tamaño está a la vista, así
-   que un toque agrega. Datos del cliente, solo si los quiere dar. Sin internet se guarda y entra después. */
-import { useDeferredValue, useMemo, useRef, useState } from 'react'
+/* Vender en mostrador · de dos maneras. Tocando: el frasco, el tamaño y cómo pagó. O diciéndolo: «yara 5 y hawas 10,
+   efectivo» escrito o dictado, y ya nada más se confirma. Datos del cliente, solo si los quiere dar. Sin internet se
+   guarda y entra después. */
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { cuenta } from '../../compartido/cuentas.js'
-import { rpc, lee, guarda } from '../base.js'
+import { entiende } from '../../compartido/entiende.js'
+import { rpc, lee, guarda, foto, traeFotos } from '../base.js'
 import { usa, usaRed, vende, p$, ml, nuevaLlave, refresca, une, cosas } from '../datos.js'
-import { Boton, Campo, Carga, Frasco, Gota, Hoja, Icono, Interruptor, Pesos, usaAviso } from '../piezas.jsx'
+import { Boton, Campo, Carga, Chip, Decant, Gota, Hoja, Icono, Interruptor, Pesos, usaAviso } from '../piezas.jsx'
 import { Escribir } from '../escribir.jsx'
 import { imprime } from '../etiquetas.jsx'
 
@@ -13,6 +15,25 @@ const limpio = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 const FORMAS = [['efectivo', 'Efectivo'], ['transferencia', 'Transferencia'], ['tarjeta', 'Tarjeta']]
 const EN = { efectivo: 'en efectivo', transferencia: 'por transferencia', tarjeta: 'con tarjeta', debe: 'a deber' }
 
+const Oido = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+/** Dictar: lo que va oyendo se escribe solo. Donde el celular no sabe, está el micrófono de su teclado. */
+function usaOido(alOir, alAcabar) {
+  const [oye, pon] = useState(false)
+  const r = useRef(null)
+  const f = useRef({})
+  f.current = { alOir, alAcabar }
+  useEffect(() => () => r.current?.abort(), [])
+  const toca = () => {
+    if (oye) return r.current?.stop()
+    const o = (r.current = new Oido())
+    Object.assign(o, { lang: 'es-MX', interimResults: true, continuous: false })
+    o.onresult = (e) => f.current.alOir([...e.results].map((x) => x[0].transcript).join(' '))
+    o.onend = () => { pon(false); f.current.alAcabar?.() }
+    o.onerror = () => pon(false)
+    try { o.start(); pon(true); navigator.vibrate?.(12) } catch { pon(false) }
+  }
+  return [oye, Oido ? toca : null]
+}
 export function Vender({ cierra }) {
   const c = usa('panel_catalogo')
   const d = usa('panel_dinamicas')
@@ -27,12 +48,20 @@ export function Vender({ cierra }) {
   const [va, ponVa] = useState(null)
   const [error, mal] = useState(null)
   const [hecha, ponH] = useState(null)
+  const [sel, ponSel] = useState(null) // el frasco que se tocó, para escoger tamaño
+  const [cual, ponCual] = useState({}) // cuando un nombre puede ser dos, cuál fue
+  const [oye, dicta] = usaOido(ponT)
+  const [, ya] = useState(0)
+  useEffect(() => { if (c.v) traeFotos(c.v.map((p) => p.foto)).then(() => ya((n) => n + 1)) }, [c.v])
 
+  const vivos = useMemo(() => (c.v || []).filter((p) => p.activo && (Object.keys(p.precios).length || p.completos.some((x) => x.activo))), [c.v])
+  // lo que se escribió es una venta completa si trae por lo menos un tamaño; si no, nada más está buscando
+  const dicho = useMemo(() => { const e = busca.length > 3 ? entiende(t, vivos) : null; return e?.partidas.some((x) => x.ml) || (e?.partidas.length > 1) ? e : null }, [busca, vivos])
   const lista = useMemo(() => {
     const r = lee(RECIENTES) || {}
-    return (c.v || []).filter((p) => p.activo && (Object.keys(p.precios).length || p.completos.some((x) => x.activo)) && (!busca || limpio(`${p.nombre} ${p.casa}`).includes(busca)))
+    return vivos.filter((p) => !busca || limpio(`${p.nombre} ${p.casa}`).includes(busca))
       .sort((a, b) => (Number(b.quedan) >= 3) - (Number(a.quedan) >= 3) || (r[b.id] || 0) - (r[a.id] || 0))
-  }, [c.v, busca])
+  }, [vivos, busca])
   const pr = d.v?.promos
   const promos = { regaloDesde: { monto: (pr?.regalo_desde_centavos ?? 1e9) / 100, regalo: pr?.regalo_desde }, dosDeDiez: { descuento: pr?.dos_de_diez_pct ?? 0 }, tresDeDiez: { regalo: pr?.tres_de_diez } }
   const k = d.v?.codigos.find((x) => x.activo && x.codigo === quien.codigo.trim().toUpperCase())
@@ -40,6 +69,18 @@ export function Vender({ cierra }) {
   const total = Math.max(0, n.total * 100 - (quien.rebaja || 0))
   const usados = (id) => l.filter((x) => x.id === id && !x.completo).reduce((s, x) => s + x.ml, 0)
 
+  const agrega = (p, x) => { mal(null); pon((v) => [...v, { id: p.id, nombre: p.nombre, color: p.color, ml: x, centavos: p.precios[x] }]); ponSel(null); navigator.vibrate?.(10) }
+  /** Lo dicho pasa a la cuenta, y si también dijo cómo le pagaron, ya nada más queda ese botón. */
+  const acepta = () => {
+    const nuevas = dicho.partidas.flatMap((x, i) => { const p = vivos.find((q) => q.id === (cual[i]?.id || x.id)); const tam = cual[i]?.ml || x.ml; return p?.precios[tam] ? Array.from({ length: x.cuantos }, () => ({ id: p.id, nombre: p.nombre, color: p.color, ml: tam, centavos: p.precios[tam] })) : [] })
+    pon((v) => [...v, ...nuevas])
+    if (dicho.nombre || dicho.telefono) { ponQ((q) => ({ ...q, nombre: dicho.nombre || q.nombre, telefono: dicho.telefono || q.telefono })); abre(true) }
+    ponForma(dicho.forma)
+    ponT('')
+    ponCual({})
+    navigator.vibrate?.(16)
+  }
+  const [dijo, ponForma] = useState(null)
   const cobra = async (forma) => {
     if (va) return
     ponVa(forma)
@@ -56,11 +97,11 @@ export function Vender({ cierra }) {
     } catch (e) { mal(e.message) }
     ponVa(null)
   }
-  const otra = () => { llave.current = nuevaLlave(); pon([]); ponQ({ nombre: '', telefono: '', avisos: true, codigo: '', rebaja: 0 }); ponT(''); abre(false); ponH(null); mal(null) }
+  const otra = () => { ponForma(null); llave.current = nuevaLlave(); pon([]); ponQ({ nombre: '', telefono: '', avisos: true, codigo: '', rebaja: 0 }); ponT(''); abre(false); ponH(null); mal(null) }
 
   if (hecha) return <Hecha h={hecha} otra={otra} cierra={cierra} di={di} />
   return (
-    <Hoja titulo="¿Qué se lleva?" llena cierra={cierra} pie={l.length > 0 && <>
+    <Hoja titulo="¿Qué se lleva?" llena cierra={cierra} pie={sel ? <Tamanos p={sel} quedan={Number(sel.quedan) - usados(sel.id)} agrega={agrega} otro={(x) => { pon((v) => [...v, x]); ponSel(null) }} no={() => ponSel(null)} /> : !dicho && l.length > 0 && <>
       {error && <p className="aviso mal" role="alert">{error}</p>}
       <div className="chips corre" style={{ margin: '0 -20px', padding: '0 20px 2px' }}>{l.map((x, i) => <button key={i} type="button" className="chip" aria-label={`Quitar ${x.nombre}, ${x.ml} ml`} onClick={() => pon(l.filter((_, j) => j !== i))}><Gota c={x.color} />{x.nombre}, {x.ml} ml<Icono n="cierra" /></button>)}</div>
       <div className="fila parte"><span>{n.descuento + n.porCodigo > 0 && <span className="chico" style={{ display: 'block' }}>Con {p$((n.descuento + n.porCodigo) * 100)} de descuento</span>}{n.regalos.length > 0 && <span className="chico oro" style={{ display: 'block' }}>De regalo: {une(n.regalos)}</span>}<b className="cifra" style={{ fontSize: 34 }}>{p$(total)}</b></span>
@@ -71,36 +112,63 @@ export function Vender({ cierra }) {
         <div className="dos"><Campo t="Código" autoCapitalize="characters" autoComplete="off" value={quien.codigo} error={quien.codigo.length > 3 && d.v && !k && !quien.codigo.toUpperCase().startsWith('RASPA') ? 'No está en tus códigos.' : null} onChange={(e) => ponQ({ ...quien, codigo: e.target.value })} /><Pesos t="Rebaja" valor={quien.rebaja || null} cambia={(v) => ponQ({ ...quien, rebaja: v || 0 })} /></div>
       </div>}
       <p className="etiq" style={{ textAlign: 'center' }}>¿Cómo te pagó?</p>
-      <div className="tres">{FORMAS.map(([f, x]) => <Boton key={f} tipo={f === 'efectivo' ? 'pri' : ''} va={va === f} disabled={!!va && va !== f} onClick={() => cobra(f)} style={{ padding: '12px 6px', fontSize: 15.5 }}>{x}</Boton>)}</div>
+      <div className="tres">{FORMAS.map(([f, x]) => <Boton key={f} tipo={f === (dijo || 'efectivo') ? 'pri' : ''} va={va === f} disabled={!!va && va !== f} onClick={() => cobra(f)} style={{ padding: '12px 6px', fontSize: 15.5 }}>{x}</Boton>)}</div>
       {quien.nombre && quien.telefono && <button type="button" className="liga" onClick={() => cobra('debe')}>Que quede a deber</button>}
     </>}>
-      <input className="entrada" type="search" placeholder="Busca un perfume" aria-label="Buscar un perfume" value={t} onChange={(e) => ponT(e.target.value)} />
-      {!c.v ? <Carga n={5} alto={64} /> : lista.length === 0 ? <p className="nota">No hay ninguno con ese nombre en tu catálogo.</p> : (
-        <ul style={{ margin: '0 -8px' }}>{lista.map((p) => {
+      <div className={'dile' + (oye ? ' oye' : '')}>
+        <input className="entrada" type="search" placeholder={oye ? 'Te escucho…' : 'Busca, o dime: yara 5 y hawas 10, efectivo'} aria-label="Busca un perfume o escribe la venta" value={t} enterKeyHint="done" onChange={(e) => ponT(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && dicho && acepta()} />
+        {dicta && <button type="button" className="oido" aria-label={oye ? 'Dejar de escuchar' : 'Dictar la venta'} aria-pressed={oye} onClick={dicta}><Icono n="mic" /></button>}
+      </div>
+      {!c.v ? <Carga n={5} alto={64} /> : dicho ? <Dicho d={dicho} vivos={vivos} cual={cual} ponCual={ponCual} acepta={acepta} /> : lista.length === 0 ? <p className="nota">No hay ninguno con ese nombre en tu catálogo.</p> : (
+        <ul className="anaquel">{lista.map((p) => {
           const quedan = Number(p.quedan) - usados(p.id)
+          const n = l.filter((x) => x.id === p.id).length
+          const u = foto(p.foto, true)
           return (
-            <li key={p.id} style={{ display: 'grid', gridTemplateColumns: '34px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '9px 8px', borderBottom: '1px solid var(--linea)' }}>
-              <Frasco chico color={p.color} quedan={quedan} capacidad={100} />
-              <span><b style={{ fontWeight: 600, lineHeight: 1.15, display: 'block' }}>{p.nombre}</b><span className="chico">{quedan < 3 ? 'Se acabó' : `Quedan ${ml(quedan)} ml`}</span></span>
-              <span className="fila" style={{ gap: 6 }}>
-                {[3, 5, 10].filter((x) => p.precios[x]).map((x) => <button key={x} type="button" className="chip" disabled={quedan < x} aria-label={`Agregar ${p.nombre} de ${x} ml, ${p$(p.precios[x])}`} style={{ display: 'grid', gap: 0, padding: '5px 9px', minWidth: 54, minHeight: 48, justifyItems: 'center', lineHeight: 1.1, borderRadius: 16, opacity: quedan < x ? 0.35 : 1 }} onClick={() => { mal(null); navigator.vibrate?.(12); pon([...l, { id: p.id, nombre: p.nombre, color: p.color, ml: x, centavos: p.precios[x] }]) }}><b style={{ fontWeight: 650 }}>{x} ml</b><span className="chico" style={{ fontSize: 13 }}>{p$(p.precios[x])}</span></button>)}
-                {busca && p.completos.filter((x) => x.activo && x.existencias !== 0).map((x) => <button key={'c' + x.id} type="button" className="chip" aria-label={`Agregar frasco completo de ${p.nombre}, ${p$(x.centavos)}`} style={{ display: 'grid', gap: 0, padding: '5px 9px', minHeight: 48, justifyItems: 'center', lineHeight: 1.1, borderRadius: 16 }} onClick={() => pon([...l, { id: p.id, completo: x.id, nombre: p.nombre, color: p.color, ml: x.ml, centavos: x.centavos }])}><b style={{ fontWeight: 650 }}>{x.ml} ml</b><span className="chico" style={{ fontSize: 13 }}>{p$(x.centavos)}</span></button>)}
-              </span>
-            </li>)
+            <li key={p.id}><button type="button" aria-pressed={sel?.id === p.id} className={quedan < 3 ? 'acabo' : ''} onClick={() => { mal(null); ponSel(sel?.id === p.id ? null : p) }}>
+              <span className="a-foto">{u ? <img src={u} alt="" loading="lazy" decoding="async" /> : <Gota c={p.color} />}{n > 0 && <b className="globo">{n}</b>}</span>
+              <b>{p.nombre}</b><small>{quedan < 3 ? 'Se acabó' : `${ml(quedan)} ml`}</small>
+            </button></li>)
         })}</ul>
       )}
       {!red && <p className="aviso">No hay conexión. La venta se guarda en este celular y entra sola cuando vuelva.</p>}
     </Hoja>
   )
 }
+/** Los tres tamaños, grandes y al alcance del pulgar. */
+function Tamanos({ p, quedan, agrega, otro, no }) {
+  return <>
+    <div className="fila parte"><b className="subtitulo">{p.nombre}</b><button type="button" className="liga" onClick={no}>Regresar</button></div>
+    <div className="tres tamanos">{[3, 5, 10].filter((x) => p.precios[x]).map((x) => <button key={x} type="button" disabled={quedan < x} onClick={() => agrega(p, x)} aria-label={`Agregar ${x} ml, ${p$(p.precios[x])}`}><Decant color={p.color} ml={x} nombre={p.nombre} /><b>{x} ml</b><span>{p$(p.precios[x])}</span></button>)}</div>
+    {p.completos.filter((x) => x.activo && x.existencias !== 0).map((x) => <button key={x.id} type="button" className="liga" onClick={() => otro({ id: p.id, completo: x.id, nombre: p.nombre, color: p.color, ml: x.ml, centavos: x.centavos })}>El frasco completo de {x.ml} ml, {p$(x.centavos)}</button>)}
+  </>
+}
+/** Lo que se entendió de la frase. Lo que quedó en duda se pregunta aquí mismo, con un toque. */
+function Dicho({ d, vivos, cual, ponCual, acepta }) {
+  const l = d.partidas.map((x, i) => ({ ...x, p: vivos.find((q) => q.id === (cual[i]?.id || x.id)), tam: cual[i]?.ml || x.ml }))
+  const falta = l.some((x) => !x.tam || !x.p?.precios[x.tam])
+  const suma = l.reduce((s, x) => s + (x.p?.precios[x.tam] || 0) * x.cuantos, 0)
+  const pone = (i, y) => ponCual({ ...cual, [i]: { ...cual[i], ...y } })
+  return (
+    <section className="tarjeta dentro pila dicho" aria-live="polite">
+      <ul className="pila">{l.map((x, i) => (
+        <li key={i}>
+          <div className="fila parte"><span className="fila" style={{ gap: 10 }}><Gota c={x.p?.color} /><b className="subtitulo">{x.cuantos > 1 ? `${x.cuantos} de ` : ''}{x.p?.nombre}{x.tam ? `, ${x.tam} ml` : ''}</b></span>{x.tam && x.p?.precios[x.tam] ? <span className="cifra">{p$(x.p.precios[x.tam] * x.cuantos)}</span> : null}</div>
+          {x.opciones && <div className="chips" role="group" aria-label="¿Cuál de estos?" style={{ marginTop: 8 }}>{x.opciones.map((id) => <Chip key={id} si={x.p?.id === id} onClick={() => pone(i, { id })}>{vivos.find((q) => q.id === id)?.nombre}</Chip>)}</div>}
+          {!x.ml && <div className="chips" role="group" aria-label="¿De cuántos mililitros?" style={{ marginTop: 8 }}>{[3, 5, 10].filter((m) => x.p?.precios[m]).map((m) => <Chip key={m} si={x.tam === m} onClick={() => pone(i, { ml: m })}>{m} ml</Chip>)}</div>}
+        </li>))}</ul>
+      {(d.nombre || d.telefono) && <p className="nota">Para {[d.nombre, d.telefono].filter(Boolean).join(', ')}.</p>}
+      <Boton tipo="pri todo grande" disabled={falta} onClick={acepta}>{falta ? 'Falta el tamaño' : `Eso es, ${p$(suma)}${d.forma ? ' ' + EN[d.forma] : ''}`}</Boton>
+    </section>
+  )
+}
 function Hecha({ h, otra, cierra, di }) {
   const u = usa('panel_pedido', { p_folio: h.folio || 0 }, !!h.folio)
   const p = u.v
-  const x = h.l[0]
   return (
     <Hoja titulo={h.guardada ? 'Venta guardada' : 'Vendido'} cierra={cierra} pie={<Boton tipo="pri todo" onClick={otra}>Otra venta</Boton>}>
       <div style={{ display: 'grid', justifyItems: 'center', gap: 12, padding: '10px 0 4px', textAlign: 'center' }}>
-        <div style={{ width: 92, animation: 'brota 0.6s var(--pesa)' }}><Frasco color={x.color} quedan={x.ml} capacidad={10} /></div>
+        <div className="t-frascos">{h.l.slice(0, 5).map((y, i) => <Decant key={i} color={y.color} ml={Math.min(10, y.ml)} nombre={y.nombre} />)}</div>
         <b className="cifra" style={{ fontSize: 46 }}>{p$(h.total)}</b>
         <p className="nota">{h.guardada ? 'Se quedó en este celular. Entrará sola cuando vuelva el internet.' : `${EN[h.forma][0].toUpperCase()}${EN[h.forma].slice(1)}. ${une(cosas(h.l))}.`}</p>
         {h.regalos?.length > 0 && <p className="aviso">Dale de regalo: {une(h.regalos)}.</p>}

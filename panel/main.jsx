@@ -7,6 +7,7 @@ import { SIMULADO, simulador, haySesion, alCambiarSesion, rpc, sale } from './ba
 import { late, usaPulso, usaRed, usaCola, mandaCola, olvida, refresca, plural } from './datos.js'
 import { Boton, ConAvisos, Frasco, Icono, usaAviso, Vacio } from './piezas.jsx'
 import { Entrar } from './pantallas/Entrar.jsx'
+import Hoy from './pantallas/Hoy.jsx'
 import { Pedidos } from './pantallas/Pedidos.jsx'
 import { Vender } from './pantallas/Vender.jsx'
 import { Yo } from './yo.js'
@@ -21,7 +22,7 @@ const Ajustes = lazy(() => import('./pantallas/Ajustes.jsx'))
 const Primeros = lazy(() => import('./pantallas/Primeros.jsx'))
 
 const SECCIONES = [
-  ['pedidos', 'Pedidos', 'pedidos', Pedidos], ['frascos', 'Frascos', 'frascos', Frascos], ['clientes', 'Clientes', 'clientes', Clientes], ['catalogo', 'Catálogo', 'catalogo', Catalogo],
+  ['hoy', 'Hoy', 'hoy', Hoy], ['pedidos', 'Pedidos', 'pedidos', Pedidos], ['frascos', 'Frascos', 'frascos', Frascos], ['clientes', 'Clientes', 'clientes', Clientes], ['catalogo', 'Catálogo', 'catalogo', Catalogo],
   ['dinamicas', 'Dinámicas', 'dinamicas', Dinamicas], ['ganancia', 'Ganancia', 'ganancia', Ganancia, 'dueno'], ['cobros', 'Cobros', 'cobros', Cobros, 'dueno'], ['ajustes', 'Ajustes', 'ajustes', Ajustes],
 ]
 const ruta = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
@@ -39,11 +40,11 @@ function Mas({ yo }) {
     </div>
   )
 }
-const QUE = { catalogo: 'Perfumes, fotos, precios y colores', dinamicas: 'Códigos, raspadito, vaquitas y promociones', ganancia: 'Qué frasco ya se pagó y cuál volver a comprar', cobros: 'Cómo te pagan', ajustes: 'WhatsApp, entregas, textos y equipo' }
+const QUE = { clientes: 'Quiénes son, qué les gusta y qué han comprado', catalogo: 'Perfumes, fotos, precios y colores', dinamicas: 'Votación, códigos, raspadito y promociones', ganancia: 'Qué frasco ya se pagó y cuál volver a comprar', cobros: 'Cómo te pagan', ajustes: 'WhatsApp, entregas, textos y equipo' }
 
 function Armazon({ yo }) {
   const r = usaRuta() || ruta()
-  const donde = r[0] || 'pedidos'
+  const donde = r[0] || 'hoy'
   const pulso = usaPulso()
   const red = usaRed()
   const cola = usaCola()
@@ -51,7 +52,7 @@ function Armazon({ yo }) {
   const [vende, abre] = useState(null)
   const suena = useRef(null)
   useEffect(() => late((p) => {
-    di(p.por_confirmar === 1 ? 'Entró un pedido.' : `Entró un pedido, tienes ${p.por_confirmar} por confirmar.`, { boton: 'Verlo', alTocar: () => { location.hash = '#/pedidos' } })
+    di(p.por_confirmar === 1 ? 'Entró un pedido.' : `Entró un pedido, tienes ${p.por_confirmar} por confirmar.`, { boton: 'Verlo', alTocar: () => { location.hash = '#/hoy' } })
     navigator.vibrate?.([40, 60, 40])
   }), [])
   useEffect(() => {
@@ -69,9 +70,9 @@ function Armazon({ yo }) {
     if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {})
   }, [pulso?.por_confirmar])
   const visibles = SECCIONES.filter((s) => !s[4] || yo.rol === s[4])
-  const S = visibles.find((s) => s[0] === donde)?.[3] || (donde === 'mas' ? Mas : donde === 'primeros' ? Primeros : Pedidos)
-  const globo = (k) => (k === 'pedidos' && pulso?.por_confirmar ? <b className="globo"><span className="solo-voz">Por confirmar: </span>{pulso.por_confirmar}</b> : null)
-  const enBarra = ['pedidos', 'frascos', 'clientes']
+  const S = visibles.find((s) => s[0] === donde)?.[3] || (donde === 'mas' ? Mas : donde === 'primeros' ? Primeros : Hoy)
+  const globo = (k) => (k === 'hoy' && pulso?.por_confirmar ? <b className="globo"><span className="solo-voz">Por confirmar: </span>{pulso.por_confirmar}</b> : null)
+  const enBarra = ['hoy', 'pedidos', 'frascos']
   return (
     <Yo value={yo}>
       <div className="app">
@@ -79,7 +80,7 @@ function Armazon({ yo }) {
         {!red && <div className="practica sin-red" role="status">No hay conexión. Puedes vender en mostrador, se guardará cuando vuelva.</div>}
         {red && cola.length > 0 && <div className="practica" role="status">Guardando {plural(cola.length, 'venta', 'ventas')}…</div>}
         <nav className="lado" aria-label="Secciones">
-          <a className="logo" href="#/pedidos" aria-label="Fragante" dangerouslySetInnerHTML={{ __html: logo }} />
+          <a className="logo" href="#/hoy" aria-label="Fragante" dangerouslySetInnerHTML={{ __html: logo }} />
           <Boton tipo="pri" icono="vender" onClick={() => abre({})}>Vender</Boton>
           {visibles.map(([k, t, i]) => <a key={k} href={'#/' + k} aria-current={donde === k ? 'page' : undefined}><Icono n={i} />{t}{globo(k)}</a>)}
           <span className="crece" />
@@ -91,7 +92,7 @@ function Armazon({ yo }) {
           <ul>
             {visibles.filter((s) => enBarra.includes(s[0])).slice(0, 2).map(([k, t, i]) => <li key={k}><a href={'#/' + k} aria-current={donde === k ? 'page' : undefined}><Icono n={i} />{t}{globo(k)}</a></li>)}
             <li><button type="button" className="vende" aria-label="Vender" onClick={() => abre({})}><Icono n="vender" /></button><span aria-hidden="true">Vender</span></li>
-            <li><a href="#/clientes" aria-current={donde === 'clientes' ? 'page' : undefined}><Icono n="clientes" />Clientes</a></li>
+            <li><a href="#/frascos" aria-current={donde === 'frascos' ? 'page' : undefined}><Icono n="frascos" />Frascos</a></li>
             <li><a href="#/mas" aria-current={!enBarra.includes(donde) ? 'page' : undefined}><Icono n="mas" />Más</a></li>
           </ul>
         </nav>
