@@ -77,6 +77,7 @@ header nav { display: flex; align-items: center; gap: 2px; margin-right: -4px; }
 /* ── Botones: se presionan como un atomizador y rocían por su boquilla ── */
 .boton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 11px 58px 13px 26px; border: 0; border-radius: 15px 15px 12px 12px; background: linear-gradient(#e8604a, #cf402d 28%, #c63923); color: #fff8ec; font-weight: 600; font-size: 18px; line-height: 1.15; text-decoration: none; text-align: center; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.42), 0 5px 0 var(--coral-2), 0 16px 20px -10px rgb(28 34 87 / 0.65); transition: transform 0.12s var(--salida), box-shadow 0.12s var(--salida); user-select: none; -webkit-user-select: none; }
 .boton::after { content: ''; position: absolute; right: 17px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: radial-gradient(circle, #1a1210 0 2.4px, #0000 3px), conic-gradient(from 210deg, #7d5420, #fff1c4 18%, #b98238 34%, #8a5d24 52%, #f0cf8c 72%, #7d5420); box-shadow: 0 1px 2px rgb(80 20 8 / 0.6); }
+.etiqueta .boton, .c-sirve .boton { padding-inline: 58px; }
 .boton:active { transform: translateY(5px); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.3), 0 0 0 var(--coral-2), 0 4px 8px -4px rgb(28 34 87 / 0.6); }
 .boton:disabled { opacity: 0.5; }
 .boton.va { pointer-events: none; }
@@ -298,32 +299,39 @@ footer .liga { min-height: 44px; font-size: inherit; font-weight: inherit; }
 .c-oler b { font-weight: 600; text-decoration: underline; text-underline-offset: 0.24em; text-decoration-thickness: 1.5px; }
 .c-oler .bomba { width: 50px; }
 .c-oler:active .bomba i:first-child, .c-oler.ya .bomba i:first-child { transform: translateY(13%); }
-.c-mesa { position: relative; flex: 1 1 0; min-height: 190px; margin: 6px 0 14px; }
-.c-foto { position: absolute; left: 0; bottom: 0; width: 60%; height: 100%; display: grid; grid-template: 100% / 100%; place-items: end center; }
+.c-mesa { --w: clamp(48px, min(17vw, 9.4svh), 86px); --der: 7%; position: relative; flex: 1 1 0; min-height: 190px; margin: 6px 0 14px; }
+.c-foto { position: absolute; left: 0; bottom: 0; width: 56%; height: 100%; display: grid; grid-template: 100% / 100%; place-items: end center; }
 .c-foto img { width: auto; max-width: 100%; height: calc(var(--mm) * 100%); object-fit: contain; object-position: 50% 100%; }
 .vivo .c-foto img { opacity: 0; } /* lo pinta el lienzo, para que se moje de verdad */
-.c-vial { position: absolute; right: 7%; bottom: 0; width: clamp(48px, min(17vw, 9.4svh), 86px); }
+.c-vial { position: absolute; right: var(--der); bottom: 0; width: var(--w); }
 .c-vial .decant { width: 100%; }
-.c-cuenta { position: absolute; right: calc(7% + clamp(48px, min(17vw, 9.4svh), 86px) + 14px); bottom: 210px; padding: 6px 12px 8px; border-radius: 4px; background: var(--marfil); color: var(--tinta); line-height: 1.1; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.3s var(--pesa); box-shadow: 0 10px 18px -8px rgb(16 4 20 / 0.7); }
-.c-cuenta.ver { opacity: 1; transform: none; }
+/* la regla del vidrio: cada tamaño está a la altura a la que llega. 0.14 es el fondo y 0.339 lo que sube cada mililitro */
+.escala { position: absolute; right: calc(var(--der) + var(--w) + 7px); bottom: 0; }
+.escala button { position: absolute; right: 0; bottom: calc(var(--w) * (0.14 + var(--m) * 0.339)); translate: 0 50%; min-width: 54px; padding: 3px 9px 4px; border: 0; border-radius: 9px; background: linear-gradient(#fffaf0, #f3e5cc); color: var(--tinta); line-height: 1.03; text-align: right; white-space: nowrap; box-shadow: inset 0 1px 0 #fff, 0 3px 0 #c9ae88, 0 10px 14px -8px rgb(16 4 20 / 0.7); transition: transform 0.12s var(--salida), box-shadow 0.12s var(--salida), background-color 0.2s, color 0.15s; }
+.escala button::before { content: ''; position: absolute; inset: -5px -8px -5px -8px; } /* el dedo es más grueso que la etiqueta */
+.escala button::after { content: ''; position: absolute; left: 100%; top: 50%; width: calc(9px + var(--w) * 0.3); height: 2px; margin-top: -1px; background: linear-gradient(90deg, #fffaf0 60%, rgb(255 250 240 / 0.35)); box-shadow: 0 1px 1px rgb(16 4 20 / 0.45); }
+.escala button b { display: block; font-weight: 600; font-size: 17px; }
+.escala button span { font-size: 15px; }
+.escala button:active { transform: translateY(3px); box-shadow: inset 0 1px 0 #fff, 0 0 0 #c9ae88; }
+.escala button:disabled { opacity: 0.45; }
+.escala button.va { opacity: 1; background: linear-gradient(var(--c0), color-mix(in oklab, var(--c0) 72%, var(--c1))); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 3px 0 color-mix(in oklab, var(--c1) 70%, #000), 0 10px 14px -8px rgb(16 4 20 / 0.7); }
+/* al servir nada más quedan las rayitas, y el precio sube junto con el nivel */
+.sirviendo .escala button { background: none; box-shadow: none; color: transparent; }
+.sirviendo .escala button.paso::after { animation: pasa-raya 0.5s; }
+@keyframes pasa-raya { 0% { transform: scaleY(5); background: var(--c0); } }
+.c-cuenta { position: absolute; right: calc(var(--der) + var(--w) + 16px); bottom: calc(var(--w) * 0.14); padding: 5px 12px 7px; border-radius: 9px; background: var(--marfil); color: var(--tinta); line-height: 1.1; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transform: translateY(calc(50% - var(--w) * var(--ml, 0) * 0.339)); transition: opacity 0.2s; box-shadow: 0 10px 18px -8px rgb(16 4 20 / 0.7); }
+.c-cuenta::after { content: ''; position: absolute; left: 100%; top: 50%; border: 7px solid transparent; border-left-color: var(--marfil); margin-top: -7px; }
+.c-cuenta.ver { opacity: 1; }
 .c-cuenta b { display: block; font-weight: 600; font-size: 25px; }
 .c-cuenta span { font-size: 16px; }
-.escala { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-.escala button { min-height: 58px; padding: 5px 4px 7px; border: 0; border-radius: 12px; background: linear-gradient(#fffaf0, #f3e5cc); color: var(--tinta); line-height: 1.15; box-shadow: inset 0 1px 0 #fff, 0 4px 0 #c9ae88, 0 12px 16px -8px rgb(16 4 20 / 0.6); transition: transform 0.12s var(--salida), box-shadow 0.12s var(--salida), background-color 0.2s; }
-.escala button b { display: block; font-weight: 600; font-size: 20px; }
-.escala button span { font-size: 16px; }
-.escala button:active { transform: translateY(4px); box-shadow: inset 0 1px 0 #fff, 0 0 0 #c9ae88; }
-.escala button:disabled { opacity: 0.45; }
-.escala button.paso, .escala button.va { background: linear-gradient(var(--c0), color-mix(in oklab, var(--c0) 72%, var(--c1))); }
-.escala button.va { opacity: 1; }
-.sirve { width: 100%; min-height: 64px; overflow: hidden; touch-action: none; -webkit-touch-callout: none; padding-inline: 26px 58px; }
+.sirve { width: 100%; min-height: 64px; overflow: hidden; touch-action: none; -webkit-touch-callout: none; }
 .sirve i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--c0), #ffe9b8); transform-origin: 0 50%; transform: translateX(calc(var(--v, 0) * 1% - 100%)); }
 .sirve span { position: relative; font-size: 20px; }
 .va-llenando span { color: #2a0c1c; }
 .va-llenando { transform: translateY(5px); box-shadow: inset 0 3px 7px rgb(90 16 8 / 0.5), 0 0 0 var(--coral-2); }
 .listo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 22px; align-items: center; min-height: 64px; }
 .listo .liga { padding: 0 6px; }
-.c-dice { min-height: 46px; margin-top: 13px; font-size: 16px; line-height: 1.32; text-wrap: balance; }
+.c-dice { min-height: 48px; display: grid; align-content: end; margin-bottom: 12px; font-size: 17px; line-height: 1.32; text-wrap: balance; }
 .c-mas { position: relative; padding: 26px var(--margen) calc(40px + env(safe-area-inset-bottom, 0px)); }
 .c-mas .etiqueta { max-width: 560px; margin: 0 auto; }
 .c-mas h3 { font-size: 40px; margin-bottom: 6px; }
@@ -424,8 +432,7 @@ header, .portada { transition: opacity 0.9s; }
   .c-quien { grid-area: 1 / 1; padding-left: 44px; max-width: 46vw; }
   .c-mesa { grid-area: 2 / 1; margin: 0; }
   .c-foto { width: 58%; left: 16%; height: 118%; }
-  .c-vial { right: 8%; width: clamp(60px, 9.5svh, 98px); }
-  .c-cuenta { right: calc(8% + clamp(60px, 9.5svh, 98px) + 18px); }
+  .c-mesa { --w: clamp(60px, 9.5svh, 98px); --der: 8%; }
   .c-sirve { grid-area: 1 / 2 / 3 / 3; align-self: end; }
   .c-huele { padding-bottom: 8svh; }
 }

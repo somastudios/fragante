@@ -36,13 +36,14 @@ function arma() {
     el('div', { clase: 'c-frente' },
       (q.regresa = boton({ clase: 'c-regresa', 'aria-label': 'Regresar a todos los perfumes', onclick: () => cierra() }, '‹')),
       el('div', { clase: 'c-quien' }, (q.nombre = el('h2', { id: 'c-nombre', tabindex: '-1' })), (q.de = el('p', {})), (q.oler = boton({ clase: 'c-oler', onclick: () => huele() }, el('span', { clase: 'bomba', 'aria-hidden': 'true' }, el('i'), el('i')), el('b', {}, '¿A qué huele?')))),
-      (q.mesa = el('div', { clase: 'c-mesa' }, (q.foto = el('div', { clase: 'c-foto' })), (q.vial = el('div', { clase: 'c-vial' })))),
+      (q.mesa = el('div', { clase: 'c-mesa' }, (q.foto = el('div', { clase: 'c-foto' })), (q.vial = el('div', { clase: 'c-vial' })),
+        // los tamaños van marcados en el vidrio, a la altura a la que de verdad llegan
+        (q.escala = el('div', { clase: 'escala', role: 'group' }, TAMAÑOS.map((t) => boton({ 'data-ml': t, estilo: `--m:${t}`, onclick: () => empieza(t) }, el('b', {}, `${t} ml`), el('span'))))),
+        (q.cuenta = el('p', { clase: 'c-cuenta', 'aria-hidden': 'true' }, el('b'), el('span'))))),
       el('div', { clase: 'c-sirve' },
-        (q.cuenta = el('p', { clase: 'c-cuenta', 'aria-hidden': 'true' }, el('b'), el('span'))),
-        (q.escala = el('div', { clase: 'escala', role: 'group' }, TAMAÑOS.map((t) => boton({ 'data-ml': t, onclick: () => empieza(t) }, el('b', {}, `${t} ml`), el('span'))))),
+        (q.dice = el('p', { clase: 'c-dice' })),
         (q.sirve = boton({ clase: 'boton sirve' }, el('i'), el('span', {}, 'Mantén para servir'))),
-        (q.listo = el('div', { clase: 'listo', hidden: true }, (q.guarda = boton({ clase: 'boton' }, 'Guardar en cajita')), (q.vacia = boton({ clase: 'liga' }, 'Vaciar')))),
-        (q.dice = el('p', { clase: 'c-dice' })))),
+        (q.listo = el('div', { clase: 'listo', hidden: true }, (q.guarda = boton({ clase: 'boton' }, 'Guardar en cajita')), (q.vacia = boton({ clase: 'liga' }, 'Vaciar')))))),
     (q.mas = el('div', { clase: 'c-mas' })))
   piezas = q
   // mantener el botón: con el dedo, el ratón o la barra espaciadora
@@ -84,10 +85,11 @@ function enGota(r) {
 }
 /** Dónde cae parado en el cuarto. */
 function enMesa() {
-  const r = $('.c-foto img', caja)?.getBoundingClientRect()
-  if (!r?.width) return null
-  const k = Math.min(r.width / P.foto.w, r.height / P.foto.h)
-  return { x: r.left + r.width / 2, y: r.bottom - (P.foto.h * k) / 2, h: P.foto.h * k }
+  const img = $('.c-foto img', caja)
+  if (!img?.offsetWidth) return null
+  const r = lugarDe(img)
+  const k = Math.min(r.w / P.foto.w, r.h / P.foto.h)
+  return { x: r.x + r.w / 2, y: r.y + r.h - caja.scrollTop - (P.foto.h * k) / 2, h: P.foto.h * k }
 }
 const pose = (a, b) => `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${a.h / b.h})`
 /** Pone el frasco en el aire. Va de tamaño final y se encoge, para que llegue nítido. */
@@ -207,7 +209,7 @@ function aterriza(i, p) {
 /** Lo que se toca llega después del frasco, una cosa tras otra. */
 function entran() {
   const q = piezas
-  const l = [q.nombre, q.de, q.oler, ...$$('button', q.escala), q.sirve, q.listo, q.dice].filter((e) => !e.hidden)
+  const l = [q.nombre, q.de, q.oler, ...$$('button', q.escala), q.dice, q.sirve, q.listo].filter((e) => !e.hidden)
   l.forEach((e, i) => e.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: 60 + i * 42, easing: 'cubic-bezier(.2,1.15,.35,1)', fill: 'backwards' }))
   vial.animate([{ transform: 'translateY(-46%) rotate(9deg)', opacity: 0 }, { opacity: 1, offset: 0.45 }, { transform: 'none', opacity: 1 }], { duration: 760, delay: 200, easing: 'cubic-bezier(.3,1.3,.45,1)', fill: 'backwards' })
 }
@@ -287,15 +289,20 @@ function moja(lado) {
     fr.recibe = null
   })
 }
+/** Dónde está algo adentro del cuarto, sin contar si viene deslizándose ni cuánto se ha bajado. */
+function lugarDe(e) {
+  const r = { x: 0, y: 0, w: e.offsetWidth, h: e.offsetHeight }
+  for (let x = e; x && x !== caja; x = x.offsetParent) { r.x += x.offsetLeft; r.y += x.offsetTop }
+  return r
+}
 function mideFrasco() {
   const img = $('.c-foto img', caja)
   if (!img || !S.L) return
-  const e = S.L.lienzo.getBoundingClientRect()
-  const r = img.getBoundingClientRect()
+  const r = lugarDe(img)
   // la foto cabe en su hueco sin deformarse
-  const k = Math.min(r.width / P.foto.w, r.height / P.foto.h)
+  const k = Math.min(r.w / P.foto.w, r.h / P.foto.h)
   const [w, h] = [P.foto.w * k, P.foto.h * k]
-  Object.assign(fr, { x: r.left - e.left + (r.width - w) / 2, y: r.bottom - e.top - h, w, h })
+  Object.assign(fr, { x: r.x + (r.w - w) / 2, y: r.y + r.h - h, w, h })
 }
 S.enCuarto = (dt) => {
   const { frasco, letrero } = S.L
@@ -325,7 +332,7 @@ function pinta(entra, lado = 0, yaEsta = false) {
   caja.style.cssText = `--c0:${p.mundo[0]};--c1:${p.mundo[1]};--c2:${p.mundo[2]}`
   q.nombre.textContent = p.nombre
   q.nombre.classList.toggle('largo', p.nombre.length > 17)
-  q.de.textContent = `${p.casa}, ${PARA[p.para] || ''}. ${notasCortas(p)}`
+  q.de.textContent = `${p.casa}, ${PARA[p.para] || ''}.` // las notas no se dicen aquí: se rocían
   q.foto.replaceChildren(foto(p, false, { alt: `Frasco de ${p.nombre}, de ${p.casa}`, loading: 'eager', style: `--mm:${tope(((p.foto?.mm || 120) / 165) ** 0.5, 0.6, 1)}` }))
   vial = frasquito({ color: p.color, ml: 0, tam: 10, nombre: p.nombre, abierto: true })
   vial.prepend(el('span', { clase: 'chorro' }))
@@ -461,6 +468,7 @@ export function empieza(hasta = null) {
   if (S.calma) { f.ml = hasta || 5; return para(true) }
   vial.classList.add('cae')
   piezas.cuenta.classList.add('ver')
+  piezas.mesa.classList.add('sirviendo')
   piezas.sirve.classList.add('va-llenando')
   let antes = performance.now()
   const yo = ++anda
@@ -476,6 +484,7 @@ export function empieza(hasta = null) {
     vial.nivel(f.ml)
     piezas.sirve.style.setProperty('--v', (f.ml * 10).toFixed(1))
     const b = piezas.cuenta
+    b.style.setProperty('--ml', f.ml.toFixed(3)) // sube con el nivel
     b.firstChild.textContent = pesos(vaCosta(P.precios, f.ml))
     b.lastChild.textContent = f.ml.toFixed(1) + ' ml'
     S.L?.nivel(altura(f.ml), false, 9)
@@ -503,6 +512,7 @@ function para(cierra_) {
   raiz.classList.remove('suena')
   vial?.classList.remove('cae')
   piezas.cuenta.classList.remove('ver')
+  piezas.mesa.classList.remove('sirviendo')
   piezas.sirve.classList.remove('va-llenando')
   piezas.sirve.style.setProperty('--v', 0)
   if (!cierra_) { f.estado = 'vacio'; f.ml = 0; vial?.nivel(0); return }
