@@ -7,7 +7,7 @@ import { lineal, aSrgb } from '../compartido/color.js'
 import { AROMAS } from './aromas.js'
 import { frasquito } from './frasquito.js'
 import { creaNube } from '../motor/nube.js'
-import { va as mandaLienzo, regresa as regresaLienzo, lienzoALaVista } from './viaje.js'
+import { va as mandaLienzo, regresa as regresaLienzo, lienzoALaVista, abreFrasco } from './viaje.js'
 import { suena, vibra } from './sonido.js'
 
 const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1)
@@ -237,10 +237,8 @@ function moja(lado) {
   if (!L || !p.foto) return
   L.frasco.ver = 0
   fr.id = ''
-  const i = new Image()
-  i.crossOrigin = 'anonymous'
-  i.onload = () => {
-    if (P !== p || caja.hidden) return
+  abreFrasco(p).then((i) => {
+    if (!i || P !== p || caja.hidden) return
     L.ponFrasco(i)
     mideFrasco()
     const viene = vuelo || fr.recibe // el que voló ya trae su lugar: éste nada más lo releva
@@ -249,9 +247,7 @@ function moja(lado) {
     S.enCuarto(0)
     fr.recibe?.()
     fr.recibe = null
-  }
-  i.onerror = () => { i.onerror = null; i.src = p.foto.g }
-  i.src = p.foto.ga || p.foto.g
+  })
 }
 function mideFrasco() {
   const img = $('.c-foto img', caja)

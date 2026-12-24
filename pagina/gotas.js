@@ -1,6 +1,6 @@
 /* Gotas · el catálogo. Cada perfume flota en su propia gota y le pinta la pared de su color.
    Al escoger aromas, las que los traen se vienen al frente y la que mejor queda se hace grande. */
-import { $, $$, S, el, quedan, num, avisa, tope } from './estado.js'
+import { $, $$, S, el, quedan, num, avisa, tope, enRato } from './estado.js'
 import { AROMAS, losTres, trae } from './aromas.js'
 import { une, pesos } from '../compartido/cuentas.js'
 import { suena, vibra } from './sonido.js'
@@ -35,8 +35,13 @@ export function creaGotas() {
   }
   refrescaGotas()
   asoma()
+  enRato(duermen)
+  let r = 0
+  addEventListener('resize', () => { clearTimeout(r); r = setTimeout(duermen, 300) })
   if (f.aromas.length || f.para) ordena(false)
 }
+/** Lejos de la pantalla las 33 no cuentan para nada. Antes se ven un cuadro completas, para que el navegador se aprenda cuánto miden. */
+function duermen() { const c = $('#gotas'); c.classList.remove('duermen'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('duermen'))) }
 export function refrescaGotas() {
   for (const li of $$('#gotas li')) {
     const p = S.v.perfumes.find((x) => x.id === li.dataset.id)

@@ -2,6 +2,7 @@
    Lo pesado viene hecho de Blender: la película del viaje, la luz de adentro y los frascos. Aquí nada más se juntan, se les
    pone el color del perfume y se mueven con la ola y con el dedo. La superficie es una malla que se mueve en el procesador:
    así cada pixel ya sabe qué tan hondo está, sin calcular ninguna ola. Si nada se mueve, no pinta. */
+import { traeImagen } from './imagen.js'
 const COLS = 40
 const [GX, GY] = [30, 54] // la red de ondas del dedo
 const VER = `#version 300 es
@@ -54,7 +55,7 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
   const IX = new Uint16Array(COLS * 12)
   for (let i = 0; i < COLS; i++) for (let k = 0; k < 2; k++) { const a = i * 4 + k * 2; IX.set([a, a + 1, a + 4, a + 1, a + 5, a + 4], (i * 2 + k) * 6) }
   const textura = (n, rep) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, rep ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, rep ? gl.REPEAT : gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return t }
-  const sube = (n, img, f = gl.RGBA) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tex[n]); gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, img) }
+  const sube = (n, img) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tex[n]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img) }
   function monta() {
     const P = gl.createProgram()
     for (const [t, s] of [[gl.VERTEX_SHADER, VER], [gl.FRAGMENT_SHADER, FRA]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(x)); gl.attachShader(P, x) }
@@ -119,9 +120,12 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
       if (x) {
         // al pasar al cuadro que sigue, el de adelante ya está arriba: nada más cambian de lugar
         if (puesta[0] !== x.a && (puesta[1] === x.a || puesta[0] === x.b)) { puesta.reverse(); cambiados = !cambiados; gl.uniform1i(u.uA, cambiados ? 3 : 2); gl.uniform1i(u.uB, cambiados ? 2 : 3) }
-        if (puesta[0] !== x.a) { sube(cambiados ? 3 : 2, x.ma, gl.RGB); puesta[0] = x.a }
-        if (x.t > 0.004 && puesta[1] !== x.b) { sube(cambiados ? 2 : 3, x.mb, gl.RGB); puesta[1] = x.b }
-        F.mezcla = x.t
+        // subir un cuadro cuesta: nunca dos en el mismo. Si faltan los dos, primero el que más se ve y el otro en el que sigue
+        const [faltaA, faltaB] = [puesta[0] !== x.a, x.t > 0.004 && puesta[1] !== x.b]
+        const soloB = faltaA && faltaB && x.t > 0.5
+        if (faltaA && !soloB) { sube(cambiados ? 3 : 2, x.ma); puesta[0] = x.a } else if (faltaB) { sube(cambiados ? 2 : 3, x.mb); puesta[1] = x.b }
+        F.mezcla = soloB ? 1 : faltaA && faltaB ? 0 : x.t
+        if (faltaA && faltaB) A.quieta = false
         F.w = x.ma.width
         F.h = x.ma.height
       }
@@ -129,10 +133,10 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
     },
     /** Un cuadro más de la gota de la intro. Se guardan los dos últimos. */
     ponIntro(f, w, h, primero) {
-      if (primero) sube(2, f, gl.RGB)
+      if (primero) sube(2, f)
       const v = A.intro.lado ? 2 : 3
       A.intro.lado = !A.intro.lado
-      sube(v, f, gl.RGB)
+      sube(v, f)
       gl.uniform1i(u.uB, v)
       gl.uniform1i(u.uA, v === 3 ? 2 : 3)
       Object.assign(A.intro, { w, h })
@@ -244,7 +248,7 @@ export function creaAgua(lienzo, { pixeles = 6.2e5, manual = false, calma = fals
   document.addEventListener('visibilitychange', () => { rueda = false; A.despierta() })
   lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); rueda = false })
   lienzo.addEventListener('webglcontextrestored', () => { monta(); puesta = [-1, -1]; pideLuz(); A.alVolver?.(); A.mide() })
-  const pideLuz = () => { const i = new Image(); i.onload = () => { sube(1, i, gl.RGB); A.listo = true; A.despierta() }; i.src = luz }
+  const pideLuz = () => traeImagen(luz).then((i) => { sube(1, i); i.close?.(); A.listo = true; A.despierta() }).catch(() => { const i = new Image(); i.onload = () => { sube(1, i); A.listo = true; A.despierta() }; i.src = luz })
   pideLuz()
   A.mide()
   return A

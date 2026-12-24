@@ -6,7 +6,7 @@ precision mediump float; in vec2 p; out vec4 o; uniform sampler2D A,B; uniform f
 vec4 lee(sampler2D t){ float y=1.-p.y; vec3 c=texture(t,vec2(p.x,y*.5)).rgb; float a=texture(t,vec2(p.x,.5+max(y,.002)*.5)).g; return vec4(min(c,vec3(a)),a); }
 void main(){ vec4 a=lee(A); if(m>.004) a=mix(a,lee(B),m); o=a; }`
 export function creaTransparente(lienzo) {
-  const gl = lienzo.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power', preserveDrawingBuffer: true })
+  const gl = lienzo.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' })
   if (!gl) return null
   let u, tex, puestos
   function monta() {
@@ -26,22 +26,27 @@ export function creaTransparente(lienzo) {
   lienzo.addEventListener('webglcontextlost', (e) => e.preventDefault())
   lienzo.addEventListener('webglcontextrestored', monta)
   return {
-    /** x: lo que regresa cinta.en(). w y h: el tamaño del cuadro. */
+    /** x: lo que regresa cinta.en(). w y h: el tamaño del cuadro. Regresa si ya quedó: sube un cuadro a la vez, que es lo caro. */
     pinta(x, w, h) {
-      if (!x || gl.isContextLost()) return
+      if (!x || gl.isContextLost()) return true
       if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; gl.viewport(0, 0, w, h) }
-      const lugar = (i, m, no) => {
-        let n = puestos.indexOf(i)
-        if (n < 0) { n = no === 0 ? 1 : no === 1 ? 0 : puestos.indexOf(-1) >= 0 ? puestos.indexOf(-1) : 0; gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tex[n]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, m); puestos[n] = i }
-        return n
-      }
       const mezcla = x.t > 0.004 && x.b !== x.a
-      const b = mezcla && puestos.includes(x.b) ? puestos.indexOf(x.b) : -1
-      const a = lugar(x.a, x.ma, b >= 0 ? b : undefined)
-      gl.uniform1i(u.A, a)
-      gl.uniform1i(u.B, mezcla ? lugar(x.b, x.mb, a) : a)
-      gl.uniform1f(u.m, mezcla ? x.t : 0)
+      const falta = [x.a, ...(mezcla ? [x.b] : [])].filter((k) => !puestos.includes(k))
+      if (falta.length) {
+        const k = falta.length > 1 && x.t > 0.5 ? x.b : falta[0]
+        // se pone en el lugar del que ya no hace falta
+        const n = puestos[0] !== x.a && (puestos[0] !== x.b || !mezcla) ? 0 : 1
+        gl.activeTexture(gl.TEXTURE0 + n)
+        gl.bindTexture(gl.TEXTURE_2D, tex[n])
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k === x.a ? x.ma : x.mb)
+        puestos[n] = k
+      }
+      const [a, b] = [puestos.indexOf(x.a), mezcla ? puestos.indexOf(x.b) : -1]
+      gl.uniform1i(u.A, a < 0 ? b : a)
+      gl.uniform1i(u.B, b < 0 ? a : b)
+      gl.uniform1f(u.m, a >= 0 && b >= 0 ? x.t : 0)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+      return falta.length < 2
     },
   }
 }

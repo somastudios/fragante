@@ -14,6 +14,7 @@ export function creaDecant() {
   let C = null
   let f = -1
   let pintado = -1
+  let listo = true // ya están los dos cuadros que se mezclan
   let ve = false
   let rueda = false
   let antes = 0
@@ -24,7 +25,7 @@ export function creaDecant() {
     const q = C.en(f)
     if (!q) return
     pintado = f
-    T.pinta(q, C.w, C.h)
+    listo = T.pinta(q, C.w, C.h)
     // la gota viene cayendo de más arriba que su cuadro
     c.style.transform = `translateY(${(-24 * (1 - tramo(f, 5, 9.6))).toFixed(2)}svh)`
   }
@@ -38,7 +39,7 @@ export function creaDecant() {
     for (const [k, h] of SUENA) if (de >= 0 && de < k && f >= k) h()
     s.classList.toggle('armado', f > 50)
     pinta()
-    if (Math.abs(quiere - f) < 0.01 && pintado >= 0) { rueda = false; return }
+    if (Math.abs(quiere - f) < 0.01 && pintado >= 0 && listo) { rueda = false; return }
     requestAnimationFrame(cuadro)
   }
   const anda = () => { if (!rueda && ve) { rueda = true; antes = 0; requestAnimationFrame(cuadro) } }
@@ -51,5 +52,5 @@ export function creaDecant() {
     anda()
   }, { rootMargin: '120% 0px' }).observe(s)
   if (!S.calma) addEventListener('scroll', anda, { passive: true })
-  S.enDecant = (k) => { f = k; pintado = -1; pinta() }
+  S.enDecant = (k) => { f = k; pintado = -1; pinta(); pinta() }
 }

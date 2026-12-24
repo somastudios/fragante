@@ -3,6 +3,7 @@
    lo que haya llegado ya se puede ver completa, nada más con menos pasos. Los cuadros se abren en otro hilo, y solo los
    que están cerca de donde va la persona: abiertos pesan mucho.
    Si viene en dos partes, la segunda se baja hasta que `luego` se cumple: con la primera ya se puede recorrer. */
+import { abreImagen } from './imagen.js'
 export function creaCinta(url, { cerca = 7, alLlegar, luego = null } = {}) {
   const C = { n: 0, w: 0, h: 0, llegaron: 0, entera: false, mal: false }
   const blobs = []
@@ -71,7 +72,7 @@ export function creaCinta(url, { cerca = 7, alLlegar, luego = null } = {}) {
       const j = i < 0 || i >= C.n ? -1 : d ? (blobs[i] ? i : -1) : llegado(i)
       if (j < 0 || abiertos.has(j) || pidiendo.has(j)) continue
       pidiendo.add(j)
-      createImageBitmap(blobs[j]).then((m) => {
+      abreImagen(blobs[j]).then((m) => {
         pidiendo.delete(j)
         if (cierra || Math.abs(j - va) > cerca * 2.5) m.close()
         else { abiertos.set(j, m); C.nuevo = true; C.alAbrir?.() }

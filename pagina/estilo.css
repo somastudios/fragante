@@ -173,7 +173,8 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 #receta { font: italic 500 clamp(28px, 7.6vw, 46px)/1.04 var(--serif); text-wrap: balance; }
 #receta:not(:empty) { padding: 12px 0 6px; }
 #receta b { font-weight: 500; color: #b02f1d; }
-#gotas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; margin: 14px calc(var(--margen) * -0.35) 0; }
+#gotas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; margin: 14px calc(var(--margen) * -1) 0; padding: 0 calc(var(--margen) * 0.65) 92px; }
+#gotas.duermen { content-visibility: auto; contain-intrinsic-size: auto 5400px; }
 #gotas li { position: relative; margin-bottom: 44%; } /* cabe su sombra antes del letrero que sigue */
 #gotas li:nth-child(even) { top: 92px; }
 #gotas a { display: block; text-decoration: none; border-radius: 18px; }
@@ -199,7 +200,7 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 @supports (animation-timeline: view()) { #gotas:not(.ordenada) li { animation: brota linear both; animation-timeline: view(); animation-range: entry -6% entry 72%; } }
 .por-asomar li { opacity: 0; transform: translateY(60px) scale(0.6); }
 .por-asomar li.ya { opacity: 1; transform: none; transition: transform 0.8s var(--pesa), opacity 0.4s; }
-.no-esta { margin-top: 40px; font-size: 20px; }
+.no-esta { margin-top: 14px; font-size: 20px; }
 .no-esta .liga { font-weight: 600; }
 
 /* ── Tu cajita ── */
@@ -396,7 +397,7 @@ header, .portada { transition: opacity 0.9s; }
   .aromas { justify-content: space-between; gap: 0; overflow: visible; }
   .aromas button { flex: 0 1 112px; }
   .aromas img { width: min(100%, 100px); height: auto; aspect-ratio: 1; }
-  #gotas { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 3.4vw; margin-inline: 0; }
+  #gotas { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 3.4vw; padding-inline: var(--margen); }
   #gotas li, #gotas li:nth-child(even), #gotas .mero ~ li:nth-child(odd), #gotas .mero ~ li:nth-child(even) { top: 0; }
   #gotas li:nth-child(4n + 2), #gotas li:nth-child(4n + 4) { top: 96px; }
   #gotas .mero { grid-column: span 2; grid-row: span 2; width: 88%; margin-bottom: 0; }

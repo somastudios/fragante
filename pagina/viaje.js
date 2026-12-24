@@ -5,6 +5,7 @@
 import { $, $$, S, el, tope, tramo, mix, aprox, enRato } from './estado.js'
 import { creaAgua } from '../motor/agua.js'
 import { creaCinta } from '../motor/cinta.js'
+import { traeImagen, CON_ALFA } from '../motor/imagen.js'
 import { calca } from './etiquetas.js'
 import { suena, vibra } from './sonido.js'
 
@@ -63,15 +64,13 @@ function poneLetrero(q) {
   A.ponLetrero(l.c, { x: r.left - t.left - l.M, y: r.top - t.top - l.M, w: r.width + l.M * 2, h: r.height + l.M * 2 })
 }
 let frascoDe = ''
+/** La foto de un perfume, abierta en otro hilo y lista para el lienzo. */
+export const abreFrasco = (p) => traeImagen(p.foto.ga || p.foto.g, CON_ALFA).catch(() => traeImagen(p.foto.g, CON_ALFA)).catch(() => null)
 /** El frasco de la portada: el primero de la vitrina, medio metido en el perfume. */
 export function elFrasco(p = S.v.perfumes[0]) {
   if (!A || !p?.foto || frascoDe === p.id) return acomodaFrasco(p)
   frascoDe = p.id
-  const i = new Image()
-  i.crossOrigin = 'anonymous'
-  i.onload = () => { if (frascoDe !== p.id) return; A.ponFrasco(i); acomodaFrasco(p); esta = true; A.despierta() }
-  i.onerror = () => { i.onerror = null; i.src = p.foto.g }
-  i.src = p.foto.ga || p.foto.g
+  abreFrasco(p).then((i) => { if (i && frascoDe === p.id) { A.ponFrasco(i); acomodaFrasco(p); esta = true; A.despierta() } })
 }
 function acomodaFrasco(p) {
   if (!A || !p?.foto) return

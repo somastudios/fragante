@@ -64,6 +64,8 @@ function soplo(de, a, dur, vol0, { tipo = 'bandpass', q = 0.8, en = 0, ataque = 
 }
 
 export const suena = {
+  /** Se arma en un rato libre y se queda dormido: así el primer toque no lo espera. */
+  prepara() { if (encendido && !ctx) abre() },
   get encendido() { return encendido },
   cambia() {
     encendido = !encendido
