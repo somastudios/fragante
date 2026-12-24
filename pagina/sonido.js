@@ -4,6 +4,7 @@
 const LLAVE = 'fragante-sonido'
 let ctx, filtro, vol, maestro, ruido
 let gota = 0
+let viajando = false
 let encendido = true
 try { encendido = localStorage.getItem(LLAVE) !== 'no' } catch {}
 
@@ -96,6 +97,22 @@ export const suena = {
     if (!abre()) return
     pip(300, 0.05, 0.03, 0.6)
     soplo(5200, 3400, 0.26, 0.16, { q: 0.6, en: 0.02, ataque: 0.02 })
+  },
+  /** Por dentro del atomizador: entre más rápido vas, más fuerte corre, y más agudo entre más cerca de la boquilla.
+      Deslizar no prende el sonido: nada más suena si ya tocaste algo. */
+  viaja(v, k = 0) {
+    if (!ctx || !encendido || (v < 0.01 && !viajando)) return
+    viajando = v >= 0.01
+    filtro.frequency.setTargetAtTime(170 + 950 * k * k + 420 * v, ctx.currentTime, 0.08)
+    vol.gain.setTargetAtTime(v * (0.05 + 0.13 * k), ctx.currentTime, viajando ? 0.07 : 0.16)
+  },
+  /** El disparo: un golpe hondo, el aire que se abre y las gotas que van cayendo. */
+  dispara() {
+    if (!abre()) return
+    pip(96, 0.24, 0.36, 0.42)
+    soplo(640, 7000, 0.5, 0.24, { q: 0.5 })
+    soplo(5200, 2300, 0.8, 0.09, { q: 0.6, en: 0.12, ataque: 0.05 })
+    for (let i = 0; i < 11; i++) pip(900 + Math.random() * 2600, 0.012, 0.06, 1.6, 'sine', 0.24 + Math.random() * 0.75)
   },
   salpica(f = 1) {
     if (!abre()) return

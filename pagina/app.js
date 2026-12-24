@@ -193,4 +193,4 @@ if (!S.manual) {
   reintenta(llego)
   if ('serviceWorker' in navigator && import.meta.env.PROD && !SIMULADO) navigator.serviceWorker.register('./sw.js').catch(() => {})
 }
-if (S.manual || import.meta.env.DEV) window.F = { S, abre, mide, ensaya, enQueCuadro, cuarto: estadoDe }
+if (S.manual || import.meta.env.DEV) window.F = { S, abre, mide, ensaya, enQueCuadro, cuarto: estadoDe, suena }

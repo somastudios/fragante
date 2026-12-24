@@ -109,7 +109,7 @@ const ve = (q) => !!$(q)?.dataset.ve
 export const lienzoALaVista = () => ve('#inicio') || ve('#final')
 export function decide() {
   if (!A || donde === 'cuarto' || donde === 'regalo') return
-  if (ve('#inicio')) { va('inicio'); A.prende(true) } else if (ve('#final')) { va('final'); A.prende(true) } else A.prende(false)
+  if (ve('#inicio')) { va('inicio'); A.prende(true) } else if (ve('#final')) { va('final'); A.prende(true) } else { A.prende(false); suena.viaja(0) }
 }
 /** Al salir de un cuarto el lienzo regresa a donde andaba. */
 export function regresa() { donde = 'nada'; decide(); if (!ve('#inicio') && !ve('#final')) { A?.prende(false); donde = 'nada' } }
@@ -155,11 +155,12 @@ function cadaCuadro(dt) {
   if (f < 0 || S.manual) f = quiere
   // el dedo lleva la película con tantita inercia
   let n = mix(f, quiere, aprox(dt, 15))
-  if (quiere >= FUERA && f < FUERA && !disparo && !S.manual) { disparo = { t: 0 }; n = FUERA; suena.rocia(); vibra([18, 30, 60]) }
+  if (quiere >= FUERA && f < FUERA && !disparo && !S.manual) { disparo = { t: 0 }; n = FUERA; suena.dispara(); vibra([18, 30, 60]) }
   if (disparo) { disparo.t += dt; n = Math.max(n, FUERA + 25 * (1 - (1 - tope(disparo.t / 0.95, 0, 1)) ** 2.4)); if (disparo.t > 0.95 || quiere < FUERA) disparo = null }
   // de adentro a afuera no hay cuadro de en medio: es un corte
   if (n > FUERA - 1 && n < FUERA) n = quiere >= FUERA ? FUERA : FUERA - 1
   if (Math.abs(n - f) > 0.002) A.quieta = false
+  suena.viaja(s > 0.4 && n < FUERA ? tope(Math.abs(n - f) / Math.max(dt, 0.004) / 42, 0, 1) : 0, tope(n / FUERA, 0, 1))
   f = n
   const peso = tramo(s, 0.36, 0.72)
   const x = peso ? cinta.en(f) : null
