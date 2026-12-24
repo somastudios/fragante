@@ -20,7 +20,7 @@
   --noche: #10123a;
   --oro: #a9762c;
   --oro-claro: #f0cd8c;
-  --rojo: #a3260f;
+  --rojo: #8f1f0b;
   --serif: Ibarra, 'Ibarra respaldo', 'Hoefler Text', Garamond, Georgia, serif;
   --margen: max(20px, 5vw, env(safe-area-inset-left, 0px));
   --salida: cubic-bezier(0.16, 1, 0.3, 1);
@@ -75,7 +75,7 @@ header nav { display: flex; align-items: center; gap: 2px; margin-right: -4px; }
 .a-cajita b.brinca { transform: scale(1.6) rotate(-10deg); transition-duration: 0.08s; }
 
 /* ── Botones: se presionan como un atomizador y rocían por su boquilla ── */
-.boton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 11px 58px 13px 26px; border: 0; border-radius: 15px 15px 12px 12px; background: linear-gradient(#ee6750, var(--coral) 55%, #d6452f); color: #fff8ec; font-weight: 600; font-size: 18px; line-height: 1.15; text-decoration: none; text-align: center; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.42), 0 5px 0 var(--coral-2), 0 16px 20px -10px rgb(28 34 87 / 0.65); transition: transform 0.12s var(--salida), box-shadow 0.12s var(--salida); user-select: none; -webkit-user-select: none; }
+.boton { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 11px 58px 13px 26px; border: 0; border-radius: 15px 15px 12px 12px; background: linear-gradient(#e8604a, #cf402d 28%, #c63923); color: #fff8ec; font-weight: 600; font-size: 18px; line-height: 1.15; text-decoration: none; text-align: center; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.42), 0 5px 0 var(--coral-2), 0 16px 20px -10px rgb(28 34 87 / 0.65); transition: transform 0.12s var(--salida), box-shadow 0.12s var(--salida); user-select: none; -webkit-user-select: none; }
 .boton::after { content: ''; position: absolute; right: 17px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: radial-gradient(circle, #1a1210 0 2.4px, #0000 3px), conic-gradient(from 210deg, #7d5420, #fff1c4 18%, #b98238 34%, #8a5d24 52%, #f0cf8c 72%, #7d5420); box-shadow: 0 1px 2px rgb(80 20 8 / 0.6); }
 .boton:active { transform: translateY(5px); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.3), 0 0 0 var(--coral-2), 0 4px 8px -4px rgb(28 34 87 / 0.6); }
 .boton:disabled { opacity: 0.5; }
@@ -181,6 +181,7 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 .letrero b { font: italic 500 clamp(23px, 6.4vw, 30px)/0.95 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
 .letrero small { margin-top: 4px; font-size: 16px; line-height: 1.2; }
 .letrero .poco { color: var(--rojo); font-weight: 500; }
+.letrero.largo b { font-size: clamp(20px, 5.3vw, 26px); } /* que quepa en dos renglones y no toque la sombra de junto */
 .bola { position: relative; display: block; aspect-ratio: 1; animation: flota 5.4s calc(var(--i) * -1.3s) ease-in-out infinite alternate; }
 .bola img { position: absolute; left: -6.4%; top: -10%; width: 165%; height: auto; max-width: none; transition: transform 0.5s var(--pesa); transform-origin: 34% 36%; pointer-events: none; }
 #gotas a:active .bola img { transform: scale(0.93); }
@@ -231,7 +232,9 @@ h1, #t-final { font-size: clamp(56px, 18.2vw, 172px); line-height: 0.86; letter-
 .carrera small { display: block; margin-top: 4px; font: 400 15px/1.2 Jost, sans-serif; }
 .carrera .ya span:last-child { text-decoration: underline; text-decoration-color: var(--c0); text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .su-gota { position: absolute; left: 50%; bottom: 150cqw; width: 24cqw; height: 30cqw; border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%; background: linear-gradient(var(--k0), var(--k1)); }
-#traemos, #completos, #dudas-de { padding: 60px var(--margen) 70px; color: #fff3e2; } /* ya se está metiendo el sol */
+#traemos, #completos, #dudas-de { padding: 60px var(--margen) 70px; }
+#traemos { color: var(--noche); }
+#completos, #dudas-de { color: #fff3e2; } /* ya se está metiendo el sol */
 .vitrina { display: flex; align-items: flex-start; gap: clamp(8px, 3vw, 40px); margin: 6px calc(-1 * var(--margen)) 0; padding: 40px var(--margen) 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
 .vitrina::-webkit-scrollbar { display: none; }
 .vitrina figure { flex: none; width: clamp(176px, 48vw, 250px); scroll-snap-align: center; }

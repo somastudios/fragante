@@ -17,7 +17,7 @@ export function creaGotas() {
     const g = suGota(p)
     const img = g ? el('img', { src: g, alt: '', width: 640, height: 640, loading: 'lazy', decoding: 'async' }) : el('span', { clase: 'lisa' }, p.foto && el('img', { src: p.foto.c, alt: '', loading: 'lazy' }))
     const li = el('li', { 'data-id': p.id, estilo: `--c0:${p.mundo[0]};--c1:${p.mundo[1]};--i:${i % 7}` },
-      el('a', { href: '#' + p.id }, el('span', { clase: 'letrero' }, el('b', {}, p.nombre), el('small', {})), el('span', { clase: 'bola' }, img)))
+      el('a', { href: '#' + p.id }, el('span', { clase: 'letrero' + (p.nombre.length > 22 ? ' largo' : '') }, el('b', {}, p.nombre), el('small', {})), el('span', { clase: 'bola' }, img)))
     return li
   }))
   $('#aromas').replaceChildren(...AROMAS.filter((a) => S.v.perfumes.some((p) => trae(p, a))).map((a) => el('button', { type: 'button', 'aria-pressed': 'false', 'data-a': a.id, onclick: () => echa(a.id) }, el('img', { src: `./aromas/${a.id}.webp`, alt: '', width: 104, height: 104, loading: 'lazy', decoding: 'async' }), el('span', {}, a.nombre))))
