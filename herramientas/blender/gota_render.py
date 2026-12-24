@@ -4,7 +4,8 @@
 
    Necesita el módulo bpy (pip install bpy). Todo se renderiza en gris: la página lo tiñe con el color
    del perfume. El letrero no lo ve la cámara, solo los rayos que cruzan el líquido: por eso «Fragante»
-   nada más se lee adentro de la gota, y de cabeza, como en una de verdad. """
+   nada más se lee adentro de la gota. Una gota voltea lo que tiene detrás, así que el letrero está puesto de cabeza,
+   como lo hacen los fotógrafos: adentro se lee derecho. """
 import bpy, sys, os, math, time, json
 import numpy as np
 from mathutils import Vector
@@ -105,6 +106,7 @@ sys.path.insert(0, AQUI)
 from svg_curvas import curvas
 letrero = curvas(os.path.join(AQUI, 'fragante.svg'), esc)
 letrero.data.materials.append(emite('letrero', 1.6))
+letrero.rotation_euler = (math.pi / 2, math.pi, 0)   # de cabeza: la gota lo endereza
 letrero.visible_camera = False; letrero.visible_shadow = False; letrero.visible_diffuse = False; letrero.visible_glossy = False
 
 liquido = None

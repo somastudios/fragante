@@ -7,8 +7,8 @@ Encargo: mejor en todo, a 60 cuadros siempre, Blender, video transparente, anima
 - **Frase.** Es una tienda donde tú eres el perfume: bajar presiona el atomizador, subes por el tubo, sales hecho nube, y adentro de cada gota hay un frasco esperándote.
 - **Mundo.** Un frasco de perfume en una repisa, contra una pared encalada, a las cinco de la tarde. Hay dos luces y nada más: **adentro** (líquido, tubo, resorte, a contraluz) y **afuera** (sol rasante, sombras frías, y la luz de color que cada perfume pinta en la pared).
 - **Gesto.** Rociar: presionar, fsss, y la nube se abre. En chico en los botones, en mediano al abrir un perfume, en grande en el viaje.
-- **Momento fuerte.** Salir disparado por la boquilla, de lo oscuro al sol, y que las gotas traigan los frascos adentro. El segundo: rociar un perfume y que la nube tome la forma de sus notas.
-- **Mensaje.** «Mira esta página, te metes adentro del perfume y sales rociado.»
+- **Momento fuerte.** Dejas presionado «Sírvete uno» y, sin un corte, se hace de día, el frasco se hace a un lado y el perfume brinca de él a tu frasquito. El segundo: salir disparado por la boquilla, de lo oscuro al sol.
+- **Mensaje.** «Mira esta página, te metes adentro del perfume y te lo sirves tú.»
 - **Cierre.** Escoges una gota, entras en ella, te sirves tu decant, se tapa y se va a tu cajita. Pedir es el final de la escena.
 
 ## La persona
@@ -17,27 +17,46 @@ Llega de una historia de Instagram, en el navegador de Instagram, en el camión 
 
 ## Detalles de quien lo ama
 
-El tubo cortado en V para que no se pegue al fondo. El balín de acero que brinca. El resorte. Las ranuras en espiral de la boquilla. La burbuja que sube después de rociar. El número de lote. Salida, corazón y fondo. No tallarse las muñecas. La sudadera que huele al otro día. «¿Qué traes?».
+El tubo cortado en V para que no se pegue al fondo. El resorte. Las ranuras en espiral de la boquilla. La burbuja que sube después de rociar. El número de lote. Salida, corazón y fondo. No tallarse las muñecas. La sudadera que huele al otro día. «¿Qué traes?».
 
 ## El recorrido
 
-1. **Portada.** Adentro del frasco. El título en el líquido.
-2. **El tubo.** Película en Blender que se mueve con el scroll: la punta en V, el tubo, el balín, el resorte, la boquilla.
-3. **El disparo.** De lo oscuro al sol. Las gotas salen hacia ti.
-4. **Esto es un decant.** Una gota cae y el frasquito se arma alrededor.
-5. **La nube.** El catálogo: cada gota trae su frasco y pinta la pared de su color.
-6. **El cuarto de cada perfume.** La gota se abre y te mete. Rociar enseña a qué huele, mantener sirve.
-7. **¿Cuál traemos?** En lugar de la vaquita: votas por el siguiente frasco y se llena con votos.
-8. **Se acabó el frasco.** Cierre.
+1. **La gota.** Cuelga, se rompe el hilo, cae y truena. Trae el nombre adentro, y el perfume en vivo se la traga.
+2. **Portada.** Adentro del frasco. El título sale del líquido mientras te hundes.
+3. **El tubo.** Película en Blender que se mueve con el dedo: la punta en V, el tubo, el resorte, la boquilla.
+4. **El disparo.** De lo oscuro al sol. Este sale solo.
+5. **Esto es un decant.** Una gota cae y el frasquito se arma alrededor. Cada letrero sale cuando se ve lo que señala.
+6. **Las gotas.** El catálogo: cada gota trae su frasco y pinta la pared de su color.
+7. **El cuarto de cada perfume.** La gota se abre y el frasco vuela a su lugar. Rociar enseña a qué huele, mantener sirve.
+8. **¿Cuál traemos?** Votas por el siguiente frasco y se llena con votos. Empieza a meterse el sol.
+9. **Te acabaste el frasco.** Ya es de noche.
 
 ## Para que corra a 60 siempre
 
-- Nada de pantalla completa en WebGL todo el tiempo. Lo caro sale de Blender ya hecho.
-- El scroll mueve cosas con CSS (`animation-timeline`), que corre aparte del hilo principal. Donde no hay, el mismo CSS lo empuja un poquito de JavaScript.
-- El simulador con la base vive en un worker y arranca hasta que hace falta.
-- Todo duerme cuando no se ve o no cambia.
-- El ahorro de batería del iPhone baja a 30 lo que mueve JavaScript, pero no lo que mueve CSS.
+- Nada de calcular el líquido completo en el teléfono: lo caro sale de Blender ya hecho.
+- Un solo lienzo para toda la página, que se muda de sección y se duerme cuando no se ve o no cambia.
+- La base de práctica vive en un hilo aparte y arranca hasta que hace falta.
+- Las gotas que no se ven no se dibujan.
+- El ahorro de batería del iPhone baja a 30 lo que mueve JavaScript, pero no lo que mueve CSS: por eso las entradas son de CSS.
+
+## Lo que dijeron los ojos frescos
+
+Dos veces se le enseñaron las capturas a alguien sin explicarle nada.
+
+| | Primera | Segunda |
+|---|---|---|
+| Qué tan memorable | 7 de 10 | 8 de 10 |
+| Lo que más pesó | «Tu mejor idea está en la última captura» | «Que el perfume salga de ese frasco» |
+| Lo que cambió | Servirse quedó a un toque de la portada, el frasco sin velo, la cajita vacía se fue, los tamaños al vidrio | El chorro brinca del frasco, el precio es siempre el que se paga, el encabezado ya no se encima |
+| Del panel | No se enseñó | La primera pantalla se entendió en menos de tres segundos. Faltaba un solo número de pendientes, corregir lo dictado sin repetirlo y que cada pedido diga qué le falta. Ya están |
 
 ## Lo que no funcionó
 
-- La base de práctica corriendo en el hilo de las animaciones: 3.9 s de pantalla tiesa con el procesador a la cuarta parte.
+- La base de práctica corriendo en el hilo de las animaciones: 3.9 s de pantalla tiesa con el procesador a la cuarta parte. Era el lag de la vista previa.
+- Calcular el líquido completo en el teléfono: 70 ms por cuadro sin tarjeta de video.
+- Subir dos cuadros de película en el mismo instante, y en un formato que hay que convertir: tirones de 100 ms.
+- Bajarle la resolución al lienzo después de pintar: se borraba y salía un cuadro negro, justo en los teléfonos lentos.
+- Encimar la portada con la película mientras una se va y la otra llega: parecía error de carga. Ahora las cosas se mueven.
+- Un chorro que caía del cielo: nadie entendía de dónde salía.
+- El nombre de cabeza adentro de la gota, como en una de verdad: parecía error de imprenta. Ahora el letrero está volteado atrás, como lo hacen los fotógrafos, y se lee derecho.
+- Medir el contraste con la hoja de estilos: la pared cambia de color. Se mide contra los pixeles.

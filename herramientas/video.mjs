@@ -45,7 +45,7 @@ await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
   performance.now = () => T.v
   const cero = Date.now()
   Date.now = () => cero + T.v
-  window.setTimeout = (f, ms = 0, ...a) => { const id = ++T.n; T.q.push({ id, en: T.v + Math.max(0, +ms || 0), f: () => (typeof f === 'function' ? f(...a) : 0) }); return id }
+  window.setTimeout = (f, ms = 0, ...a) => { const id = ++T.n; T.q.push({ id, en: T.v + Math.max(1, +ms || 0), f: () => (typeof f === 'function' ? f(...a) : 0) }); return id }
   window.clearTimeout = window.clearInterval = (id) => { T.q = T.q.filter((x) => x.id !== id) }
   window.setInterval = (f, ms = 0, ...a) => { const id = ++T.n; const pon = () => T.q.push({ id, en: T.v + Math.max(4, +ms || 0), f: () => { pon(); f(...a) } }); pon(); return id }
   window.requestIdleCallback = (f) => window.setTimeout(() => f({ didTimeout: false, timeRemaining: () => 12 }), 60)
@@ -61,7 +61,8 @@ await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
 })()` })
 
 const evalua = async (f, ...a) => {
-  const r = await cdp('Runtime.evaluate', { expression: typeof f === 'string' ? f : `(${f})(...${JSON.stringify(a)})`, awaitPromise: true, returnByValue: true })
+  const expression = typeof f === 'string' ? f : `(${f})(...${JSON.stringify(a)})`
+  const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }).catch((e) => { throw new Error(e.message + ' en ' + expression.slice(0, 120)) })
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text)
   return r.result.value
 }
@@ -119,8 +120,9 @@ const mano = {
   async toque(tipo, x, y) { cdp('Input.dispatchTouchEvent', { type: tipo, touchPoints: tipo === 'touchEnd' ? [] : [{ x: Math.round(x), y: Math.round(y) }] }).catch(() => {}); await otro() },
   async toca(sel) { const [x, y] = typeof sel === 'string' ? await mano.donde(sel) : sel; await mano.dedo(x, y, true); await mano.pasa(0.16); await mano.toque('touchStart', x, y); await mano.pasa(0.09); await mano.toque('touchEnd', x, y); await mano.dedo(x, y, false); await mano.pasa(0.05) },
   async presiona(sel) { const [x, y] = await mano.donde(sel); await mano.dedo(x, y, true); await mano.pasa(0.18); await mano.toque('touchStart', x, y); return async () => { await mano.toque('touchEnd', x, y); await mano.dedo(x, y, false) } },
-  /** Baja la página de aquí hasta tantas pantallas o hasta un elemento, en tantos segundos. */
-  async baja(a, seg, forma = suave) { const de = await evalua('scrollY'); const y = await evalua((a) => (typeof a === 'string' ? document.querySelector(a).getBoundingClientRect().top + scrollY : a * innerHeight), a); const k = Math.round(seg * FPS); for (let i = 1; i <= k; i++) { await evalua(`scrollTo(0, ${de + (y - de) * forma(i / k)})`); await otro() } },
+  /** Baja la página de aquí hasta tantas pantallas o hasta un elemento, en tantos segundos. scrollTo regresa una promesa que se
+      cumple hasta el cuadro que sigue: por eso el «; 0». */
+  async baja(a, seg, forma = suave) { const de = await evalua('scrollY'); const y = await evalua((a) => (typeof a === 'string' ? document.querySelector(a).getBoundingClientRect().top + scrollY : a * innerHeight), a); const k = Math.round(seg * FPS); for (let i = 1; i <= k; i++) { await evalua(`scrollTo(0, ${de + (y - de) * forma(i / k)}); 0`); await otro() } },
 }
 try {
   await (await import(pathToFileURL(resolve(guion)).href)).default(mano)
