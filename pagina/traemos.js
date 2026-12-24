@@ -20,7 +20,7 @@ export function creaTraemos() {
   if (!l.length) return void s.replaceChildren()
   s.replaceChildren(
     el('h2', { id: 't-traemos' }, '¿Cuál traemos?'),
-    el('p', { clase: 'bajada' }, 'Toca el que quieres y le sube tu voto. El que se llene, lo traemos, y a ti te avisamos antes que a nadie.'),
+    el('p', { clase: 'bajada' }, 'Toca el que quieres y sube con tu voto. El que se llene lo traemos, y a ti te avisamos antes que a nadie.'),
     el('div', { clase: 'carrera', role: 'group', 'aria-label': 'Votación' }, l.map(candidato)),
     el('p', { clase: 'no-esta' }, '¿Quieres otro? ', el('button', { clase: 'liga', type: 'button', onclick: () => buscan() }, 'Dinos cuál')))
   // se llenan cuando se asoman, no antes de que los veas

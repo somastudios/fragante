@@ -15,7 +15,7 @@ const SOMBRA = [[0.03, 0.02, 0.025], [0.09, 0.01, 0.075]]
 const FUERA = 70 // desde este cuadro ya es afuera
 // a qué cuadro corresponde cada pantalla que se baja
 const PASO = [[0.42, 0], [1.05, 10], [1.8, 23], [2.6, 41], [3.35, 57], [3.95, 69], [4.1, 72], [5.1, 103]]
-const PIEZAS = [[8, 17], [42.5, 46.5], [48.5, 57], [60, 66]] // en qué cuadros se ven el tubo, el balín, el resorte y la boquilla
+const PIEZAS = [[8, 17], [48.5, 57], [60, 66]] // en qué cuadros se ven el tubo, el resorte y la boquilla
 const piezas = $$('.piezas li')
 const DICE = [[0.72, 1.5], [1.78, 2.5], [2.8, 3.66], [4.55, 9]]
 const enPaso = (s) => { let i = 0; while (i < PASO.length - 2 && s > PASO[i + 1][0]) i++; const [[a, x], [b, y]] = [PASO[i], PASO[i + 1]]; return mix(x, y, tope((s - a) / (b - a), 0, 1)) }

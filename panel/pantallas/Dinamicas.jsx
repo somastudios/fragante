@@ -16,13 +16,13 @@ export default function Dinamicas() {
   const d = usa('panel_dinamicas')
   const di = usaAviso()
   const [ve, abre] = useState(null)
-  if (!d.v) return <div className="pantalla"><h1 className="titulo">Dinámicas</h1>{d.error ? <Error1 e={d.error} otra={d.refresca} /> : <Carga n={4} alto={120} />}</div>
+  if (!d.v) return <div className="pantalla"><h1 className="titulo">Promos y votos</h1>{d.error ? <Error1 e={d.error} otra={d.refresca} /> : <Carga n={4} alto={120} />}</div>
   const v = d.v
   const r = v.raspaditos[0]
   const prende = async (x, si) => { try { await rpc('guardar_raspadito', { p: { ...x, activo: si } }); refresca(); di(si ? 'Ya está en tu página.' : 'Se quitó de tu página.') } catch (e) { di(e.message, { mal: true }) } }
   return (
     <div className="pantalla">
-      <h1 className="titulo">Dinámicas</h1>
+      <h1 className="titulo">Promos y votos</h1>
       <section className="pila">
         <div className="fila parte"><h2 className="subtitulo">¿Cuál traemos?</h2><button type="button" className="liga" onClick={() => abre({ que: 'candidato', x: null })}>Agregar uno</button></div>
         {v.traemos.length ? <ul className="tarjeta lista">{v.traemos.map((k) => <Candidato key={k.id} k={k} abre={abre} />)}</ul>
@@ -113,9 +113,9 @@ function Candidato({ k, abre }) {
   return (
     <li>
       <button type="button" className="voto" aria-expanded={ve} onClick={() => pon(!ve)} style={k.activo ? undefined : { opacity: 0.6 }}>
-        <Decant color={tonos(k.muestra)} ml={Math.max(0.3, Math.min(9.6, (k.votos / k.meta) * 9.6))} tam={5} />
-        <span className="crece"><b className="subtitulo">{k.nombre}</b><span className="nota" style={{ display: 'block' }}>{k.casa || 'Sin casa'}</span><span className="chips" style={{ marginTop: 6 }}><span className={'marca' + (k.llego_en ? ' bien' : lleno ? ' oro' : '')}>{k.llego_en ? 'Ya llegó' : !k.activo ? 'Fuera de la página' : lleno ? 'Se llenó' : `${k.votos} de ${k.meta}`}</span></span></span>
-        <span className="cifra" style={{ fontSize: 30 }}>{k.votos}</span>
+        <Decant color={tonos(k.muestra)} ml={Math.max(0.3, Math.min(9.6, (k.votos / k.meta) * 9.6))} tam={10} />
+        <span className="crece"><b className="subtitulo">{k.nombre}</b><span className="nota" style={{ display: 'block' }}>{k.casa || 'Sin casa'}</span><span className="chips" style={{ marginTop: 6 }}><span className={'marca' + (k.llego_en ? ' bien' : lleno ? ' oro' : '')}>{k.llego_en ? 'Ya llegó' : !k.activo ? 'Fuera de la página' : lleno ? 'Se llenó, ya puedes traerlo' : k.meta - k.votos === 1 ? 'Falta 1 voto' : `Faltan ${k.meta - k.votos} votos`}</span></span></span>
+        <Icono n="sigue" />
       </button>
       {ve && <div className="pila" style={{ padding: '2px 16px 18px' }}>
         {k.quienes.length ? <p className="nota">Lo quieren: {k.quienes.map((q) => q.nombre).join(', ')}.</p> : <p className="nota">Todavía nadie vota por este.</p>}

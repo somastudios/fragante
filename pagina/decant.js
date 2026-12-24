@@ -6,6 +6,7 @@ import { creaTransparente } from '../motor/transparente.js'
 import { suena, vibra } from './sonido.js'
 
 const SUENA = [[9, () => suena.gota(1)], [38, () => suena.enrosca()], [44, () => suena.papel()], [52, () => { suena.tapa(); vibra(14) }]]
+const LETREROS = [[39, 51.5], [23, 99], [47, 99]] // la bomba se ve hasta que cae la tapa; el vidrio y la etiqueta se quedan
 export function creaDecant() {
   const s = $('#decant')
   const c = $('#arma')
@@ -19,6 +20,7 @@ export function creaDecant() {
   let rueda = false
   let antes = 0
   let [top, largo] = [0, 1]
+  const letreros = [...s.querySelectorAll('.partes li')]
   const mide = () => { top = s.offsetTop + s.offsetParent.offsetTop; largo = s.offsetHeight - innerHeight }
   const pinta = () => {
     if (!C?.n) return
@@ -38,6 +40,7 @@ export function creaDecant() {
     f = f < 0 ? quiere : mix(f, quiere, aprox(dt, 14))
     for (const [k, h] of SUENA) if (de >= 0 && de < k && f >= k) h()
     s.classList.toggle('armado', f > 50)
+    LETREROS.forEach(([a, b], i) => letreros[i]?.classList.toggle('ve', f > a && f < b))
     pinta()
     if (Math.abs(quiere - f) < 0.01 && pintado >= 0 && listo) { rueda = false; return }
     requestAnimationFrame(cuadro)
@@ -45,7 +48,7 @@ export function creaDecant() {
   const anda = () => { if (!rueda && ve) { rueda = true; antes = 0; requestAnimationFrame(cuadro) } }
   S.mideDecant = () => { mide(); anda() }
   mide()
-  if (S.calma) { f = 59; s.classList.add('armado', 'quieto') }
+  if (S.calma) { f = 59; s.classList.add('armado', 'quieto'); letreros.slice(1).forEach((l) => l.classList.add('ve')) }
   new IntersectionObserver(([e]) => {
     ve = e.isIntersecting
     if (ve && !C) C = creaCinta('./viaje/decant.bin', { cerca: 6 }), C.alAbrir = () => { if (S.calma) { f = C.fin; pinta() } else { anda() } }

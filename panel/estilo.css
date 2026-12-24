@@ -111,7 +111,7 @@ select.entrada { appearance: none; padding-right: 40px; background-image: url("d
 
 /* ── Armazón ── */
 .app { min-height: 100svh; }
-.pantalla { max-width: 660px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 18px calc(var(--barra) + 34px); display: grid; gap: 18px; align-content: start; animation: entra 0.42s var(--sale); }
+.pantalla { max-width: 660px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 18px calc(var(--barra) + 62px); display: grid; gap: 18px; align-content: start; animation: entra 0.42s var(--sale); }
 @keyframes entra { from { opacity: 0; translate: 0 10px; } }
 .arriba { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; min-height: 48px; }
 .fila { display: flex; align-items: center; gap: 12px; }
@@ -124,7 +124,7 @@ select.entrada { appearance: none; padding-right: 40px; background-image: url("d
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .dentro { padding: 18px; }
-.barra { position: fixed; z-index: 20; inset: auto 0 0; padding: 0 10px env(safe-area-inset-bottom, 0px); background: linear-gradient(rgb(234 219 199 / 0), rgb(234 219 199 / 0.96) 34%, #eadbc7 60%); pointer-events: none; }
+.barra { position: fixed; z-index: 20; inset: auto 0 0; padding: 0 10px env(safe-area-inset-bottom, 0px); background: linear-gradient(rgb(234 219 199 / 0), #eadbc7 26%); pointer-events: none; }
 .barra ul { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; padding: 14px 0 8px; }
 .barra li { display: grid; justify-items: center; }
 .barra a, .barra button { pointer-events: auto; position: relative; display: grid; justify-items: center; gap: 3px; min-width: 60px; padding: 6px 4px 4px; border: 0; background: none; color: var(--tinta-3); font-size: 12.5px; font-weight: 500; text-decoration: none; transition: color 0.2s; }
@@ -132,6 +132,8 @@ select.entrada { appearance: none; padding-right: 40px; background-image: url("d
 .barra [aria-current] { color: var(--tinta); }
 .barra [aria-current] svg { translate: 0 -2px; color: var(--oro-c); }
 .barra .globo { position: absolute; top: 0; left: calc(50% + 7px); }
+.globo.punto { min-width: 11px; width: 11px; height: 11px; padding: 0; }
+.barra .globo.punto { top: 4px; }
 .globo { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: linear-gradient(180deg, var(--pri-c), var(--pri)); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--fondo); }
 .barra .vende { width: 62px; min-width: 0; height: 62px; margin: -30px 0 7px; padding: 0; place-content: center; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.4); background: linear-gradient(180deg, var(--pri-c), var(--pri)); color: #fff8ec; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 var(--canto) 0 var(--pri-s), 0 14px 22px -8px rgb(74 58 72 / 0.38); transition: transform 0.14s var(--sale), box-shadow 0.14s var(--sale); }
 .barra .vende:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 0 0 var(--pri-s); }
@@ -308,15 +310,25 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 .oye .oido { background: var(--pri); animation: late-oido 1s ease-in-out infinite alternate; }
 @keyframes late-oido { to { box-shadow: 0 0 0 9px rgb(221 74 52 / 0.24); } }
 .dicho .chip { min-height: 44px; }
+.d-dijo { font: italic 500 22px/1.15 var(--serif); color: var(--tinta-2); text-wrap: balance; }
+.d-linea { gap: 10px; }
+.d-linea + .d-linea { padding-top: 14px; border-top: 1px solid var(--linea); }
+.d-linea .etiq { margin-bottom: 6px; }
+.d-cuantos { flex: none; display: grid; grid-template-columns: 42px 26px 42px; align-items: center; text-align: center; border-radius: 99px; background: var(--hundido); box-shadow: inset 0 1.5px 3px rgb(58 48 108 / 0.22); }
+.d-cuantos button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 24px; line-height: 1; }
+.d-cuantos button:active { background: rgb(28 34 87 / 0.1); }
+.d-cuantos svg { width: 16px; height: 16px; }
+.d-cuantos b { font-size: 18px; font-variant-numeric: tabular-nums; }
 .anaquel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 4px; margin: 0 -8px; }
-.anaquel button { width: 100%; height: 100%; display: grid; grid-template-rows: 104px auto 1fr; justify-items: center; gap: 3px; padding: 8px 4px 10px; border: 0; border-radius: var(--r2); background: none; text-align: center; line-height: 1.12; transition: background-color 0.2s, transform 0.14s var(--sale); }
+.anaquel button { width: 100%; height: 100%; display: grid; grid-template-rows: 104px auto auto 1fr; justify-items: center; gap: 3px; padding: 8px 4px 10px; border: 0; border-radius: var(--r2); background: none; text-align: center; line-height: 1.12; transition: background-color 0.2s, transform 0.14s var(--sale); }
 .anaquel button:active { transform: scale(0.95); }
 .anaquel button[aria-pressed='true'] { background: #fff; box-shadow: 0 0 0 2.5px var(--pri), 8px 14px 20px -12px rgb(70 82 160 / 0.7); }
 .a-foto { position: relative; display: grid; place-items: end center; width: 100%; height: 104px; }
 .a-foto img { max-width: 84%; height: 100px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(9px 7px 3px rgb(70 82 160 / 0.42)); }
 .a-foto .globo { position: absolute; right: 8px; top: 0; min-width: 24px; height: 24px; font-size: 14px; }
 .anaquel b { font-weight: 600; font-size: 15px; }
-.anaquel small { color: var(--tinta-2); font-size: 14px; }
+.anaquel small { color: var(--tinta-2); font-size: 14px; line-height: 1.15; }
+.anaquel .cuesta { color: var(--tinta); font-weight: 600; }
 .anaquel .acabo { opacity: 0.45; }
 .tamanos button { display: grid; justify-items: center; align-content: end; gap: 2px; padding: 12px 6px 10px; border: 1px solid #fff; border-radius: var(--r2); background: linear-gradient(180deg, #fffdf9, #f6ead6); box-shadow: 0 var(--canto) 0 #cbb698, 0 14px 18px -10px rgb(var(--sombra) / 0.6); line-height: 1.15; transition: transform 0.12s var(--sale), box-shadow 0.12s var(--sale); }
 .tamanos button:active:not(:disabled) { transform: translateY(var(--canto)); box-shadow: 0 0 0 #cbb698; }
@@ -328,6 +340,15 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 /* ── ¿Cuál traemos? ── */
 .voto { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: end; width: 100%; padding: 14px 16px; border: 0; background: none; text-align: left; }
 .voto .decant { width: 34px; }
+.h-dias { margin: 0; }
+.h-dias figcaption { margin-top: 5px; color: var(--tinta-2); font-size: 13px; text-align: right; }
+.t-debe { font-size: 18px; line-height: 1.3; }
+.t-debe b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.t .etiq .liga { min-height: 0; padding: 4px 0; font-size: 15px; }
+/* los frasquitos y al lado cuáles son */
+.t-cosas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: end; }
+.t-cosas .t-lista { padding-bottom: 4px; }
+.t-cosas.muchas { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 /* la fila de lo que sigue */
 .cola { display: none; }
 .cola { scroll-margin-top: 58px; }
@@ -361,3 +382,8 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 .vista canvas { position: absolute; left: -8px; top: 34px; width: 330px; height: 330px; transition: opacity 0.3s; }
 .vista .decant { position: absolute; right: 30px; bottom: 24px; width: 46px; filter: drop-shadow(16px 12px 4px rgb(70 82 160 / 0.55)); }
 
+/* ── Pedidos: lo que le falta a cada uno ── */
+.renglon .p-toca { display: grid; justify-items: start; gap: 5px; margin-top: 8px; color: var(--tinta-2); font-size: 14.5px; line-height: 1.25; }
+.p-toca .marca { font-weight: 600; }
+.p-toca > .mal { color: var(--mal); font-weight: 500; }
+.p-toca > span { text-wrap: balance; }

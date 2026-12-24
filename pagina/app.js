@@ -81,9 +81,8 @@ const alSol = () => {
   const y = scrollY + 40
   let c = ''
   if (y < deSol) c = scrollY > innerHeight * 0.3 ? 'en-cine' : ''
-  else if (y < deSol + enCine) c = 'al-sol'
   else if (y < aNoche) {
-    const k = deLaPared(y - deSol - enCine)
+    const k = deLaPared(Math.max(0, y - deSol - enCine)) // desde que sales rociado ya es la pared, aunque todavía sea la película
     c = k[1] > 128 ? 'al-sol en-pared' : 'en-pared'
     const b = k.join(' ')
     if (b !== banda) arriba.style.setProperty('--banda', (banda = b))

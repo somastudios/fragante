@@ -2,7 +2,7 @@
    pide nada más una acción. Lo que no se puede hacer ahorita se deja para luego y pasa hasta atrás. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { rpc, verComprobante } from '../base.js'
-import { usa, usaPuntos, p$, hace, plural, deEjemplo, une, cosas, ml, refresca } from '../datos.js'
+import { usa, usaPuntos, p$, hace, plural, deEjemplo, une, cosas, junto, ml, refresca } from '../datos.js'
 import { Boton, Carga, Cifra, Decant, Icono, Pesos, usaAviso } from '../piezas.jsx'
 import { Escribir, pagina } from '../escribir.jsx'
 import { usaDueno } from '../yo.js'
@@ -52,8 +52,10 @@ function corto({ que, p, x, g, n, l }) {
 const SENA = { avisar: 'whatsapp', escribir: 'whatsapp', gracias: 'whatsapp', alerta: 'alerta', comprobante: 'cobros', servir: 'frascos', entregar: 'palomita', votos: 'dinamicas', nivel: 'frascos', poco: 'frascos', costo: 'ganancia' }
 const Cosas = ({ p }) => (
   <>
-    <div className="t-frascos" aria-hidden="true">{p.cosas.filter((x) => !x.completo).slice(0, 5).map((x) => <Decant key={x.id} color={x.color} ml={x.ml} nombre={x.nombre} />)}</div>
-    <ul className="t-lista">{cosas(p.cosas).map((x, i) => <li key={i}>{x}</li>)}</ul>
+    <div className={'t-cosas' + (p.cosas.length > 2 ? ' muchas' : '')}>
+      <div className="t-frascos" aria-hidden="true">{p.cosas.filter((x) => !x.completo).slice(0, 5).map((x) => <Decant key={x.id} color={x.color} ml={x.ml} nombre={x.nombre} />)}</div>
+      <ul className="t-lista">{cosas(p.cosas).map((x, i) => <li key={i}>{junto(x)}</li>)}</ul>
+    </div>
     {p.regalos?.length > 0 && <p className="aviso">Agrégale de regalo: {une(p.regalos)}.</p>}
   </>
 )
@@ -96,7 +98,7 @@ export default function Hoy({ vende }) {
           {hoy ? <Cifra v={hoy.ventas} forma={p$} style={{ fontSize: 50 }} /> : <span className="cifra" style={{ fontSize: 50 }}>&nbsp;</span>}
           {h.v?.por_cobrar > 0 && <p className="chico">y te deben {p$(h.v.por_cobrar)}</p>}
         </div>
-        {h.v && <Dias dias={h.v.dias} />}
+        {h.v && <figure className="h-dias"><Dias dias={h.v.dias} /><figcaption>Últimos {h.v.dias.length} días</figcaption></figure>}
       </header>
       {!listo ? <Carga n={1} alto={380} /> : !van ? <Nada vende={vende} hizo={hechas.length} /> : (
         <section aria-label="Lo que sigue">
@@ -124,7 +126,7 @@ function Nada({ vende, hizo }) {
     </section>
   )
 }
-const Pie = ({ t, acaba, children, ver }) => <footer>{children}<div className="fila parte">{ver || <span />}<button type="button" className="liga" onClick={() => acaba(t, 'luego')}>Luego</button></div></footer>
+const Pie = ({ t, acaba, children, ver, luego = 'Luego' }) => <footer>{children}<div className="fila parte">{ver || <span />}<button type="button" className="liga" onClick={() => acaba(t, 'luego')}>{luego}</button></div></footer>
 
 function Una({ t, di, acaba, ponA, abre, punto }) {
   const [va, pon] = useState(null)
@@ -209,15 +211,16 @@ function Recibo({ t, haz, va, Error, acaba, Ver, di }) {
   const c = v?.comprobante
   const [liga, pon] = useState(null)
   const [cuanto, ponC] = useState(p.saldo)
+  const [otra, ponO] = useState(false) // llegó más o menos de lo que era
   const vivo = useRef(true)
   useEffect(() => { vivo.current = true; if (c) verComprobante(c.ruta).then((x) => vivo.current && pon(x), () => {}); return () => { vivo.current = false } }, [c?.ruta])
   useEffect(() => { if (v) ponC(v.ahora) }, [v?.ahora])
   return <>
-    <p className="etiq">Pedido {p.folio}, mandó su comprobante</p>
+    <p className="etiq fila parte"><span>Mandó su comprobante</span>{Ver}</p>
     <h2 className="titulo">¿Te llegó lo de {pila(p.nombre)}?</h2>
     <a className="t-recibo" href={liga || undefined} target="_blank" rel="noopener" aria-label="Ver el comprobante en grande">{!liga ? <span className="chico">Abriendo…</span> : c?.tipo === 'application/pdf' ? <span>Ver el PDF</span> : <img src={liga} alt="Comprobante" />}</a>
-    <Pesos t="Revisa en tu banco que hayan llegado" valor={cuanto} cambia={ponC} />
+    {otra ? <Pesos t="¿Cuánto llegó?" valor={cuanto} cambia={ponC} /> : <p className="t-debe">Revisa en tu banco que hayan entrado <b>{p$(cuanto)}</b></p>}
     {Error}
-    <Pie t={t} acaba={acaba} ver={Ver}><Boton tipo="pri todo grande" va={va === 'r'} disabled={!cuanto || !c} onClick={() => haz('r', async () => { await rpc('revisar_comprobante', { p_id: c.id, p_sirve: true, p_centavos: cuanto, p_motivo: null }); di(p.estado === 'pedido' ? 'Quedó pagado y apartado, falta servirlo y entregarlo.' : 'Quedó pagado.'); acaba(t); refresca() })}>Sí llegó</Boton></Pie>
+    <Pie t={t} acaba={acaba} luego="Todavía no llega" ver={!otra && <button type="button" className="liga" onClick={() => ponO(true)}>Llegó otra cantidad</button>}><Boton tipo="pri todo grande" va={va === 'r'} disabled={!cuanto || !c} onClick={() => haz('r', async () => { await rpc('revisar_comprobante', { p_id: c.id, p_sirve: true, p_centavos: cuanto, p_motivo: null }); di(p.estado === 'pedido' ? 'Quedó pagado y apartado, falta servirlo y entregarlo.' : 'Quedó pagado.'); acaba(t); refresca() })}>Sí llegó</Boton></Pie>
   </>
 }

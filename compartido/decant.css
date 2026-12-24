@@ -19,12 +19,9 @@
 .decant:not(.abierto) .d-tapa { transition-delay: 0.62s; }
 .abierto .d-bomba { transform: translateY(-190cqw); opacity: 0; }
 .abierto .d-tapa { transform: translateY(-260cqw); opacity: 0; }
-/* el chorro: uno cae desde arriba hasta la boca y el otro sigue adentro del vidrio */
-.chorro { z-index: 0; left: 44%; bottom: calc((var(--h) - 0.12) * 100cqw); width: 12%; height: 100vh; background: linear-gradient(90deg, var(--k1), var(--k0) 40%, #fff6 55%, var(--k0) 70%, var(--k1)); border-radius: 99px; transform: scaleY(0); transform-origin: 50% 0; transition: transform 0.12s; }
+/* el chorro de adentro del vidrio; el de afuera lo dibuja pagina/chorro.js */
 .d-chorro { position: absolute; left: 43%; bottom: 0; width: 14%; height: 100%; background: linear-gradient(90deg, var(--k1), var(--k0) 45%, var(--k1)); transform: scaleY(0); transform-origin: 50% 0; }
-.cae .chorro { transform: scaleY(1); transition: transform 0.18s cubic-bezier(0.6, 0, 1, 0.7); }
-.cae .d-chorro { transform: scaleY(1); transition: transform 0.08s 0.16s linear; }
-.decant:not(.cae) .chorro { transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.13s; }
-.decant:not(.cae) .d-chorro { transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.08s 0.1s; }
+.cae .d-chorro { transform: scaleY(1); transition: transform 0.09s linear; }
+.decant:not(.cae) .d-chorro { transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.09s; }
 .cohete .d-tapa { transform: translateY(-260cqw); opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .decant, .decant * { transition: none !important; } }

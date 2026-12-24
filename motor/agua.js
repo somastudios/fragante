@@ -38,11 +38,11 @@ void main(){
     c=mix(aire,l,den);
   } else c=aire+uC0*.35*exp(d*.55);
   // el frasco de verdad, medio metido: lo de abajo se tiñe y se dobla con la ola
-  if(uFv.x>0.){ vec2 f=(q+on*vec2(-9.,9.)*den-uFr.xy)/uFr.zw; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){ vec4 t=texture(uFo,f); float h=den*uFv.y*(.42+.40*smoothstep(0.,260.,d)); vec3 k=mix(t.rgb*uFv.z,t.rgb*mix(vec3(1.),uC0,.5)*1.04+c*t.a*.20,h); c=mix(c,k/max(t.a,.001),t.a*uFv.x); } }
+  if(uFv.x>0.){ vec2 f=(q+on*vec2(-9.,9.)*den-uFr.xy)/uFr.zw; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){ vec4 t=texture(uFo,f); float h=den*uFv.y*(.42+.40*smoothstep(0.,260.,d)); vec3 k=mix(t.rgb*uFv.z,t.rgb*mix(vec3(1.),uC0,.5)*1.04+c*t.a*.20,h); c=mix(c,k/max(t.a,.001),t.a*uFv.x*smoothstep(18.,92.,q.y)); } }
   // las letras: adentro son oscuras y se mueven con el perfume, afuera son claras y quietas
-  if(uTv.x>0.){ vec2 f=(q+on*vec2(-26.,26.)*den-uTr.xy)/uTr.zw; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){ float t=texture(uTi,f).r; float s=texture(uTi,f+vec2(1.1,-1.3)/uTr.zw).r; vec3 k=mix(vec3(uTv.y),uC2*.55,den); c=mix(c,k,t*uTv.x*mix(1.,.93,den)); c+=uC0*max(0.,s-t)*.55*den*uTv.x; } }
+  if(uTv.x>0.){ vec2 f=(q+on*vec2(-26.,26.)*den-uTr.xy)/uTr.zw; if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.){ float ar=smoothstep(50.,116.,q.y); float t=texture(uTi,f).r*ar; float s=texture(uTi,f+vec2(1.1,-1.3)/uTr.zw).r*ar; vec3 k=mix(vec3(uTv.y),uC2*.55,den); c=mix(c,k,t*uTv.x*mix(1.,.93,den)); c+=uC0*max(0.,s-t)*.55*den*uTv.x; } }
   // la pared del frasco: se oscurece y brilla en las orillas
-  float e=min(q.x,uR.x-q.x); c*=.55+.45*smoothstep(0.,16.,e); c+=vec3(1.,.93,.85)*(smoothstep(3.,8.,e)*smoothstep(15.,9.,e))*.10*uAi;
+  float e=min(q.x,uR.x-q.x); c*=mix(1.,.55+.45*smoothstep(0.,16.,e),uAi); c+=vec3(1.,.93,.85)*(smoothstep(3.,8.,e)*smoothstep(15.,9.,e))*.10*uAi;
   o=vec4(c,1.);
 }`
 const lin = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)

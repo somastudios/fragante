@@ -2,10 +2,11 @@
    Rociarlo enseña a qué huele; mantener el botón sirve, y lo que te sirves le baja al frasco.
    El frasquito pasa por: vacio → sirviendo → cerrando → lleno → guardado, o lleno → tirando → vacio. */
 import { $, $$, S, el, foto, num, tope, mix, suave, quedan, guardaCajita, avisa, dice, enRato, llevaA } from './estado.js'
-import { TAMAÑOS, pesos, vaCosta, ajusta, dura } from '../compartido/cuentas.js'
+import { TAMAÑOS, pesos, ajusta, dura } from '../compartido/cuentas.js'
 import { lineal, aSrgb } from '../compartido/color.js'
 import { AROMAS } from './aromas.js'
 import { frasquito } from './frasquito.js'
+import { creaChorro, boquilla } from './chorro.js'
 import { creaNube } from '../motor/nube.js'
 import { va as mandaLienzo, regresa as regresaLienzo, lienzoALaVista, abreFrasco } from './viaje.js'
 import { suena, vibra } from './sonido.js'
@@ -25,6 +26,8 @@ let P = null // el perfume de este cuarto
 let desde = null // la gota por la que se entró
 let regresaA = null // o el botón, si no fue por una gota
 let vial, piezas
+let chorro = null
+let sale = 0.5 // de qué parte de lo ancho del frasco brinca el perfume
 let nube = null
 const f = { estado: 'vacio', ml: 0, hasta: null, reloj: 0 }
 
@@ -37,7 +40,7 @@ function arma() {
     el('div', { clase: 'c-frente' },
       (q.regresa = boton({ clase: 'c-regresa', 'aria-label': 'Regresar a todos los perfumes', onclick: () => cierra() }, '‹')),
       el('div', { clase: 'c-quien' }, (q.nombre = el('h2', { id: 'c-nombre', tabindex: '-1' })), (q.de = el('p', {})), (q.oler = boton({ clase: 'c-oler', onclick: () => huele() }, el('span', { clase: 'bomba', 'aria-hidden': 'true' }, el('i'), el('i')), el('b', {}, '¿A qué huele?')))),
-      (q.mesa = el('div', { clase: 'c-mesa' }, (q.foto = el('div', { clase: 'c-foto' })), (q.vial = el('div', { clase: 'c-vial' })),
+      (q.mesa = el('div', { clase: 'c-mesa' }, (q.foto = el('div', { clase: 'c-foto' })), (chorro ||= creaChorro()).svg, (q.vial = el('div', { clase: 'c-vial' })),
         // los tamaños van marcados en el vidrio, a la altura a la que de verdad llegan
         (q.escala = el('div', { clase: 'escala', role: 'group' }, TAMAÑOS.map((t) => boton({ 'data-ml': t, estilo: `--m:${t}`, onclick: () => empieza(t) }, el('b', {}, `${t} ml`), el('span'))))),
         (q.cuenta = el('p', { clase: 'c-cuenta', 'aria-hidden': 'true' }, el('b'), el('span'))))),
@@ -142,7 +145,7 @@ export async function abre(p, gota, { salta = true, empuja = true } = {}) {
   caja.scrollTop = 0
   mandaLienzo('cuarto', $('.c-escena', caja))
   const { L } = S
-  if (L) { L.prende(true); L.nivel(1.08, true); L.letrero.ver = 0; L.cielo = DIA; L.aire = 0.6; L.mece = 1; L.colores(P.mundo, true) }
+  if (L) { L.prende(true); L.nivel(1.08, true); L.letrero.ver = 0; L.cielo = DIA; L.aire = 0.28; L.mece = 1; L.colores(P.mundo, true) }
   moja(0)
   const a = vuelo && enMesa()
   if (a) {
@@ -184,7 +187,7 @@ export async function entraDePortada(p, sigueAbajo = () => false) {
   raiz.classList.add('en-cuarto')
   mandaLienzo('cuarto', $('.c-escena', caja), true)
   L.amanece(DIA)
-  L.aire = 0.6
+  L.aire = 0.28
   L.mece = 1
   L.colores(p.mundo)
   pinta(true, 0, true)
@@ -342,7 +345,6 @@ function pinta(entra, lado = 0, yaEsta = false) {
   q.de.textContent = `${p.casa}, ${PARA[p.para] || ''}.` // las notas no se dicen aquí: se rocían
   q.foto.replaceChildren(foto(p, false, { alt: `Frasco de ${p.nombre}, de ${p.casa}`, loading: 'eager', style: `--mm:${tope(((p.foto?.mm || 120) / 165) ** 0.5, 0.6, 1)}` }))
   vial = frasquito({ color: p.color, ml: 0, tam: 10, nombre: p.nombre, abierto: true })
-  vial.prepend(el('span', { clase: 'chorro' }))
   $('.d-agua', vial).prepend(el('span', { clase: 'd-chorro' }))
   q.vial.replaceChildren(vial)
   Object.assign(f, { estado: 'vacio', ml: 0, hasta: null })
@@ -350,6 +352,8 @@ function pinta(entra, lado = 0, yaEsta = false) {
   q.escala.setAttribute('aria-label', `Servir ${p.nombre}`)
   if (!entra) S.L?.nivel(altura(), false, 6)
   if (!yaEsta) moja(entra ? 0 : lado)
+  sale = 0.5
+  boquilla(p.foto).then((x) => P === p && (sale = x))
   pintaMas()
   refresca()
   enRato(preparaNube)
@@ -379,7 +383,7 @@ export function refresca() {
   q.vacia.onclick = guardado ? otro : () => tira()
   if (guardado) return escribe('Ya está en tu cajita.')
   if (lleno) { const [a, b] = dura(f.ml); return escribe(`${f.ml} ml por ${pesos(P.precios[f.ml])}. Con 4 disparos al día te dura de ${a} a ${b} días.`) }
-  escribe(queda < 10 ? `Quedan ${num(queda)} ml de este frasco.` : 'Suelta cuando quieras, se ajusta al tamaño más cercano.')
+  escribe(queda < 10 ? `Quedan ${num(queda)} ml de este frasco.` : 'Mantén y suelta en 3, 5 o 10 ml, o toca el tamaño.')
 }
 function pintaMas() {
   const p = P
@@ -473,14 +477,21 @@ export function empieza(hasta = null) {
   if (f.estado === 'lleno') { vial.classList.add('abierto'); vial.classList.remove('puesta'); vial.mide(10); f.ml = 0 }
   if (f.estado === 'sirviendo') { if (hasta) f.hasta = hasta; return }
   Object.assign(f, { estado: 'sirviendo', hasta, reloj: 0 })
-  escribe(hasta ? `Sirviendo ${hasta} ml.` : 'Suelta cuando quieras, se ajusta al tamaño más cercano.')
+  escribe(hasta ? `Sirviendo ${hasta} ml.` : 'Suelta cuando quieras.')
   raiz.classList.toggle('suena', suena.encendido)
   if (S.calma) { f.ml = hasta || 5; return para(true) }
-  vial.classList.add('cae')
+  // el perfume brinca de su frasco; el frasco se encoge tantito al empujarlo
+  const m = lugarDe(piezas.mesa)
+  const v = lugarDe(piezas.vial)
+  const de = S.L && fr.id === P.id ? { x: S.L.frasco.x + S.L.frasco.w * sale, y: S.L.frasco.y + caja.scrollTop } : (() => { const r = lugarDe($('.c-foto img', caja) || piezas.foto); return { x: r.x + r.w * sale, y: r.y } })()
+  chorro.sale({ x: de.x - m.x, y: de.y - m.y + 5 }, { x: v.x - m.x + v.w / 2, y: v.y - m.y + v.h - v.w * 4.0 }, P.color, v.w)
+  fr.vk -= 0.85
+  let cayo = false
   piezas.cuenta.classList.add('ver')
   piezas.mesa.classList.add('sirviendo')
   piezas.sirve.classList.add('va-llenando')
   let antes = performance.now()
+  let lleva = 0
   const yo = ++anda
   const paso = (t) => {
     if (yo !== anda || f.estado !== 'sirviendo') return
@@ -488,14 +499,17 @@ export function empieza(hasta = null) {
     antes = t
     f.reloj += dt
     const tenia = f.ml
-    if (f.reloj > 0.2) f.ml = Math.min(f.hasta || maximo(), f.ml + dt * 3.1 * tope((f.reloj - 0.16) / 0.3, 0.25, 1))
+    if (chorro.cuadro(dt) && !cayo) { cayo = true; vial.classList.add('cae'); f.reloj = 0.2; S.L?.empuja(0.8, 0.2) }
+    if (cayo) f.ml = Math.min(f.hasta || maximo(), f.ml + dt * 3.1 * tope((f.reloj - 0.16) / 0.3, 0.25, 1))
     suena.sirve(f.ml / 10, dt)
     for (let k = 1; k <= 10; k++) if (tenia < k && f.ml >= k) { const m = TAMAÑOS.includes(k); vibra(m ? 24 : 6); if (m) marca(k) }
     vial.nivel(f.ml)
     piezas.sirve.style.setProperty('--v', (f.ml * 10).toFixed(1))
     const b = piezas.cuenta
     b.style.setProperty('--ml', f.ml.toFixed(3)) // sube con el nivel
-    b.firstChild.textContent = pesos(vaCosta(P.precios, f.ml))
+    // el precio es el de lo que te llevas si sueltas ahorita: nunca uno que no se cobra
+    const llevas = f.hasta || ajusta(f.ml, quedan(P))
+    if (llevas !== lleva) { if (lleva && f.ml > 0.1) b.animate([{ scale: 1.16 }, { scale: 1 }], { duration: 320, easing: 'cubic-bezier(.2,1.4,.4,1)' }); lleva = llevas; b.firstChild.textContent = pesos(P.precios[llevas]) }
     b.lastChild.textContent = f.ml.toFixed(1) + ' ml'
     S.L?.nivel(altura(f.ml), false, 9)
     if (f.ml >= (f.hasta || maximo()) - 1e-6) return para(true)
@@ -515,12 +529,25 @@ function suelta() {
   if (t > f.ml) f.hasta = t // le falta poquito: termina de llegar
   else para(true)
 }
+/** Lo que ya venía en el aire termina de caer. */
+function escurre(v) {
+  if (!chorro.corre) return void v?.classList.remove('cae')
+  chorro.corta()
+  let antes = performance.now()
+  const paso = (t) => {
+    chorro.cuadro(Math.min(0.05, (t - antes) / 1000))
+    antes = t
+    if (chorro.corre) requestAnimationFrame(paso)
+    else v?.classList.remove('cae')
+  }
+  requestAnimationFrame(paso)
+}
 /** Se cierra el chorro; si terminó, entra la bomba, se pega la etiqueta y cae la tapa. */
 function para(cierra_) {
   anda++
   suena.calla()
   raiz.classList.remove('suena')
-  vial?.classList.remove('cae')
+  escurre(vial)
   piezas.cuenta.classList.remove('ver')
   piezas.mesa.classList.remove('sirviendo')
   piezas.sirve.classList.remove('va-llenando')
@@ -575,7 +602,6 @@ function tira() {
 }
 function nuevoVial() {
   vial = frasquito({ color: P.color, ml: 0, tam: 10, nombre: P.nombre, abierto: true })
-  vial.prepend(el('span', { clase: 'chorro' }))
   $('.d-agua', vial).prepend(el('span', { clase: 'd-chorro' }))
   piezas.vial.replaceChildren(vial)
   if (!S.calma) vial.animate([{ transform: 'translateX(120%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2,1.2,.3,1)' })

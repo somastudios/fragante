@@ -30,7 +30,7 @@ export function ponRaspadito(c) {
       c.replaceChildren(tarjeta(p))
     } catch (x) { error.textContent = x.message; b.disabled = false }
   } },
-    el('p', { clase: 'raspa-t' }, r.titulo), el('p', {}, 'Deja tu WhatsApp, raspa y tu premio se pone solo.'),
+    el('p', { clase: 'raspa-t' }, r.titulo), el('p', {}, 'Deja tu WhatsApp, raspa y tu premio se agrega a tu pedido.'),
     el('div', { clase: 'campo', estilo: 'grid-template-columns:minmax(0,1fr) auto;gap:14px;margin:0' }, el('input', { name: 'telefono', type: 'tel', inputmode: 'tel', value: datos.telefono, 'aria-label': 'Tu WhatsApp', placeholder: '341 123 4567', autocomplete: 'tel-national' }), el('button', { clase: 'liga', type: 'submit' }, 'Raspar')), error)
   c.replaceChildren(f)
 }

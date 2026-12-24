@@ -167,7 +167,6 @@ try {
     await p.getByRole('button', { name: 'Vender', exact: true }).tap()
     await p.locator('.dile input').fill('dos yara de 5 y hawas 10, transferencia')
     await p.getByRole('button', { name: 'Hawas Malibu', exact: true }).tap()
-    await p.getByRole('button', { name: /^Eso es, \$300 por transferencia/ }).tap()
     await p.locator('.boton.pri', { hasText: 'Transferencia' }).tap()
     await p.getByText('Yara, 5 ml, Yara, 5 ml y Hawas Malibu, 10 ml').waitFor()
     await foto(p, '2-dicho')

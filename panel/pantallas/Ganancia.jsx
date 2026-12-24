@@ -47,7 +47,7 @@ function consejo(x) {
 }
 export default function Ganancia() {
   const g = usa('panel_ganancia')
-  const [cual, pon] = useState('frascos')
+  const [cual, pon] = useState('meses')
   const [gasto, abre] = useState(false)
   const di = usaAviso()
   if (!g.v) return <div className="pantalla"><h1 className="titulo">Ganancia</h1>{g.error ? <Error1 e={g.error} otra={g.refresca} /> : <Carga n={3} alto={150} />}</div>

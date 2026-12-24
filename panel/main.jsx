@@ -23,7 +23,7 @@ const Primeros = lazy(() => import('./pantallas/Primeros.jsx'))
 
 const SECCIONES = [
   ['hoy', 'Hoy', 'hoy', Hoy], ['pedidos', 'Pedidos', 'pedidos', Pedidos], ['frascos', 'Frascos', 'frascos', Frascos], ['clientes', 'Clientes', 'clientes', Clientes], ['catalogo', 'Catálogo', 'catalogo', Catalogo],
-  ['dinamicas', 'Dinámicas', 'dinamicas', Dinamicas], ['ganancia', 'Ganancia', 'ganancia', Ganancia, 'dueno'], ['cobros', 'Cobros', 'cobros', Cobros, 'dueno'], ['ajustes', 'Ajustes', 'ajustes', Ajustes],
+  ['dinamicas', 'Promos y votos', 'dinamicas', Dinamicas], ['ganancia', 'Ganancia', 'ganancia', Ganancia, 'dueno'], ['cobros', 'Cobros', 'cobros', Cobros, 'dueno'], ['ajustes', 'Ajustes', 'ajustes', Ajustes],
 ]
 const ruta = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
 const usaRuta = () => useSyncExternalStore((f) => { addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, () => location.hash) && ruta()
@@ -52,7 +52,7 @@ function Armazon({ yo }) {
   const [vende, abre] = useState(null)
   const suena = useRef(null)
   useEffect(() => late((p) => {
-    di(p.por_confirmar === 1 ? 'Entró un pedido.' : `Entró un pedido, tienes ${p.por_confirmar} por confirmar.`, { boton: 'Verlo', alTocar: () => { location.hash = '#/hoy' } })
+    di(p.por_confirmar === 1 ? 'Entró un pedido.' : `Entró un pedido, tienes ${p.por_confirmar} por servir.`, { boton: 'Verlo', alTocar: () => { location.hash = '#/hoy' } })
     navigator.vibrate?.([40, 60, 40])
   }), [])
   useEffect(() => {
@@ -71,7 +71,7 @@ function Armazon({ yo }) {
   }, [pulso?.por_confirmar])
   const visibles = SECCIONES.filter((s) => !s[4] || yo.rol === s[4])
   const S = visibles.find((s) => s[0] === donde)?.[3] || (donde === 'mas' ? Mas : donde === 'primeros' ? Primeros : Hoy)
-  const globo = (k) => (k === 'hoy' && pulso?.por_confirmar ? <b className="globo"><span className="solo-voz">Por confirmar: </span>{pulso.por_confirmar}</b> : null)
+  const globo = (k) => (k === 'hoy' && pulso && pulso.por_confirmar + pulso.por_entregar > 0 ? <b className="globo punto"><span className="solo-voz">Tienes pendientes</span></b> : null)
   const enBarra = ['hoy', 'pedidos', 'frascos']
   return (
     <Yo value={yo}>

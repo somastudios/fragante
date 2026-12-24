@@ -10,7 +10,7 @@ export function creaCompletos() {
   const conPrecio = completos.filter((c) => c.precio)
   // primero los que tienen precio, luego una muestra de lo que se consigue sobre pedido
   const van = [...conPrecio.map((c) => ({ p: perfumes.find((p) => p.id === c.perfume_id), c })), ...perfumes.filter((p) => p.foto && !conPrecio.some((c) => c.perfume_id === p.id)).slice(0, Math.max(0, 9 - conPrecio.length)).map((p) => ({ p }))].filter((x) => x.p)
-  $('#entrada-completos').textContent = `Se aparta con el ${promos.anticipo} %. Las fotos son nuestras.`
+  $('#entrada-completos').textContent = `Se aparta con el ${promos.anticipo} % y el resto lo pagas al recibirlo.`
   $('#vitrina').replaceChildren(...van.map(({ p, c }) => el('figure', { estilo: `--c0:${p.mundo[0]};--c1:${p.mundo[1]}` },
     el('div', { clase: 'pie' }, foto(p, false, { alt: `Frasco de ${p.nombre}, de ${p.casa}`, style: `--mm:${tope(((p.foto?.mm || 120) / 165) ** 0.62, 0.5, 1) * 0.94}` })),
     el('figcaption', {}, p.nombre, el('small', {}, c ? `${c.ml} ml, ${pesos(c.precio)}${c.sobre_pedido ? ', sobre pedido' : ''}` : `${p.casa}, sobre pedido`),

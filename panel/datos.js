@@ -144,6 +144,16 @@ export function falta(t) {
   return s < 3600 ? `en ${Math.max(1, Math.round(s / 60))} min` : s < 172800 ? `en ${Math.round(s / 3600)} h` : `en ${Math.round(s / 86400)} días`
 }
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
+/** Qué le falta a un pedido. Es lo mismo que dice Hoy, para que en Pedidos no haya que traducirlo. */
+export function queFalta(p) {
+  if (p.estado === 'entregado' || p.estado === 'cancelado') return null
+  if (p.alerta || p.no_alcanza) return ['Revísalo', 'mal']
+  if (p.comprobante) return ['Revisa si te llegó', 'oro']
+  if (p.estado === 'apartado') return ['Falta entregarlo', 'oro']
+  return p.pago === 'mercadopago' && p.saldo > 0 ? ['Falta que pague', ''] : ['Falta servirlo', 'oro']
+}
+/** El número no se separa de sus mililitros al final de un renglón. */
+export const junto = (t) => t.replace(/ ml/g, '\u00a0ml')
 export const cosas = (l) => l.map((x) => `${x.nombre}, ${x.completo ? 'frasco completo de ' : ''}${x.ml} ml`)
 export const une = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1))
 export const colores = (c) => ({ '--k0': c?.[0], '--k1': c?.[1], '--k2': c?.[2] })

@@ -38,7 +38,7 @@ export async function abreRegalo(llave) {
   caja.focus() // que no salga un recuadro en el primer botón
   if (L) {
     mandaLienzo('regalo', jarra)
-    Object.assign(L, { cielo: [[0.93, 0.87, 0.79], [0.99, 0.92, 0.82]], aire: 0.6, mece: 1 })
+    Object.assign(L, { cielo: [[0.93, 0.87, 0.79], [0.99, 0.92, 0.82]], aire: 0.28, mece: 1 })
     L.colores(p.mundo, true)
     L.nivel(0.04, true)
     L.nivel(0.33, false, 2.2)
