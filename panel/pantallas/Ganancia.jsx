@@ -57,7 +57,7 @@ export default function Ganancia() {
   const total = l.reduce((s, f) => s + (f.vendido - f.costo), 0)
   const compra = v.perfumes.map((x) => ({ ...x, c: consejo(x) })).sort((a, b) => b.c[0] - a.c[0] || b.ganancia - a.ganancia)
   return (
-    <div className="pantalla">
+    <div className={'pantalla' + (cual === 'meses' ? ' columnas' : '')}>
       <h1 className="titulo">Ganancia</h1>
       <Selector t="Qué ver" valor={cual} cambia={pon} opciones={[['frascos', 'Por frasco'], ['meses', 'Por mes'], ['comprar', 'Qué comprar']]} />
       {cual === 'frascos' && <>

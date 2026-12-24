@@ -1,4 +1,4 @@
-/* Dinámicas · lo que hace que la gente vuelva: la votación, códigos, raspadito y promociones. Y lo que piden y
+/* Promos y votos · lo que hace que la gente vuelva: la votación, códigos, raspadito y promociones. Y lo que piden y
    todavía no hay, que es la lista de qué conviene comprar. */
 import { useCallback, useState } from 'react'
 import { rpc } from '../base.js'
@@ -21,7 +21,7 @@ export default function Dinamicas() {
   const r = v.raspaditos[0]
   const prende = async (x, si) => { try { await rpc('guardar_raspadito', { p: { ...x, activo: si } }); refresca(); di(si ? 'Ya está en tu página.' : 'Se quitó de tu página.') } catch (e) { di(e.message, { mal: true }) } }
   return (
-    <div className="pantalla">
+    <div className="pantalla columnas">
       <h1 className="titulo">Promos y votos</h1>
       <section className="pila">
         <div className="fila parte"><h2 className="subtitulo">¿Cuál traemos?</h2><button type="button" className="liga" onClick={() => abre({ que: 'candidato', x: null })}>Agregar uno</button></div>

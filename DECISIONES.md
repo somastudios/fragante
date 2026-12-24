@@ -4,11 +4,20 @@ Lo que se decidió sin preguntar, con su porqué. Lo más nuevo va arriba.
 
 | Fecha | Decisión | Por qué | Lo que se descartó |
 |---|---|---|---|
+| 2026-12-24 | El perfume brinca de su frasco y cae en el tuyo | Antes caía del cielo y nadie sabía de dónde. El arco sale de la parte más alta de cada foto, así que le queda a las 33 | Inclinar el frasco: las fotos son planas y se nota |
+| 2026-12-24 | Mientras sirves, el letrerito dice lo que vas a pagar si sueltas ahí, no un precio por mililitro | Nadie cobra 4.3 ml. Un precio que no existe se siente como trampa al llegar a la cajita | El número corriendo |
+| 2026-12-24 | «Fragante» se lee derecho adentro de la gota | Una gota de verdad voltea lo que tiene detrás, y así estaba. Parecía error de imprenta. Se resolvió como lo hacen los fotógrafos: el letrero de atrás está de cabeza | Dejarlo real y explicarlo |
+| 2026-12-24 | El viaje por el atomizador suena, pero deslizar nunca prende el sonido | El sonido empieza cuando alguien toca algo. Ya encendido, corre más fuerte entre más rápido vas | Que sonara desde que entras |
+| 2026-12-24 | El video para enseñarla sale de la página de verdad, cuadro por cuadro | No enseña nada que no pase. Si algo cambia, se vuelve a grabar con un comando | Editar una animación aparte |
+| 2026-12-24 | En el panel nada más hay un número de pendientes, el de Hoy. En la barra es un punto | Dos números distintos obligan a preguntarse cuál es el bueno | Un globo por sección |
+| 2026-12-24 | Lo que se dictó se corrige con el dedo y se cobra ahí mismo | Repetir la frase completa por un tamaño equivocado cansa. Cada renglón tiene sus tamaños, cuántos y, si hay duda, cuál | Un paso de confirmar |
+| 2026-12-24 | Pedidos usa las palabras de Hoy: por servir, por entregar. Cada uno dice qué le falta, y el que más espera va arriba | «Por confirmar» no decía qué hacer | Etiquetas de estado |
+| 2026-12-24 | El comprobante pregunta «¿Te llegó?» y contesta con «Sí llegó», «Todavía no llega» o «Llegó otra cantidad» | Son las tres cosas que pasan. Antes el monto era un campo que invitaba a escribir | Un campo siempre abierto |
 | 2026-12-24 | «Sírvete uno» mete directo al frasco de la portada, y si no sueltas el botón ya te estás sirviendo | Es la mejor idea del sitio y estaba hasta el final del recorrido. Lo dijo quien vio la página sin que le explicaran nada | Que el botón bajara al catálogo |
 | 2026-12-24 | Los tamaños van marcados en el vidrio, a la altura a la que llegan, con su precio | Antes había dos maneras de escoger lo mismo y ninguna se veía elegida. Ahora la regla es el botón | Tres botones aparte |
 | 2026-12-24 | La vaquita se cambió por «¿Cuál traemos?»: votas y el frasquito se llena | La vaquita no se entendió: pedía dinero por algo que todavía no existe. Un voto no cuesta, dice qué comprar y deja a quién avisarle | Explicarla mejor |
 | 2026-12-24 | Los votos dicen cuántos faltan, no cuántos van | «Falta 1» mueve más que «11 votos» | Los dos números |
-| 2026-12-24 | Quien enseña su decant y trae a alguien puede recibir un código. Viene apagado (`trae_pct` en cero) | Cuánto regalar lo decide el negocio. Se enciende en Dinámicas | Ponerle un porcentaje inventado |
+| 2026-12-24 | Quien enseña su decant y trae a alguien puede recibir un código. Viene apagado (`trae_pct` en cero) | Cuánto regalar lo decide el negocio. Se enciende en Promos y votos | Ponerle un porcentaje inventado |
 | 2026-12-24 | «El más pedido» sale solo si la base lo respalda: cinco entregas o más en 30 días | No se presume lo que no ha pasado | Escogerlo a mano |
 | 2026-12-24 | La cajita vacía no se enseña | Era una pantalla completa para decir que no hay nada. El contador de arriba ya lo dice | Tres frasquitos vacíos esperando |
 | 2026-12-24 | Las notas de cada perfume no se dicen al entrar: se descubren al rociarlo | Si ya las leíste, «¿A qué huele?» no tiene chiste. Abajo siguen escritas para quien las busca | Decirlas dos veces |

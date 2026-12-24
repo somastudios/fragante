@@ -67,7 +67,7 @@ export function libro(hojas) {
   ]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
 }
 
-const ESTADO = { pedido: 'Por confirmar', apartado: 'Por entregar', entregado: 'Entregado', cancelado: 'Cancelado' }
+const ESTADO = { pedido: 'Por servir', apartado: 'Por entregar', entregado: 'Entregado', cancelado: 'Cancelado' }
 const PAGO = { whatsapp: 'Por WhatsApp', efectivo: 'Efectivo', transferencia: 'Transferencia', mercadopago: 'En línea' }
 const ORIGEN = { pagina: 'Página', mostrador: 'Mostrador', vaquita: 'Vaquita' }
 /** La copia del negocio, con una hoja por cosa. */

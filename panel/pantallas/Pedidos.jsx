@@ -16,7 +16,7 @@ const PAGO = { whatsapp: 'el pago lo acuerdan', efectivo: 'paga al recibir', tra
 export function Dias({ dias }) {
   const m = Math.max(...dias.map((d) => d.ventas), 1)
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${dias.length}, 1fr)`, gap: 3, alignItems: 'end', height: 44 }} role="img" aria-label={`Ventas de los últimos ${dias.length} días. Hoy: ${p$(dias.at(-1).ventas)}.`}>
+    <div className="dias" style={{ display: 'grid', gridTemplateColumns: `repeat(${dias.length}, 1fr)`, gap: 3, alignItems: 'end', height: 44 }} role="img" aria-label={`Ventas de los últimos ${dias.length} días. Hoy: ${p$(dias.at(-1).ventas)}.`}>
       {dias.map((d, i) => <i key={d.dia} title={p$(d.ventas)} style={{ height: d.ventas ? `${Math.max(10, (d.ventas / m) * 100)}%` : 3, borderRadius: 4, background: i === dias.length - 1 ? 'linear-gradient(180deg, var(--pri-c), var(--pri))' : 'rgb(28 34 87 / 0.24)', transition: 'height 0.6s var(--sale)' }} />)}
     </div>
   )

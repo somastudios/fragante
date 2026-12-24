@@ -66,7 +66,9 @@ const evalua = async (f, ...a) => {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text)
   return r.result.value
 }
-let marca = Number(process.hrtime.bigint() / 1000n) / 1000 // el reloj del compositor, en ms: sale del mismo que usa el navegador
+// El reloj de las animaciones, en ms. Va una hora adelante del de verdad: si la página está quieta, el navegador lo pone a la
+// hora real, y como grabar es más lento que ver, se quedaría esperando al video.
+let marca = Number(process.hrtime.bigint() / 1000n) / 1000 + 36e5
 /** Pasa un cuadro. Si foto, regresa el JPEG. calma: cuántos ms reales se le dan para abrir las imágenes que pidió. */
 async function cuadro(ms, foto, calma = 26) {
   await evalua(`__T.avanza(${ms})`)
@@ -122,7 +124,7 @@ const mano = {
   async presiona(sel) { const [x, y] = await mano.donde(sel); await mano.dedo(x, y, true); await mano.pasa(0.18); await mano.toque('touchStart', x, y); return async () => { await mano.toque('touchEnd', x, y); await mano.dedo(x, y, false) } },
   /** Baja la página de aquí hasta tantas pantallas o hasta un elemento, en tantos segundos. scrollTo regresa una promesa que se
       cumple hasta el cuadro que sigue: por eso el «; 0». */
-  async baja(a, seg, forma = suave) { const de = await evalua('scrollY'); const y = await evalua((a) => (typeof a === 'string' ? document.querySelector(a).getBoundingClientRect().top + scrollY : a * innerHeight), a); const k = Math.round(seg * FPS); for (let i = 1; i <= k; i++) { await evalua(`scrollTo(0, ${de + (y - de) * forma(i / k)}); 0`); await otro() } },
+  async baja(a, seg, forma = suave) { const de = await evalua('scrollY'); const y = await evalua((a) => (typeof a === 'string' ? document.querySelector(a).getBoundingClientRect().top + scrollY : a * innerHeight), a); const k = Math.round(seg * FPS); for (let i = 1; i <= k; i++) { await evalua(`scrollTo({ top: ${de + (y - de) * forma(i / k)}, behavior: 'instant' }); 0`); await otro() } },
 }
 try {
   await (await import(pathToFileURL(resolve(guion)).href)).default(mano)

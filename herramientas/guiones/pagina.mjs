@@ -5,46 +5,47 @@ export default async (m) => {
   await m.abre('http://127.0.0.1:5173/?intro')
   await m.graba()
   await m.hasta(`!document.documentElement.classList.contains('en-intro')`, 9)
-  await m.pasa(0.75)
+  await m.pasa(0.55)
 
   // se sirve desde la portada, sin soltar
   const suelta = await m.presiona('#b-sirvete')
   await m.hasta('F.cuarto().ml >= 4.75', 10)
   await suelta()
   await m.hasta(`F.cuarto().estado === 'lleno'`, 6)
-  await m.pasa(0.6)
+  await m.pasa(0.55)
 
-  // a qué huele: lo primero y lo que se queda
+  // a qué huele: lo primero, lo que sigue y lo que se queda
   await m.toca('.c-oler')
-  await m.pasa(2.25)
+  await m.pasa(1.95)
   await m.toca([216, 330])
-  await m.pasa(1.85)
+  await m.pasa(1.5)
   await m.toca([216, 330])
-  await m.pasa(1.85)
+  await m.pasa(1.6)
   await m.toca([216, 330])
-  await m.pasa(0.75)
+  await m.pasa(0.7)
 
   // a su cajita, y de regreso
   await m.toca('#cuarto .listo .boton')
-  await m.pasa(1.35)
+  await m.pasa(1.3)
   await m.toca('.c-regresa')
-  await m.pasa(1.15)
+  await m.pasa(0.85)
 
   // el viaje de un toque
   await m.toca('#presiona')
-  await m.pasa(7.35)
+  await m.pasa(6.15)
 
   // el frasquito se arma y siguen las gotas
-  await m.baja(await pantallas(() => { const s = document.querySelector('#decant'); return s.getBoundingClientRect().top + scrollY + s.offsetHeight - innerHeight }), 3.4, (t) => t * t * (3 - 2 * t))
-  await m.pasa(0.45)
-  await m.baja(await pantallas(() => document.querySelector('#gotas').getBoundingClientRect().top + scrollY - 40), 1.9)
-  await m.pasa(0.25)
-  await m.toca('#gotas [data-id="9am-dive"] a')
-  await m.pasa(2.3)
+  await m.baja(await pantallas(() => { const s = document.querySelector('#decant'); return s.getBoundingClientRect().top + scrollY }), 0.9, (t) => t * t)
+  await m.baja(await pantallas(() => { const s = document.querySelector('#decant'); return s.getBoundingClientRect().top + scrollY + s.offsetHeight - innerHeight }), 3.6, (t) => t)
+  await m.pasa(0.35)
+  await m.baja(await pantallas(() => document.querySelector('#gotas').getBoundingClientRect().top + scrollY - 40), 1.7)
+  await m.pasa(0.15)
+  await m.toca('#gotas li[data-id="9am-dive"] .bola')
+  await m.pasa(2.1)
   await m.toca('.c-regresa')
-  await m.pasa(0.9)
+  await m.pasa(0.8)
 
   // baja el sol y se acaba el frasco
-  await m.baja('#final', 3.1)
+  await m.baja('#final', 3.4, (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2))
   await m.pasa(1.9)
 }

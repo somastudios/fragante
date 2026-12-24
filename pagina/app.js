@@ -171,6 +171,8 @@ if (S.L) {
   S.L.simula(0)
   S.L.pinta()
 }
+// para las pruebas y para grabar el video
+if (S.manual || import.meta.env.DEV) window.F = { S, abre, mide, ensaya, enQueCuadro, cuarto: estadoDe, suena }
 raiz.classList.add('lista')
 if (!S.manual) await intro()
 // lo que trae la liga
@@ -193,4 +195,3 @@ if (!S.manual) {
   reintenta(llego)
   if ('serviceWorker' in navigator && import.meta.env.PROD && !SIMULADO) navigator.serviceWorker.register('./sw.js').catch(() => {})
 }
-if (S.manual || import.meta.env.DEV) window.F = { S, abre, mide, ensaya, enQueCuadro, cuarto: estadoDe, suena }

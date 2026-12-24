@@ -387,3 +387,11 @@ button.chip:active, a.chip:active { transform: translateY(1px); }
 .p-toca .marca { font-weight: 600; }
 .p-toca > .mal { color: var(--mal); font-weight: 500; }
 .p-toca > span { text-wrap: balance; }
+
+/* ── En computadora hay lugar para dos columnas ── */
+@media (min-width: 1180px) {
+  .pantalla.columnas { display: block; max-width: 1080px; columns: 2; column-gap: 40px; }
+  .pantalla.columnas > .titulo, .pantalla.columnas > .selector { column-span: all; margin-bottom: 22px; }
+  .pantalla.columnas > :not(.titulo, .selector) { break-inside: avoid; margin-bottom: 32px; }
+  .h-dias .dias { max-width: 230px; margin-left: auto; }
+}
