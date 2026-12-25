@@ -1,11 +1,13 @@
 /* Que todo cargue cuando la página vive en una carpeta, como en GitHub Pages (somastudios.github.io/fragante/).
      npm run build  y luego  node pruebas/carpeta.mjs [dist] [celular|computadora]
-   Recorre la página y el panel ya armados y apunta cualquier archivo que se haya pedido en otro lado. Lee de la base de verdad,
+     node pruebas/carpeta.mjs https://somastudios.github.io/fragante [celular|computadora]   ← la que ya está publicada
+   Recorre la página y el panel y apunta cualquier archivo que falte o que se haya pedido en otro lado. Lee de la base de verdad,
    como cualquier visita, y no escribe nada. */
 import { createRequire } from 'node:module'
 import { sirve } from './sirve.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
-const s = await sirve(process.argv[2] || 'dist', 0, '/fragante')
+const cual = process.argv[2] || 'dist'
+const s = /^https:/.test(cual) ? { url: cual.replace(/\/$/, ''), faltan: [], cierra() {} } : await sirve(cual, 0, '/fragante')
 const celular = process.argv[3] !== 'computadora'
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const c = await b.newContext({ viewport: celular ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: celular, hasTouch: celular, locale: 'es-MX' })
@@ -19,6 +21,7 @@ const nueva = async () => {
   p.on('pageerror', (e) => errores.push(e.message))
   p.on('console', (m) => m.type() === 'error' && !/GL Driver|ERR_INTERNET_DISCONNECTED/.test(m.text()) && errores.push(m.text().slice(0, 200)))
   p.on('request', (r) => r.url().startsWith(new URL(s.url).origin) && pedidos.add(new URL(r.url()).pathname))
+  p.on('response', (r) => r.status() >= 400 && r.url().startsWith(s.url) && s.faltan.push(new URL(r.url()).pathname))
   return p
 }
 const lista = (p) => p.waitForFunction(() => document.documentElement.classList.contains('lista') && !document.documentElement.classList.contains('en-intro'), null, { timeout: 30000 })

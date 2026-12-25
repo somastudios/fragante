@@ -46,7 +46,7 @@ Está en `ENTREGA.md`, con quién hace cada paso. Lo primero es probarla en tel�
 | Teclado, movimiento reducido, sin WebGL, Instagram | `node pruebas/acceso.mjs teclado` (también `calma`, `sin-webgl`, `instagram`) |
 | El recorrido en una tira de cuadros | `SIMULADO=1 node pruebas/recorrido.mjs salida.jpg 390 844` |
 | La página y el panel contra el servidor de verdad, en un navegador | `pruebas/en-vivo-antes.sql`, `node pruebas/navegador-real.mjs entra` (también `cobros`, `compra`, `transfiere`, `catalogo` y `copia`) y `pruebas/en-vivo-despues.sql`, que borra todo. Nada más antes de que haya pedidos de verdad: si encuentra uno, se detiene. Con `SIMULADO=1` ensaya los mismos pasos contra la base de práctica. **Contra el servidor pasó en la primera vuelta; en la segunda se puso al día y pasó el ensayo, falta repetirla en el servidor** |
-| Que todo cargue desde una carpeta, como en Pages, y que vuelva a abrir sin internet | `npm run build` y `node pruebas/carpeta.mjs dist celular` (o `computadora`) |
+| Que todo cargue desde una carpeta, como en Pages, y que vuelva a abrir sin internet | `npm run build` y `node pruebas/carpeta.mjs dist celular` (o `computadora`). Con la dirección en lugar de `dist` revisa la que ya está publicada |
 | Que ningún botón quede tapado, en seis tamaños de pantalla | `node pruebas/tapados.mjs` (o con un solo tamaño: `dist 1440x900`) |
 | Que la gota del principio se vea siempre: otra visita, red lenta, sin película, saltarla y pedirla otra vez | `npm run build` y `node pruebas/intro.mjs` |
 | Que cada gesto suene, que nada truene y que no se baje antes de tiempo | `npm run dev` y `node pruebas/sonido.mjs` |

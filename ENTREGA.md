@@ -2,7 +2,7 @@
 
 **La idea en una frase:** es una tienda donde tú eres el perfume. Entras por el frasco, te sirves tú y sales rociado.
 
-La página, el panel, la base y los cobros funcionan de punta a punta. Se publica sola en [somastudios.github.io/fragante](https://somastudios.github.io/fragante/) con cada cambio que llega a `main`. Para abrir al público faltan unos minutos en teléfonos de verdad, que el negocio entre a su panel y que cuente sus frascos.
+La página, el panel, la base y los cobros funcionan de punta a punta. Ya está en vivo en [somastudios.github.io/fragante](https://somastudios.github.io/fragante/) y se publica sola con cada cambio que llega a `main`. Para abrir al público faltan unos minutos en teléfonos de verdad, que el negocio entre a su panel y que cuente sus frascos.
 
 ## Verlo en 30 segundos
 
@@ -52,9 +52,8 @@ Está todo en `DECISIONES.md`, con su porqué. Lo que más se nota:
 |---|---|---|
 | **Probarla en un iPhone y en un Android de gama media:** que corra fluida, que vibre, que suene y que los avisos lleguen | SOMA | 10 min |
 | **Oír el sonido** con audífonos y en la bocina del teléfono. Quien lo hizo no puede oír: se revisó con física y con un clasificador. Si algo cansa o no convence, se le baja en una línea de `pagina/orquesta.js` | SOMA | 10 min |
-| **Prender GitHub Pages,** una sola vez: Settings → Pages → Source → «GitHub Actions». Luego, en Actions → Publicar, «Run workflow» | SOMA | 1 min |
 | **Ponerle dominio propio,** cuando lo haya: Settings → Pages → Custom domain, y volver a correr «Publicar» para que las ligas tomen la dirección nueva | SOMA | 15 min |
-| **Mandarle al negocio su liga de dueño,** antes de enseñar la página a clientes: los pedidos ya caen en la base de verdad y hoy nadie los vería. Es `https://somastudios.github.io/fragante/panel/?invitacion=CÓDIGO`. Ya hay un código hecho, está en el chat y vence el 30 de diciembre. Otro se hace en el SQL de Supabase con `select privado.nueva_invitacion('Nombre', 'dueno');` | SOMA | 2 min |
+| **Entrar al panel y darle su acceso al dueño,** antes de enseñar la página a clientes: los pedidos ya caen en la base de verdad y hoy nadie los vería. SOMA entra primero con `https://somastudios.github.io/fragante/panel/?invitacion=CÓDIGO` (ya hay un código hecho, está en el chat, vence el 30 de diciembre y saluda como «SOMA»). Luego, en Ajustes → Equipo → «Invitar a alguien», se pone el nombre del dueño, se escoge «Dueño» y se le manda la liga que sale. Si el código se vence, otro se hace en el SQL de Supabase con `select privado.nueva_invitacion('Nombre', 'dueno');` | SOMA | 5 min |
 | **Pasar Supabase al plan Pro** cuando empiecen las ventas de verdad. El gratis se puede pausar si pasa una semana con poco uso y no trae respaldos. Mientras tanto, el panel baja una copia en Excel | SOMA y el negocio | 5 min |
 | **Cerrar el registro abierto** en Supabase: Authentication, Sign In / Providers, apagar «Allow new users to sign up». Quien se registre por su cuenta no ve nada, pero así ni entra | SOMA | 1 min |
 | **Contar los frascos.** El panel los pone uno por uno: se arrastra el nivel y se apunta lo que costó. Hasta entonces la página dice que los mililitros son de ejemplo | El negocio | 10 min |
@@ -78,7 +77,7 @@ Todo es del 24 de diciembre, con la página como quedó. «Celular» es uno de g
 | Lo principal a la vista en un celular con 4G lenta | 0.93 s, y nada brinca de lugar | El mismo |
 | La unión de la gota con la página | De 115 cuadros, ninguno cambia más de 1.32 veces lo que sus vecinos en celular y 1.48 en computadora: no hay corte | `node pruebas/union.mjs celular` |
 | Servirse con el dedo, pedir, pagar en el simulador, verlo en el panel y que baje el nivel | Pasa: 5 ml servidos, el frasco bajó de 61 a 56 | `node pruebas/punta.mjs pagar` |
-| Publicada en una carpeta, como en Pages | 93 archivos pedidos en celular y 95 en computadora, ninguno falta. Vuelve a abrir sin internet | `node pruebas/carpeta.mjs` |
+| Ya publicada, en vivo | 89 archivos pedidos en celular y 95 en computadora, ninguno falta y sin errores. Abre con la gota, se huele, se sirve, suena y vuelve a abrir sin internet | `node pruebas/carpeta.mjs https://somastudios.github.io/fragante` |
 | Que ningún botón quede tapado | Más de 210 cosas que se tocan en cada uno de seis tamaños, de 360 × 640 a 1920 × 1080: ninguna tapada | `node pruebas/tapados.mjs` |
 | La gota del principio | Se ve a los 0.2 s de abrir y a los 0.8 con 4G lenta, donde antes había 2 s de negro. Sale en cada visita, sin película, con red pésima, y se puede pedir otra vez | `node pruebas/intro.mjs` |
 | Los 40 gestos con sonido | Todos suenan, ninguno truena (lo más fuerte queda en −1.3 dB) y ningún acorde choca. Antes del primer toque no se baja nada. Suena en Opus y en AAC, y si un archivo llega roto usa el otro | `node pruebas/sonido.mjs` |
